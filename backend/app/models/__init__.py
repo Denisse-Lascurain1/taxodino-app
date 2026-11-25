@@ -2,7 +2,14 @@
 
 from app.models.base import DIMENSION_EMBEDDING, Base
 from app.models.catalogos import Dieta, Pais, Periodo
-from app.models.dinosaurios import Curiosidad, Dinosaurio, Grupo, Imagen, RegistroFosil
+from app.models.dinosaurios import (
+    NOMBRES_GRUPO,
+    Curiosidad,
+    Dinosaurio,
+    Grupo,
+    Imagen,
+    RegistroFosil,
+)
 from app.models.recomendaciones import (
     PESOS_INTERACCION,
     Interaccion,
@@ -16,11 +23,14 @@ from app.models.usuarios import (
     RefreshToken,
     Rol,
     TipoPreferencia,
+    TipoTokenCorreo,
+    TokenCorreo,
     Usuario,
 )
 
 __all__ = [
     "DIMENSION_EMBEDDING",
+    "NOMBRES_GRUPO",
     "PESOS_INTERACCION",
     "Base",
     "Curiosidad",
@@ -40,5 +50,7 @@ __all__ = [
     "Rol",
     "TipoInteraccion",
     "TipoPreferencia",
+    "TipoTokenCorreo",
+    "TokenCorreo",
     "Usuario",
 ]

@@ -16,10 +16,24 @@ from sqlalchemy import (
     Text,
     text,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import DIMENSION_EMBEDDING, Base, enum_texto
+from app.models.catalogos import Dieta, Periodo
+
+# Nombre visible de cada grupo (para el cuestionario, los filtros y la ficha).
+NOMBRES_GRUPO = {
+    "teropodo": "Terópodo",
+    "ave": "Ave primitiva",
+    "sauropodomorfo": "Sauropodomorfo",
+    "ornitopodo": "Ornitópodo",
+    "ceratopsio": "Ceratopsio",
+    "paquicefalosaurio": "Paquicefalosaurio",
+    "estegosaurio": "Estegosaurio",
+    "anquilosaurio": "Anquilosaurio",
+    "ornitisquio_basal": "Ornitisquio basal",
+}
 
 
 class Grupo(enum.StrEnum):
@@ -76,6 +90,14 @@ class Dinosaurio(Base):
     fuente_descripcion: Mapped[str | None] = mapped_column(Text)
     wikidata_id: Mapped[str | None] = mapped_column(String(20), unique=True)
     pbdb_id: Mapped[int | None] = mapped_column(Integer, unique=True)
+    # Especie tipo del género (fuente en `fuentes.especie_tipo`) y sus especies válidas (PBDB).
+    especie_tipo: Mapped[str | None] = mapped_column(String(200))
+    especies: Mapped[list[str]] = mapped_column(
+        ARRAY(String(200)), server_default=text("'{}'"), nullable=False
+    )
+    # Solo para buscar: especies completas y abreviadas ("Tyrannosaurus rex, T. rex").
+    # Lo llena el seed.
+    texto_busqueda: Mapped[str | None] = mapped_column(Text)
     descubridor: Mapped[str | None] = mapped_column(String(300))
     anio_descubrimiento: Mapped[int | None] = mapped_column(SmallInteger)
     # Atribución por campo: {"altura_m": {"fuente": "Wikidata", "url": "...", "licencia": "CC0"}}.
@@ -84,6 +106,14 @@ class Dinosaurio(Base):
     )
     embedding: Mapped[list[float] | None] = mapped_column(Vector(DIMENSION_EMBEDDING))
 
+    periodo: Mapped[Periodo | None] = relationship(lazy="joined")
+    dieta: Mapped[Dieta | None] = relationship(lazy="joined")
+    imagen_principal: Mapped["Imagen | None"] = relationship(
+        primaryjoin="and_(Imagen.dinosaurio_id == Dinosaurio.id, Imagen.es_principal)",
+        viewonly=True,
+        uselist=False,
+        lazy="selectin",
+    )
     registros_fosiles: Mapped[list["RegistroFosil"]] = relationship(
         back_populates="dinosaurio", cascade="all, delete-orphan", passive_deletes=True
     )

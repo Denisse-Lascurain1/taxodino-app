@@ -34,6 +34,8 @@ jobs:
           --health-retries 10
     env:
       TEST_DATABASE_URL: postgresql+psycopg://taxodino:taxodino@localhost:5432/taxodino_pruebas
+      # Solo para CI: la app no arranca sin un JWT_SECRET de 32 caracteres o más.
+      JWT_SECRET: secreto-de-ci-que-no-se-usa-en-produccion-0123456789
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

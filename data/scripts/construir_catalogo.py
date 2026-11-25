@@ -60,6 +60,8 @@ COLUMNAS_DINO = [
     "anio_descubrimiento",
     "articulo_wikipedia",
     "metodo_articulo",
+    "especie_tipo",
+    "especies",  # especies válidas de PBDB separadas por "; "
     "fuentes",
 ]
 
@@ -279,6 +281,40 @@ def resumen(c: ClienteHTTP, titulo: str) -> tuple[str | None, str | None]:
 
 
 # --- 6. Ocurrencias y países ---------------------------------------------------------------------
+def cargar_especies(c: ClienteHTTP) -> dict[str, set[str]]:
+    """género → nombres de sus especies válidas (aceptadas) en PBDB."""
+    registros = c.obtener_json(
+        "pbdb",
+        PBDB + "taxa/list.json",
+        {
+            "base_name": "Dinosauria",
+            "rank": "species",
+            "taxon_status": "accepted",
+            "show": "class",
+            "limit": "all",
+        },
+    )["records"]
+    por_genero: dict[str, set[str]] = defaultdict(set)
+    for r in registros:
+        por_genero[r.get("gnl") or r["nam"].split()[0]].add(r["nam"])
+    return por_genero
+
+
+def tipos_wikidata(c: ClienteHTTP, qids: list[str]) -> dict[str, set[str]]:
+    """QID del género → nombres (P225) de su tipo nomenclatural (P427)."""
+    tipos: dict[str, set[str]] = defaultdict(set)
+    for lote in en_lotes(sorted(set(qids)), 100):
+        valores = " ".join("wd:" + q for q in lote)
+        consulta = (
+            f"SELECT ?item ?nombre WHERE {{ VALUES ?item {{ {valores} }} "
+            "?item wdt:P427 ?tipo . ?tipo wdt:P225 ?nombre . }"
+        )
+        r = c.obtener_json("wikidata", WIKIDATA_SPARQL, {"query": consulta, "format": "json"})
+        for fila in r["results"]["bindings"]:
+            tipos[qid_de(valor_sparql(fila, "item"))].add(valor_sparql(fila, "nombre"))
+    return tipos
+
+
 def cargar_ocurrencias(c: ClienteHTTP) -> list[dict]:
     return c.obtener_json(
         "pbdb",
@@ -479,6 +515,8 @@ def main() -> None:
 
         print("6/7 PBDB: ocurrencias; Wikidata: países…", flush=True)
         ocurrencias = cargar_ocurrencias(c)
+        especies_por_genero = cargar_especies(c)
+        tipos_wd = tipos_wikidata(c, [qg for _, _, qg, _, _ in catalogo])
         paises = cargar_paises(c)
         print(f"   peticiones a la red: {c.peticiones_red}, desde caché: {c.aciertos_cache}", flush=True)
 
@@ -531,6 +569,14 @@ def main() -> None:
                 "registrada_en": t.get("jdtb"),
                 "nivel": niveles_dieta[nombre],
             }
+        especies = L.especies_del_genero(nombre, especies_por_genero.get(nombre, set()))
+        if especies:
+            fuentes["especies"] = f_pbdb | {"criterio": "especies aceptadas del género"}
+        tipo = L.elegir_especie_tipo(nombre, t.get("ttl"), tipos_wd.get(qg, set()), especies)
+        if tipo:
+            fuentes["especie_tipo"] = (f_wd(qg) if tipo[1] == L.METODO_TIPO_WIKIDATA else f_pbdb) | {
+                "metodo": tipo[1]
+            }
         autor, anio = L.autor_y_anio(t.get("att"))
         if autor:
             fuentes["descubridor"] = fuentes["anio_descubrimiento"] = f_pbdb | {
@@ -565,6 +611,8 @@ def main() -> None:
                 "descubridor": autor,
                 "anio_descubrimiento": anio,
                 "articulo_wikipedia": titulo,
+                "especie_tipo": tipo[0] if tipo else None,
+                "especies": "; ".join(especies) or None,
                 "metodo_articulo": metodo,
                 "fuentes": json.dumps(fuentes, ensure_ascii=False, sort_keys=True),
             }
@@ -702,6 +750,10 @@ def cobertura(dinos: list[dict], imgs: list[dict], niveles_dieta: dict[str, str 
         f"| — dieta inferida por clado | {pct(niveles['inferida por clado'])} "
         "| PBDB (`jdtb` = clado superior) |",
         f"| Descubridor y año | {pct(sum(tiene(d, 'descubridor') for d in dinos))} | PBDB (autoría) |",
+        f"| Especies válidas (para buscar) | {pct(sum(tiene(d, 'especies') for d in dinos))} "
+        "| PBDB (especies aceptadas) |",
+        f"| Especie tipo | {pct(sum(tiene(d, 'especie_tipo') for d in dinos))} "
+        "| PBDB, Wikidata P427 o única especie válida |",
         f"| Longitud | {pct(sum(tiene(d, 'longitud_m') for d in dinos))} | Wikidata (P2043) |",
         f"| Peso | {pct(sum(tiene(d, 'peso_kg') for d in dinos))} | Wikidata (P2067) |",
         f"| Altura | {pct(sum(tiene(d, 'altura_m') for d in dinos))} | Wikidata (P2048) |",

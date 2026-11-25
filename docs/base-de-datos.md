@@ -56,6 +56,9 @@ erDiagram
         string fuente_descripcion
         string wikidata_id UK
         int pbdb_id UK
+        string especie_tipo "solo si una fuente la da"
+        string[] especies "especies válidas (PBDB)"
+        text texto_busqueda "especies completas y abreviadas"
         string descubridor
         int anio_descubrimiento
         jsonb fuentes "atribución por campo"
@@ -144,6 +147,9 @@ erDiagram
 |---|---|
 | `0001` | Extensiones `vector` y `pg_trgm`, las 14 tablas e índices trigram |
 | `0002` | `preferencias_usuario.tipo` solo admite dieta, periodo, grupo y región ([ADR-0009](adr/0009-cuestionario-por-grupo-en-lugar-de-tamano.md)) |
+| `0003` | Tabla `tokens_correo` y un estado (me gusta, favorito, no me interesa) por usuario, dinosaurio y tipo |
+| `0004` | Extensión `unaccent`, función `normalizar_nombre` e índice trigram para la búsqueda ([ADR-0013](adr/0013-busqueda-difusa-normalizada.md)) |
+| `0005` | `especie_tipo`, `especies` y `texto_busqueda` en `dinosaurios`, con su índice trigram |
 
 ## Grupos de tablas
 
