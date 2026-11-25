@@ -13,6 +13,8 @@ import { DespertandoServidor } from '@/components/DespertandoServidor';
 import { useServidor, type Servidor } from '@/hooks/useServidor';
 import { ErrorApi } from '@/lib/api/errores';
 
+import { envolver } from './utilidades';
+
 jest.mock('@react-native-community/netinfo', () => ({
   addEventListener: jest.fn(() => jest.fn()),
   fetch: jest.fn(async () => ({ isConnected: true })),
@@ -85,7 +87,7 @@ describe('DespertandoServidor', () => {
   });
 
   it('explica la espera y muestra el intento', async () => {
-    await render(<DespertandoServidor servidor={base} />);
+    await render(envolver(<DespertandoServidor servidor={base} />));
     expect(screen.getByText('Despertando el servidor…')).toBeTruthy();
     expect(screen.getByText('Intento 3 de 11 · próximo en 6 s')).toBeTruthy();
     expect(screen.getByLabelText('Despertando el servidor. Intento 3 de 11.')).toBeTruthy();
@@ -93,14 +95,14 @@ describe('DespertandoServidor', () => {
 
   it('sin conexión ofrece «Reintentar»', async () => {
     const reintentar = jest.fn();
-    await render(<DespertandoServidor servidor={{ ...base, estado: 'sin_conexion', reintentar }} />);
+    await render(envolver(<DespertandoServidor servidor={{ ...base, estado: 'sin_conexion', reintentar }} />));
     expect(screen.getByText('Sin conexión')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
     expect(reintentar).toHaveBeenCalledTimes(1);
   });
 
   it('si se agotan los intentos lo dice y ofrece «Reintentar»', async () => {
-    await render(<DespertandoServidor servidor={{ ...base, estado: 'fallo' }} />);
+    await render(envolver(<DespertandoServidor servidor={{ ...base, estado: 'fallo' }} />));
     expect(screen.getByText('El servidor no responde')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Reintentar' })).toBeTruthy();
   });

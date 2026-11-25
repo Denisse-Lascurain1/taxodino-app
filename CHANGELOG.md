@@ -22,7 +22,19 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 - App: pantalla «Despertando el servidor» con reintento automático (~90 s) y espera de la red cuando no hay
   conexión; sesión de invitado o con cuenta; cuestionario guardado en el teléfono que se sincroniza al
   iniciar sesión.
-- App: pantalla de bienvenida (grupo 1 de pantallas).
+- App: pantalla de bienvenida (grupo 1 de pantallas), con la huella junto al título y siluetas de
+  dinosaurios.
+- App: componente `Pantalla` que respeta la zona segura (barra de estado y de gestos) y evita que el
+  teclado tape los campos; lo usan todas las pantallas.
+- App (grupo 2): iniciar sesión con usuario o correo, crear cuenta (con aviso de que el correo puede llegar
+  a spam) y recuperar la contraseña en dos pasos (correo, y código de 6 dígitos con contraseña nueva).
+  Mensajes claros para credenciales inválidas, usuario o correo en uso, código incorrecto y límite de
+  intentos con el tiempo de espera; «Reintentar» si el servidor despierta o no hay conexión.
+- App: al iniciar sesión o registrarse se sincroniza el cuestionario del invitado; si la cuenta ya tenía
+  gustos, un diálogo pregunta cuáles conservar.
+- ADR-0017 (sesión en la app) y ADR-0018 (tipos generados desde el OpenAPI).
+- Manual «Probar en el celular»: IP correcta con `ipconfig`, firewall solo en redes privadas, hotspot y
+  cómo levantar la API desde `backend`.
 
 ### Corregido
 

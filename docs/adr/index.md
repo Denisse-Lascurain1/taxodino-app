@@ -20,3 +20,5 @@ Cada decisión técnica importante se registra como un ADR con la skill `taxodin
 | 0014 | [Versionado de la API](0014-versionado-de-la-api.md) | Aceptado | 2026-11-25 |
 | 0015 | [Recomendación «Según tus gustos»](0015-recomendacion-segun-tus-gustos.md) | Aceptado | 2026-11-25 |
 | 0016 | [Mapa SVG con Natural Earth](0016-mapa-svg-con-natural-earth.md) | Aceptado | 2026-11-25 |
+| 0017 | [Sesión en la app](0017-sesion-en-la-app.md) | Aceptado | 2026-11-25 |
+| 0018 | [Tipos de la app generados desde el OpenAPI](0018-tipos-generados-desde-el-openapi.md) | Aceptado | 2026-11-25 |

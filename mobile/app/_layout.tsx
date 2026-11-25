@@ -14,6 +14,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { DespertandoServidor } from '@/components/DespertandoServidor';
+import { DialogoConflictoGustos } from '@/components/DialogoConflictoGustos';
 import { ProveedorSesion } from '@/contexto/Sesion';
 import { useServidor } from '@/hooks/useServidor';
 import { queryClient } from '@/lib/queryClient';
@@ -33,6 +34,7 @@ function PuertaServidor() {
           contentStyle: { backgroundColor: colores.fondo },
         }}
       />
+      <DialogoConflictoGustos />
     </ProveedorSesion>
   );
 }
