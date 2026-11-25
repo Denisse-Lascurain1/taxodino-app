@@ -7,6 +7,18 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Agregado
+
+- Modelos SQLAlchemy de las 14 tablas: catálogos, dinosaurios, usuarios y recomendaciones.
+- Migración inicial `0001`: extensiones `vector` y `pg_trgm`, todo el esquema e índices trigram
+  sobre `nombre` y `nombre_cientifico`.
+- Columnas `grupo`, `pbdb_id` y `fuentes` (atribución por campo) en `dinosaurios`.
+- Conexión a la base para la app (`app/core/db.py`) con la URL pooled de Neon.
+- Pruebas del esquema y pruebas `db` de la migración con PostgreSQL + pgvector en CI.
+- ADR-0006 (PostgreSQL con pgvector en CI), ADR-0007 (dimensión 64 del embedding) y
+  ADR-0008 (catálogo inicial desde fuentes abiertas).
+- `.gitattributes` para usar finales de línea LF.
+
 ## [0.1.0] - 2026-11-24
 
 ### Agregado
