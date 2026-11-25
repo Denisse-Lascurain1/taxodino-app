@@ -1,0 +1,5 @@
+# Finales de linea LF en el repositorio y en la copia de trabajo (igual en Windows y en CI).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
