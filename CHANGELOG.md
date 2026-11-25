@@ -7,6 +7,34 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Agregado
+
+- API versionada bajo `/v1` (ADR-0014); `/health` también en la raíz para Render.
+- Autenticación: registro, login con usuario o correo, renovación con rotación y detección de reutilización,
+  cierre de sesión, verificación de correo por enlace y recuperación por código de 6 dígitos.
+- Seguridad: bcrypt (contraseñas de 8 a 64 caracteres y máximo 72 bytes), hash falso en login para que el
+  tiempo no revele qué cuentas existen, errores genéricos en español sin repetir valores enviados, y el
+  servidor no arranca si `JWT_SECRET` falta o tiene menos de 32 caracteres.
+- Límite de intentos en memoria con IP del cliente detrás del proxy de Render (ADR-0011), con pruebas de que
+  un `X-Forwarded-For` falso no lo evita.
+- Correo con Brevo en segundo plano y consola en desarrollo (ADR-0012); el correo sin verificar no bloquea
+  la app.
+- Catálogo: listado paginado con filtros, ficha con atribución, `periodo_texto`, `dieta_texto` y
+  `ficha_completa`, catálogos de grupos, periodos, dietas y países, y créditos.
+- Búsqueda difusa normalizada (sin acentos, y→i, sin letras dobles) con índice trigram (ADR-0013).
+- Perfil, cambio de contraseña, gustos por grupo validados contra los catálogos y borrado de cuenta en
+  cascada, con pruebas de que no queda nada del usuario.
+- Favoritos, me gusta, no me interesa (estados excluyentes e idempotentes) e interacciones (eventos).
+- Migraciones `0003` (tokens de correo y un estado por usuario, dinosaurio y tipo) y `0004` (búsqueda).
+- `render.yaml` y manual de despliegue con la mitigación del servidor dormido y los respaldos de Neon.
+- Pruebas de la API contra PostgreSQL: cada archivo carga el catálogo de prueba una vez y cada prueba corre
+  en un SAVEPOINT.
+
+### Cambiado
+
+- Regla 6 de CLAUDE.md: el correo es la única llamada externa desde la API, siempre en segundo plano.
+- La app móvil usa la URL base con `/v1`.
+
 ## [0.2.0] - 2026-11-25
 
 ### Agregado

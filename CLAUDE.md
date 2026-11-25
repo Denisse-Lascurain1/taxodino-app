@@ -62,8 +62,10 @@ mkdocs.yml (en la raíz, docs_dir: docs)   .github/workflows/ci.yml
 3. Cada cambio de funcionalidad agrega una entrada en `CHANGELOG.md` bajo "Sin publicar".
 4. Cada decisión técnica nueva es un ADR (skill `taxodino-adr`).
 5. Nunca secretos ni datos personales en git (`.env`, `usuarios.csv`, dumps de la base).
-6. Nunca llamar APIs externas desde rutas de la app: solo desde scripts de carga/actualización,
-   con `User-Agent` de Taxodino, caché, reintentos y atribución guardada.
+6. Nunca consultar fuentes de datos externas desde rutas de la app: solo desde scripts de
+   carga/actualización, con `User-Agent` de Taxodino, caché, reintentos y atribución guardada.
+   Única excepción: el envío de correo (Brevo), siempre en segundo plano con `BackgroundTasks`
+   y sin que la respuesta dependa de él (ADR-0012).
 7. No inventar datos ni curiosidades. Sin dato → campo vacío. Sin imagen libre → silueta SVG por grupo.
    El catálogo se construye desde PBDB + Wikidata + Commons + Wikipedia ES (ADR-0008); cada campo
    registra su fuente en `dinosaurios.fuentes`.
