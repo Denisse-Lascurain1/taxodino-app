@@ -89,8 +89,12 @@ La ficha (`GET /v1/dinosaurios/{id}`) añade descripción con su fuente, las med
 licencia, las curiosidades con su fuente, los países de los hallazgos y los enlaces a PBDB y Wikidata.
 
 **Búsqueda** — `GET /v1/dinosaurios/buscar?q=tiranosaurus` devuelve hasta 20 resultados con `puntuacion`.
-Tolera acentos, y/i, letras dobles y errores comunes
+Tolera acentos, y/i, letras dobles y errores comunes, y busca también por especie: "rex", "t rex" o
+"tyrannosaurus rex" encuentran a *Tyrannosaurus*
 ([ADR-0013](../adr/0013-busqueda-difusa-normalizada.md)).
+
+La ficha incluye `especie_tipo`, que queda vacía si ninguna fuente la indica, y `especies`, las especies
+válidas del género según PBDB.
 
 ## Perfil y gustos
 

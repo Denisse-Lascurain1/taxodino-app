@@ -45,10 +45,39 @@ diplodocus → *Diplodocus*.
 La búsqueda por nombre castellanizado extraído de la descripción de Wikipedia, que se propuso como
 opcional, **no hace falta por ahora**: la normalización ya resuelve esos casos.
 
+### Actualización 2026-11-25: búsqueda por especie (migración `0005`)
+
+"rex" no encontraba a *Tyrannosaurus*, porque es el nombre de la especie y no del género. Se intentó usar
+solo la **especie tipo**, pero las fuentes no la tienen completa:
+
+| Fuente | Géneros |
+|---|---|
+| PBDB (`type_taxon`, solo si es del mismo género) | 601 |
+| Wikidata, tipo nomenclatural (P427) | 73 más |
+| Única especie válida del género en PBDB | 605 más |
+| **Total con especie tipo** | **1281 de 1349** |
+
+Los 59 restantes tienen varias especies válidas y ninguna fuente marca cuál es la tipo. Entre ellos están
+*Tyrannosaurus* (PBDB tiene *T. rex* y *T. mcraeensis* sin marcar la tipo), *Velociraptor*, *Stegosaurus*,
+*Iguanodon* y *Archaeopteryx*. Por decisión de la usuaria:
+
+- `dinosaurios.especie_tipo` guarda la especie tipo **solo si una fuente la da**, con la fuente y el método
+  en `fuentes.especie_tipo`. No se deduce cuando hay varias especies.
+- `dinosaurios.especies` guarda **todas las especies válidas** del género según PBDB (1333 de 1349).
+- `dinosaurios.texto_busqueda` (lo llena el seed) une las especies completas y abreviadas
+  ("Tyrannosaurus rex, T. rex"), con su propio índice trigram sobre `normalizar_nombre(texto_busqueda)`.
+- La puntuación suma la `word_similarity` contra ese texto, multiplicada por 0.95 para que una coincidencia
+  por nombre de género pese un poco más.
+
+Con el catálogo real, *Tyrannosaurus* sale primero con "rex", "t rex", "T. rex", "tyrannosaurus rex" y
+"tiranosaurio rex"; *Raptorex* y *Rhinorex* quedan detrás. Un epíteto compartido por muchas especies
+("mongoliensis") devuelve todos esos géneros con la misma puntuación.
+
 ## Consecuencias
 
-- Positivas: tolera los errores más comunes sin servicios externos; probado con casos reales.
-- Negativas o riesgos: solo busca por nombre de género. "rex" no encuentra *Tyrannosaurus* porque es el
-  nombre de la especie. Si hace falta, se puede agregar una columna con los nombres de especie (de PBDB) y
-  buscar también en ella.
-- A partir de ahora: cada mejora de la búsqueda agrega su caso a `test_buscar_tolera_errores`.
+- Positivas: tolera los errores más comunes y busca por género y por especie sin servicios externos;
+  probado con casos reales.
+- Negativas o riesgos: un epíteto común da varios resultados empatados (se ordenan por nombre). La especie
+  tipo queda vacía en 68 géneros.
+- A partir de ahora: cada mejora de la búsqueda agrega su caso a `test_buscar_tolera_errores` o
+  `test_buscar_por_especie`.

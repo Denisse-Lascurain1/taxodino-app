@@ -29,7 +29,7 @@ target_metadata = Base.metadata
 
 # Objetos creados con SQL en las migraciones que no están en los modelos
 # (índices sobre expresiones).
-IGNORADOS = {"ix_dinosaurios_nombre_normalizado_trgm"}
+IGNORADOS = {"ix_dinosaurios_nombre_normalizado_trgm", "ix_dinosaurios_texto_busqueda_trgm"}
 
 
 def incluir_objeto(objeto, nombre, tipo, reflejado, comparado_con) -> bool:  # noqa: ANN001

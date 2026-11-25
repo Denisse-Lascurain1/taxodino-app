@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 pytestmark = pytest.mark.db
 
-TOTAL = 8  # dinosaurios en tests/datos_seed
+TOTAL = 9  # dinosaurios en tests/datos_seed
 
 
 # --- Listado ----------------------------------------------------------------------------------
@@ -28,16 +28,16 @@ def test_paginacion(cliente: TestClient) -> None:
     r = cliente.get("/v1/dinosaurios", params={"pagina": 2, "por_pagina": 3}).json()
     assert r["total"] == TOTAL and r["pagina"] == 2 and len(r["elementos"]) == 3
     assert [d["nombre"] for d in r["elementos"]] == [
+        "Raptorex",
         "Stegosaurus",
         "Tienshanosaurus",
-        "Triceratops",
     ]
 
 
 @pytest.mark.parametrize(
     ("filtro", "esperados"),
     [
-        ({"grupo": "teropodo"}, {"Tyrannosaurus", "Velociraptor"}),
+        ({"grupo": "teropodo"}, {"Tyrannosaurus", "Velociraptor", "Raptorex"}),
         ({"periodo": "Jurásico Superior"}, {"Archaeopteryx", "Stegosaurus", "Nanosaurus"}),
         ({"dieta": "Herbívoro"}, {"Triceratops", "Stegosaurus", "Ouranosaurus", "Nanosaurus"}),
         ({"pais": "us"}, {"Tyrannosaurus", "Triceratops", "Stegosaurus"}),
@@ -152,6 +152,28 @@ def test_buscar_tolera_errores(cliente: TestClient, consulta: str, esperado: str
     assert resultados[0]["puntuacion"] >= 0.3
 
 
+@pytest.mark.parametrize(
+    "consulta", ["rex", "t rex", "T. rex", "tyrannosaurus rex", "tiranosaurio rex"]
+)
+def test_buscar_por_especie(cliente: TestClient, consulta: str) -> None:
+    """«rex» encuentra a Tyrannosaurus por su especie, por delante de Raptorex (ADR-0013)."""
+    resultados = cliente.get("/v1/dinosaurios/buscar", params={"q": consulta}).json()
+    assert resultados[0]["nombre"] == "Tyrannosaurus", [r["nombre"] for r in resultados]
+
+
+def test_buscar_por_especie_de_otro_genero(cliente: TestClient) -> None:
+    resultados = cliente.get("/v1/dinosaurios/buscar", params={"q": "mongoliensis"}).json()
+    assert resultados[0]["nombre"] == "Velociraptor"
+
+
+def test_ficha_incluye_especies(cliente: TestClient, ids: dict) -> None:
+    trex = cliente.get(f"/v1/dinosaurios/{ids['Tyrannosaurus']}").json()
+    assert trex["especies"] == ["Tyrannosaurus mcraeensis", "Tyrannosaurus rex"]
+    assert trex["especie_tipo"] is None  # ninguna fuente la marca: no se deduce
+    trice = cliente.get(f"/v1/dinosaurios/{ids['Triceratops']}").json()
+    assert trice["especie_tipo"] == "Triceratops horridus"
+
+
 def test_buscar_sin_coincidencias(cliente: TestClient) -> None:
     assert cliente.get("/v1/dinosaurios/buscar", params={"q": "zzzzqq"}).json() == []
 
@@ -171,7 +193,7 @@ def test_catalogo_de_grupos(cliente: TestClient) -> None:
         "valor": "teropodo",
         "nombre": "Terópodo",
         "silueta": "teropodo",
-        "dinosaurios": 2,
+        "dinosaurios": 3,
     }
     assert grupos["paquicefalosaurio"]["dinosaurios"] == 0
 

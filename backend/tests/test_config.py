@@ -160,3 +160,18 @@ def test_con_un_proxy_se_usa_la_ultima_direccion(monkeypatch: pytest.MonkeyPatch
     finally:
         monkeypatch.undo()
         obtener_configuracion.cache_clear()
+
+
+# --- Texto de búsqueda por especie (seed) -----------------------------------------------------
+
+
+def test_texto_busqueda_incluye_abreviatura() -> None:
+    from scripts.seed import separar_especies, texto_busqueda
+
+    especies = separar_especies("Tyrannosaurus mcraeensis; Tyrannosaurus rex")
+    assert especies == ["Tyrannosaurus mcraeensis", "Tyrannosaurus rex"]
+    assert texto_busqueda(especies) == (
+        "Tyrannosaurus mcraeensis, T. mcraeensis, Tyrannosaurus rex, T. rex"
+    )
+    assert texto_busqueda([]) is None
+    assert separar_especies(None) == [] and separar_especies("") == []

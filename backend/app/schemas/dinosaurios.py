@@ -52,6 +52,8 @@ class Medidas(BaseModel):
 
 class DinosaurioDetalle(DinosaurioResumen):
     nombre_cientifico: str
+    especie_tipo: str | None  # vacía si ninguna fuente la indica (no se deduce)
+    especies: list[str]  # especies válidas del género según PBDB
     descripcion: str | None
     fuente_descripcion: str | None
     medidas: Medidas  # solo se muestran las que existen

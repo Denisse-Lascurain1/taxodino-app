@@ -16,7 +16,7 @@ from sqlalchemy import (
     Text,
     text,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import DIMENSION_EMBEDDING, Base, enum_texto
@@ -90,6 +90,14 @@ class Dinosaurio(Base):
     fuente_descripcion: Mapped[str | None] = mapped_column(Text)
     wikidata_id: Mapped[str | None] = mapped_column(String(20), unique=True)
     pbdb_id: Mapped[int | None] = mapped_column(Integer, unique=True)
+    # Especie tipo del género (fuente en `fuentes.especie_tipo`) y sus especies válidas (PBDB).
+    especie_tipo: Mapped[str | None] = mapped_column(String(200))
+    especies: Mapped[list[str]] = mapped_column(
+        ARRAY(String(200)), server_default=text("'{}'"), nullable=False
+    )
+    # Solo para buscar: especies completas y abreviadas ("Tyrannosaurus rex, T. rex").
+    # Lo llena el seed.
+    texto_busqueda: Mapped[str | None] = mapped_column(Text)
     descubridor: Mapped[str | None] = mapped_column(String(300))
     anio_descubrimiento: Mapped[int | None] = mapped_column(SmallInteger)
     # Atribución por campo: {"altura_m": {"fuente": "Wikidata", "url": "...", "licencia": "CC0"}}.

@@ -22,6 +22,9 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 - Catálogo: listado paginado con filtros, ficha con atribución, `periodo_texto`, `dieta_texto` y
   `ficha_completa`, catálogos de grupos, periodos, dietas y países, y créditos.
 - Búsqueda difusa normalizada (sin acentos, y→i, sin letras dobles) con índice trigram (ADR-0013).
+- Búsqueda por especie: "rex", "t rex" y "tyrannosaurus rex" encuentran a *Tyrannosaurus*. Migración
+  `0005` con `especie_tipo` (solo si una fuente la da: PBDB, Wikidata P427 o única especie válida; 1281
+  géneros), `especies` (especies válidas de PBDB; 1333) y `texto_busqueda` con su índice.
 - Perfil, cambio de contraseña, gustos por grupo validados contra los catálogos y borrado de cuenta en
   cascada, con pruebas de que no queda nada del usuario.
 - Favoritos, me gusta, no me interesa (estados excluyentes e idempotentes) e interacciones (eventos).

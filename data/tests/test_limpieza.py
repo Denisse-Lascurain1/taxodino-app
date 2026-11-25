@@ -236,6 +236,40 @@ def test_choque_sin_articulo_directo_gana_orden_alfabetico() -> None:
     assert quedan == {"A"} and excluidos == {"B"}
 
 
+def test_especies_del_genero() -> None:
+    nombres = {"Stegosaurus stenops", "Diracodon laticeps", "Stegosaurus ungulatus", "Stegosaurusx y"}
+    assert L.especies_del_genero("Stegosaurus", nombres) == [
+        "Stegosaurus stenops",
+        "Stegosaurus ungulatus",
+    ]
+
+
+def test_especie_tipo_orden_de_fuentes() -> None:
+    especies = ["Tyrannosaurus mcraeensis", "Tyrannosaurus rex"]
+    assert L.elegir_especie_tipo("Tyrannosaurus", "Tyrannosaurus rex", set(), especies) == (
+        "Tyrannosaurus rex",
+        L.METODO_TIPO_PBDB,
+    )
+    assert L.elegir_especie_tipo("Tyrannosaurus", None, {"Tyrannosaurus rex"}, especies) == (
+        "Tyrannosaurus rex",
+        L.METODO_TIPO_WIKIDATA,
+    )
+    assert L.elegir_especie_tipo("Balaur", None, set(), ["Balaur bondoc"]) == (
+        "Balaur bondoc",
+        L.METODO_TIPO_UNICA,
+    )
+
+
+def test_especie_tipo_no_se_inventa() -> None:
+    # Varias especies y ninguna fuente que diga cuál es la tipo: vacío.
+    especies = ["Tyrannosaurus mcraeensis", "Tyrannosaurus rex"]
+    assert L.elegir_especie_tipo("Tyrannosaurus", None, set(), especies) is None
+    # Un tipo de otro género (error de la fuente) se descarta.
+    assert L.elegir_especie_tipo("Lycorhinus", "Abrictosaurus consors", set(), []) is None
+    # Wikidata ambiguo (dos tipos) tampoco cuenta.
+    assert L.elegir_especie_tipo("X", None, {"X a", "X b"}, ["X a", "X b"]) is None
+
+
 def test_nivel_dieta() -> None:
     assert L.nivel_dieta("piscivore", "Archaeopteryx", "Archaeopteryx") == "confirmada"
     assert L.nivel_dieta("carnivore", "Coelurosauria", "Tyrannosaurus") == "inferida por clado"

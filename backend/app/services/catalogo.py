@@ -51,6 +51,8 @@ NO_ENCONTRADO = "Dinosaurio no encontrado."
 UMBRAL_BUSQUEDA = 0.3
 BONO_PREFIJO = 0.3
 MAX_RESULTADOS_BUSQUEDA = 20
+# Una coincidencia por nombre de especie ("rex") pesa un poco menos que una por nombre del género.
+FACTOR_ESPECIE = 0.95
 
 
 def resumen(d: Dinosaurio) -> dict:
@@ -163,6 +165,8 @@ def detalle(sesion: Session, dinosaurio_id: int, usuario: Usuario | None) -> Din
     return DinosaurioDetalle(
         **resumen(d),
         nombre_cientifico=d.nombre_cientifico,
+        especie_tipo=d.especie_tipo,
+        especies=list(d.especies or []),
         descripcion=d.descripcion,
         fuente_descripcion=d.fuente_descripcion,
         medidas=Medidas(longitud_m=d.longitud_m, peso_kg=d.peso_kg, altura_m=d.altura_m),
@@ -194,18 +198,30 @@ def buscar(sesion: Session, q: str) -> list[ResultadoBusqueda]:
     """Hasta 20 dinosaurios ordenados por parecido con `q`, tolerando errores de ortografía.
 
     Se comparan las formas normalizadas (`normalizar_nombre`: sin acentos, y→i, sin letras dobles)
-    con la mayor de `similarity` y `word_similarity`, más un bono si el nombre empieza por `q`.
+    del nombre del género y de sus especies (`texto_busqueda`: "Tyrannosaurus rex, T. rex"), con la
+    mayor de `similarity` y `word_similarity`, más un bono si el nombre empieza por `q`. Las
+    coincidencias por especie pesan un poco menos que las del nombre del género.
     """
     nombre_n = func.normalizar_nombre(Dinosaurio.nombre)
+    especies_n = func.normalizar_nombre(Dinosaurio.texto_busqueda)
     q_n = func.normalizar_nombre(bindparam("q"))
     puntuacion = (
-        func.greatest(func.similarity(nombre_n, q_n), func.word_similarity(q_n, nombre_n))
+        func.greatest(
+            func.similarity(nombre_n, q_n),
+            func.word_similarity(q_n, nombre_n),
+            func.word_similarity(q_n, especies_n) * literal(FACTOR_ESPECIE),
+        )
         + case((nombre_n.startswith(q_n), literal(BONO_PREFIJO)), else_=literal(0.0))
     ).cast(Float)
     consulta = (
         select(Dinosaurio, puntuacion.label("puntuacion"))
-        # Operadores de pg_trgm (usan el índice ix_dinosaurios_nombre_normalizado_trgm).
-        .where(nombre_n.op("%")(q_n) | q_n.op("<%")(nombre_n) | nombre_n.startswith(q_n))
+        # Operadores de pg_trgm: usan los índices trigram sobre el nombre y sobre texto_busqueda.
+        .where(
+            nombre_n.op("%")(q_n)
+            | q_n.op("<%")(nombre_n)
+            | nombre_n.startswith(q_n)
+            | q_n.op("<%")(especies_n)
+        )
         .order_by(puntuacion.desc(), Dinosaurio.nombre)
         .limit(MAX_RESULTADOS_BUSQUEDA)
     )
