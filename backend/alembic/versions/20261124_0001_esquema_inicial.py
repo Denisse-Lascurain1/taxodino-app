@@ -1,7 +1,7 @@
 """Esquema inicial de Taxodino (v0.2.0).
 
-Activa pgvector y pg_trgm, y crea las 14 tablas: catÃ¡logos, dinosaurios, usuarios y
-recomendaciones (incluidas `modelos` y `recomendaciones`), con Ã­ndices trigram sobre
+Activa pgvector y pg_trgm, y crea las 14 tablas: catálogos, dinosaurios, usuarios y
+recomendaciones (incluidas `modelos` y `recomendaciones`), con índices trigram sobre
 `dinosaurios.nombre` y `dinosaurios.nombre_cientifico`.
 
 Revision ID: 0001
@@ -23,7 +23,7 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
-    # Extensiones: pgvector (embeddings) y pg_trgm (bÃºsqueda tolerante a errores).
+    # Extensiones: pgvector (embeddings) y pg_trgm (búsqueda tolerante a errores).
     op.execute("CREATE EXTENSION IF NOT EXISTS vector")
     op.execute("CREATE EXTENSION IF NOT EXISTS pg_trgm")
 
@@ -231,4 +231,4 @@ def downgrade() -> None:
     op.drop_index('uq_modelos_activo', table_name='modelos', postgresql_where=sa.text('activo'))
     op.drop_table('modelos')
     op.drop_table('dietas')
-    # Las extensiones NO se eliminan: son de la base completa y podrÃ­an usarse fuera de Taxodino.
+    # Las extensiones NO se eliminan: son de la base completa y podrían usarse fuera de Taxodino.
