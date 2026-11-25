@@ -1,0 +1,41 @@
+# --- Secretos y entorno ---
+.env
+.env.*
+!.env.example
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Node / Expo ---
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+*.tsbuildinfo
+
+# --- Datos ---
+# data/raw queda fuera de git salvo el catálogo exportado.
+data/raw/*
+!data/raw/dinosaurios.csv
+data/cache/
+
+# --- ML ---
+ml/models/*.pt
+
+# --- Documentación generada ---
+site/
+
+# --- Editor y sistema ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
