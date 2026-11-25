@@ -7,6 +7,7 @@ import { colores, espacio, radio } from '@/lib/tema';
 
 import { Boton } from './Boton';
 import { Huella } from './Huella';
+import { Pantalla } from './Pantalla';
 import { Texto } from './Texto';
 
 function HuellasAnimadas() {
@@ -54,7 +55,7 @@ export function DespertandoServidor({ servidor }: { servidor: Servidor }) {
   if (estado === 'sin_conexion' || estado === 'fallo') {
     const sinRed = estado === 'sin_conexion';
     return (
-      <View style={estilos.pantalla}>
+      <Pantalla centrado>
         <View style={[estilos.caja, estilos.cajaError]} accessibilityRole="alert">
           <Texto variante="titulo3" color="error">
             {sinRed ? 'Sin conexión' : 'El servidor no responde'}
@@ -66,12 +67,12 @@ export function DespertandoServidor({ servidor }: { servidor: Servidor }) {
           </Texto>
           <Boton titulo="Reintentar" onPress={reintentar} />
         </View>
-      </View>
+      </Pantalla>
     );
   }
 
   return (
-    <View style={estilos.pantalla}>
+    <Pantalla centrado>
       <View
         style={[estilos.caja, estilos.cajaAviso]}
         accessibilityRole="progressbar"
@@ -98,17 +99,11 @@ export function DespertandoServidor({ servidor }: { servidor: Servidor }) {
           </>
         ) : null}
       </View>
-    </View>
+    </Pantalla>
   );
 }
 
 const estilos = StyleSheet.create({
-  pantalla: {
-    flex: 1,
-    backgroundColor: colores.fondo,
-    justifyContent: 'center',
-    padding: espacio.xl,
-  },
   caja: {
     gap: espacio.m,
     padding: espacio.xl,

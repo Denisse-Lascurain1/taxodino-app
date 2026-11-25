@@ -65,6 +65,7 @@ nav:
   - Manuales:
       - Índice: manuales/index.md
       - Despliegue en Render: manuales/despliegue.md
+      - Probar en el celular: manuales/probar-en-el-celular.md
   - Decisiones (ADR):
       - Índice: adr/index.md
       - "ADR-0001: React Native con Expo": adr/0001-react-native-con-expo.md

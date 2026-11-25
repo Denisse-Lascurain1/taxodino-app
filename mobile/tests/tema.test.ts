@@ -37,6 +37,12 @@ describe('Tema: contrastes', () => {
     expect(contraste(colores.bordeControl, colores.fondo)).toBeGreaterThanOrEqual(3);
   });
 
+  it('siluetas y huella (gráficos: ≥ 3:1) sobre sus fondos', () => {
+    expect(contraste(colores.silueta, colores.primarioClaro)).toBeGreaterThanOrEqual(3);
+    expect(contraste(colores.silueta, colores.fondo)).toBeGreaterThanOrEqual(3);
+    expect(contraste(colores.primario, colores.fondo)).toBeGreaterThanOrEqual(3);
+  });
+
   it('coincide con los valores medidos en la propuesta', () => {
     expect(contraste(colores.primario, colores.fondo)).toBeCloseTo(7.35, 1);
     expect(contraste(colores.texto, colores.fondo)).toBeCloseTo(14.5, 1);
