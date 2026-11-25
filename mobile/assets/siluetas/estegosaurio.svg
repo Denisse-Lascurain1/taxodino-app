@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 140" role="img" aria-label="Silueta de estegosaurio">
+  <title>Silueta de estegosaurio</title>
+  <!-- Silueta original de Taxodino (MIT). -->
+  <g fill="#3F5E4E"><polygon points="62,80 12,68 14,76 62,96"/><polygon points="20,72 8,52 28,70"/><polygon points="30,75 24,54 38,73"/><ellipse cx="110" cy="86" rx="50" ry="26"/><polygon points="156,86 194,94 196,104 158,102"/><polygon points="72,72 82,46 94,66"/><polygon points="90,64 104,32 118,60"/><polygon points="112,60 128,30 140,62"/><polygon points="134,66 148,42 156,74"/><rect x="80" y="100" width="14" height="30" rx="4"/><rect x="96" y="100" width="14" height="30" rx="4"/><rect x="130" y="100" width="14" height="30" rx="4"/></g>
+</svg>
