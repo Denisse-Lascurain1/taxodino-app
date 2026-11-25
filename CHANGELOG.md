@@ -7,6 +7,8 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.2.0] - 2026-11-25
+
 ### Agregado
 
 - Modelos SQLAlchemy de las 14 tablas: catálogos, dinosaurios, usuarios y recomendaciones.
