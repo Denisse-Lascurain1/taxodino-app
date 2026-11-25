@@ -60,7 +60,9 @@ mkdocs.yml (en la raíz, docs_dir: docs)   .github/workflows/ci.yml
 5. Nunca secretos ni datos personales en git (`.env`, `usuarios.csv`, dumps de la base).
 6. Nunca llamar APIs externas desde rutas de la app: solo desde scripts de carga/actualización,
    con `User-Agent` de Taxodino, caché, reintentos y atribución guardada.
-7. No inventar datos ni curiosidades. Sin dato → campo vacío. Sin imagen libre → silueta propia.
+7. No inventar datos ni curiosidades. Sin dato → campo vacío. Sin imagen libre → silueta SVG por grupo.
+   El catálogo se construye desde PBDB + Wikidata + Commons + Wikipedia ES (ADR-0008); cada campo
+   registra su fuente en `dinosaurios.fuentes`.
 8. Prohibido Freepik, Dinosaur Facts y cualquier API de pago.
 9. Pruebas para cada ruta nueva (caso feliz, sin autenticación, datos inválidos).
 10. Errores al cliente genéricos (sin `str(e)`); detalles solo al log. CORS restringido.

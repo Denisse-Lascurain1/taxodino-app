@@ -46,6 +46,7 @@ erDiagram
         int id PK
         string nombre
         string nombre_cientifico UK
+        string grupo "teropodo | ave | sauropodomorfo | ..."
         int periodo_id FK
         int dieta_id FK
         float longitud_m
@@ -53,10 +54,12 @@ erDiagram
         float altura_m
         text descripcion
         string fuente_descripcion
-        string wikidata_id
+        string wikidata_id UK
+        int pbdb_id UK
         string descubridor
         int anio_descubrimiento
-        vector embedding
+        jsonb fuentes "atribución por campo"
+        vector embedding "vector(64)"
     }
     registros_fosiles {
         int id PK

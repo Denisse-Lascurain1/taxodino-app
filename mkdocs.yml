@@ -62,3 +62,6 @@ nav:
       - "ADR-0003: Fuentes de datos gratuitas": adr/0003-fuentes-de-datos-gratuitas.md
       - "ADR-0004: Recomendador de dos torres": adr/0004-recomendador-de-dos-torres.md
       - "ADR-0005: Estrategia de versionado": adr/0005-estrategia-de-versionado.md
+      - "ADR-0006: PostgreSQL con pgvector en CI": adr/0006-postgresql-con-pgvector-en-ci.md
+      - "ADR-0007: Dimensión 64 del embedding": adr/0007-dimension-64-del-embedding.md
+      - "ADR-0008: Catálogo inicial desde fuentes abiertas": adr/0008-catalogo-inicial-desde-fuentes-abiertas.md
