@@ -1,0 +1,75 @@
+"""Esquemas del catálogo, la búsqueda y las señales."""
+
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+from app.schemas.comunes import Entrada
+
+
+class DinosaurioResumen(BaseModel):
+    id: int
+    nombre: str
+    grupo: str | None
+    grupo_nombre: str | None
+    periodo_texto: str | None  # "Jurásico Superior" o "Entre … y …" (ADR-0010)
+    dieta_texto: str | None  # "Herbívoro (inferida por su grupo)" si es heredada
+    miniatura: str | None
+    silueta: str  # grupo o "generica": se usa cuando no hay imagen libre
+    ficha_completa: bool  # indicador visual, nunca un filtro
+
+
+class ImagenSalida(BaseModel):
+    url: str
+    miniatura: str | None
+    autor: str
+    licencia: str
+    url_fuente: str
+
+
+class CuriosidadSalida(BaseModel):
+    texto: str
+    fuente: str
+
+
+class PaisHallazgo(BaseModel):
+    iso: str
+    nombre: str
+    registros: int
+
+
+class MiEstado(BaseModel):
+    favorito: bool
+    me_gusta: bool
+    no_me_interesa: bool
+
+
+class Medidas(BaseModel):
+    longitud_m: float | None
+    peso_kg: float | None
+    altura_m: float | None
+
+
+class DinosaurioDetalle(DinosaurioResumen):
+    nombre_cientifico: str
+    descripcion: str | None
+    fuente_descripcion: str | None
+    medidas: Medidas  # solo se muestran las que existen
+    descubridor: str | None
+    anio_descubrimiento: int | None
+    imagen: ImagenSalida | None
+    curiosidades: list[CuriosidadSalida]
+    paises: list[PaisHallazgo]
+    url_pbdb: str | None
+    url_wikidata: str | None
+    mi_estado: MiEstado | None  # solo con sesión iniciada
+
+
+class ResultadoBusqueda(DinosaurioResumen):
+    puntuacion: float
+
+
+class InteraccionEntrada(Entrada):
+    dinosaurio_id: int = Field(ge=1)
+    tipo: Literal["vista", "busqueda"]
+    duracion_seg: int | None = Field(default=None, ge=0, le=3600)

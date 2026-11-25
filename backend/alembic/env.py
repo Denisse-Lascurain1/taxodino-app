@@ -27,10 +27,20 @@ config.set_main_option("sqlalchemy.url", url.replace("%", "%%"))
 
 target_metadata = Base.metadata
 
+# Objetos creados con SQL en las migraciones que no están en los modelos
+# (índices sobre expresiones).
+IGNORADOS = {"ix_dinosaurios_nombre_normalizado_trgm"}
+
+
+def incluir_objeto(objeto, nombre, tipo, reflejado, comparado_con) -> bool:  # noqa: ANN001
+    return not (tipo == "index" and nombre in IGNORADOS)
+
 
 def ejecutar_offline() -> None:
     """Genera el SQL de las migraciones sin conectarse a la base."""
-    context.configure(url=url, target_metadata=target_metadata, literal_binds=True)
+    context.configure(
+        url=url, target_metadata=target_metadata, literal_binds=True, include_object=incluir_objeto
+    )
     with context.begin_transaction():
         context.run_migrations()
 
@@ -43,7 +53,9 @@ def ejecutar_online() -> None:
         poolclass=pool.NullPool,
     )
     with motor.connect() as conexion:
-        context.configure(connection=conexion, target_metadata=target_metadata)
+        context.configure(
+            connection=conexion, target_metadata=target_metadata, include_object=incluir_objeto
+        )
         with context.begin_transaction():
             context.run_migrations()
 

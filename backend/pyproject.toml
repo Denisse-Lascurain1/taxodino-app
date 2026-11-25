@@ -48,4 +48,5 @@ extend-exclude = ["alembic/versions"]
 select = ["E", "F", "I", "B", "UP", "S"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"]
+# S105/S106: las contraseñas y secretos de las pruebas son ficticios.
+"tests/**" = ["S101", "S105", "S106"]

@@ -20,6 +20,20 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import DIMENSION_EMBEDDING, Base, enum_texto
+from app.models.catalogos import Dieta, Periodo
+
+# Nombre visible de cada grupo (para el cuestionario, los filtros y la ficha).
+NOMBRES_GRUPO = {
+    "teropodo": "Terópodo",
+    "ave": "Ave primitiva",
+    "sauropodomorfo": "Sauropodomorfo",
+    "ornitopodo": "Ornitópodo",
+    "ceratopsio": "Ceratopsio",
+    "paquicefalosaurio": "Paquicefalosaurio",
+    "estegosaurio": "Estegosaurio",
+    "anquilosaurio": "Anquilosaurio",
+    "ornitisquio_basal": "Ornitisquio basal",
+}
 
 
 class Grupo(enum.StrEnum):
@@ -84,6 +98,14 @@ class Dinosaurio(Base):
     )
     embedding: Mapped[list[float] | None] = mapped_column(Vector(DIMENSION_EMBEDDING))
 
+    periodo: Mapped[Periodo | None] = relationship(lazy="joined")
+    dieta: Mapped[Dieta | None] = relationship(lazy="joined")
+    imagen_principal: Mapped["Imagen | None"] = relationship(
+        primaryjoin="and_(Imagen.dinosaurio_id == Dinosaurio.id, Imagen.es_principal)",
+        viewonly=True,
+        uselist=False,
+        lazy="selectin",
+    )
     registros_fosiles: Mapped[list["RegistroFosil"]] = relationship(
         back_populates="dinosaurio", cascade="all, delete-orphan", passive_deletes=True
     )

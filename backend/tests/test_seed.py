@@ -27,16 +27,16 @@ def test_seed_carga_y_es_idempotente(config_alembic) -> None:  # noqa: F811
     try:
         with motor.begin() as conexion:
             conteos = cargar(conexion, DATOS)
-        assert conteos["dinosaurios"] == 2
+        assert conteos["dinosaurios"] == 8
 
         # Segunda carga: no duplica nada.
         with motor.begin() as conexion:
             cargar(conexion, DATOS)
         with motor.connect() as conexion:
-            assert contar(conexion, Dinosaurio) == 2
-            assert contar(conexion, Imagen) == 1
+            assert contar(conexion, Dinosaurio) == 8
+            assert contar(conexion, Imagen) == 2
             assert contar(conexion, Curiosidad) == 1
-            assert contar(conexion, RegistroFosil) == 3
+            assert contar(conexion, RegistroFosil) == 7
 
             trex = conexion.execute(
                 select(Dinosaurio).where(Dinosaurio.nombre_cientifico == "Tyrannosaurus")
@@ -84,7 +84,7 @@ def test_seed_podar_borra_solo_los_ausentes(config_alembic) -> None:  # noqa: F8
         with motor.begin() as conexion:
             assert cargar(conexion, DATOS, podar=True)["podados"] == 1
         with motor.connect() as conexion:
-            assert contar(conexion, Dinosaurio) == 2
-            assert contar(conexion, RegistroFosil) == 3
+            assert contar(conexion, Dinosaurio) == 8
+            assert contar(conexion, RegistroFosil) == 7
     finally:
         motor.dispose()

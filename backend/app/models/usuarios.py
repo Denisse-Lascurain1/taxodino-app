@@ -76,6 +76,27 @@ class RefreshToken(ConFechaCreacion, Base):
     revocado: Mapped[bool] = mapped_column(Boolean, server_default=text("false"), nullable=False)
 
 
+class TipoTokenCorreo(enum.StrEnum):
+    VERIFICACION = "verificacion"  # enlace, 24 h
+    RECUPERACION = "recuperacion"  # código de 6 dígitos, 15 min, máximo 5 intentos
+
+
+class TokenCorreo(ConFechaCreacion, Base):
+    """Token de un solo uso enviado por correo. Se guarda solo su hash."""
+
+    __tablename__ = "tokens_correo"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    usuario_id: Mapped[int] = mapped_column(
+        ForeignKey("usuarios.id", ondelete="CASCADE"), index=True
+    )
+    tipo: Mapped[TipoTokenCorreo] = mapped_column(enum_texto(TipoTokenCorreo, "tipo_token"))
+    token_hash: Mapped[str] = mapped_column(String(128), unique=True)
+    expira: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    usado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    intentos: Mapped[int] = mapped_column(Integer, server_default=text("0"), nullable=False)
+
+
 class Favorito(ConFechaCreacion, Base):
     """Dinosaurio marcado como favorito por un usuario."""
 

@@ -27,6 +27,7 @@ TABLAS_ESPERADAS = {
     "interacciones",
     "modelos",
     "recomendaciones",
+    "tokens_correo",
 }
 
 
