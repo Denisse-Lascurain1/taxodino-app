@@ -40,6 +40,12 @@ PESOS_INTERACCION: dict[TipoInteraccion, int] = {
 }
 
 
+# Tipos que representan el ESTADO actual (lo que el usuario tiene marcado): un registro como máximo
+# por usuario y dinosaurio. Vista y búsqueda son EVENTOS y se acumulan.
+TIPOS_ESTADO = (TipoInteraccion.ME_GUSTA, TipoInteraccion.FAVORITO, TipoInteraccion.NO_ME_INTERESA)
+TIPOS_EVENTO = (TipoInteraccion.VISTA, TipoInteraccion.BUSQUEDA)
+
+
 class Interaccion(ConFechaCreacion, Base):
     """Una señal de gusto de un usuario sobre un dinosaurio."""
 
@@ -47,6 +53,14 @@ class Interaccion(ConFechaCreacion, Base):
     __table_args__ = (
         CheckConstraint("duracion_seg IS NULL OR duracion_seg >= 0", name="duracion_no_negativa"),
         Index("ix_interacciones_usuario_fecha", "usuario_id", "created_at"),
+        Index(
+            "uq_interacciones_estado",
+            "usuario_id",
+            "dinosaurio_id",
+            "tipo",
+            unique=True,
+            postgresql_where=text("tipo IN ('me_gusta', 'favorito', 'no_me_interesa')"),
+        ),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

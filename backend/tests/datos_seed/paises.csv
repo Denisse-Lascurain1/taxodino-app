@@ -1,3 +1,5 @@
 nombre,iso,continente,lat,lng,wikidata
 Alemania,DE,Europa,51.0,10.0,http://www.wikidata.org/entity/Q183
+China,CN,Asia,35.0,103.0,http://www.wikidata.org/entity/Q148
+Mongolia,MN,Asia,46.0,105.0,http://www.wikidata.org/entity/Q711
 Estados Unidos,US,América del Norte,39.8,-98.6,http://www.wikidata.org/entity/Q30

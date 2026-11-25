@@ -37,6 +37,26 @@ def leer_csv(carpeta: Path, nombre: str) -> list[dict[str, str]]:
         return list(csv.DictReader(f))
 
 
+def separar_especies(valor: str | None) -> list[str]:
+    """'Tyrannosaurus mcraeensis; Tyrannosaurus rex' → lista."""
+    return [e.strip() for e in (valor or "").split(";") if e.strip()]
+
+
+def texto_busqueda(especies: list[str]) -> str | None:
+    """Nombres de especie para la búsqueda: completos y abreviados con la inicial del género.
+
+    ['Tyrannosaurus rex'] → 'Tyrannosaurus rex, T. rex'. La abreviatura es la forma estándar de
+    escribir un nombre de especie, no un dato nuevo.
+    """
+    formas: list[str] = []
+    for especie in especies:
+        genero, _, epiteto = especie.partition(" ")
+        formas.append(especie)
+        if epiteto:
+            formas.append(f"{genero[0]}. {epiteto}")
+    return ", ".join(formas) or None
+
+
 def vacio_a_none(valor: str | None) -> str | None:
     return valor if valor not in (None, "") else None
 
@@ -131,6 +151,9 @@ def cargar(conexion: Connection, carpeta: Path, podar: bool = False) -> dict[str
                 "fuente_descripcion": vacio_a_none(d["fuente_descripcion"]),
                 "wikidata_id": vacio_a_none(d["wikidata_id"]),
                 "pbdb_id": entero(d["pbdb_id"]),
+                "especie_tipo": vacio_a_none(d.get("especie_tipo")),
+                "especies": separar_especies(d.get("especies")),
+                "texto_busqueda": texto_busqueda(separar_especies(d.get("especies"))),
                 "descubridor": vacio_a_none(d["descubridor"]),
                 "anio_descubrimiento": entero(d["anio_descubrimiento"]),
                 "fuentes": json.loads(d["fuentes"]) if d["fuentes"] else {},

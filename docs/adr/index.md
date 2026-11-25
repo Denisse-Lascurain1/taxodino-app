@@ -14,3 +14,7 @@ Cada decisión técnica importante se registra como un ADR con la skill `taxodin
 | 0008 | [Catálogo inicial desde fuentes abiertas](0008-catalogo-inicial-desde-fuentes-abiertas.md) | Aceptado | 2026-11-24 |
 | 0009 | [Cuestionario por grupo en lugar de tamaño](0009-cuestionario-por-grupo-en-lugar-de-tamano.md) | Aceptado | 2026-11-25 |
 | 0010 | [Presentación de datos incompletos o inferidos](0010-presentacion-de-datos-incompletos-o-inferidos.md) | Aceptado | 2026-11-25 |
+| 0011 | [Límite de intentos en memoria](0011-limite-de-intentos-en-memoria.md) | Aceptado | 2026-11-25 |
+| 0012 | [Correo con Brevo](0012-correo-con-brevo.md) | Aceptado | 2026-11-25 |
+| 0013 | [Búsqueda difusa normalizada](0013-busqueda-difusa-normalizada.md) | Aceptado | 2026-11-25 |
+| 0014 | [Versionado de la API](0014-versionado-de-la-api.md) | Aceptado | 2026-11-25 |

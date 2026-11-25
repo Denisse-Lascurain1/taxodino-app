@@ -34,6 +34,8 @@ Generado el 2026-11-25 por `data/scripts/construir_catalogo.py` (ADR-0008).
 | — dieta confirmada en el género | 13 (1 %) | PBDB (`jdtb` = género) |
 | — dieta inferida por clado | 1267 (94 %) | PBDB (`jdtb` = clado superior) |
 | Descubridor y año | 1349 (100 %) | PBDB (autoría) |
+| Especies válidas (para buscar) | 1333 (99 %) | PBDB (especies aceptadas) |
+| Especie tipo | 1281 (95 %) | PBDB, Wikidata P427 o única especie válida |
 | Longitud | 314 (23 %) | Wikidata (P2043) |
 | Peso | 65 (5 %) | Wikidata (P2067) |
 | Altura | 23 (2 %) | Wikidata (P2048) |

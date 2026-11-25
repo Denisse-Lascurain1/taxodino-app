@@ -1,2 +1,3 @@
 nombre_cientifico,url,miniatura,autor,licencia,url_fuente,es_principal
-Tyrannosaurus,https://upload.wikimedia.org/x.jpg,,Autora de prueba,CC BY-SA 4.0,https://commons.wikimedia.org/wiki/File:X.jpg,true
+Tyrannosaurus,https://upload.wikimedia.org/x.jpg,https://upload.wikimedia.org/x-400.jpg,Autora de prueba,CC BY-SA 4.0,https://commons.wikimedia.org/wiki/File:X.jpg,true
+Triceratops,https://upload.wikimedia.org/t.jpg,,Autor de prueba,CC0,https://commons.wikimedia.org/wiki/File:T.jpg,true

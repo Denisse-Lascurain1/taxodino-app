@@ -1,3 +1,10 @@
-nombre,nombre_cientifico,grupo,periodo,dieta,altura_m,longitud_m,peso_kg,descripcion,fuente_descripcion,wikidata_id,pbdb_id,descubridor,anio_descubrimiento,articulo_wikipedia,fuentes
-Archaeopteryx,Archaeopteryx,ave,Jurásico Superior,,,,,"Texto de prueba.",Prueba,Q100196,39240,Meyer,1861,Archaeopteryx,"{""pbdb_id"": {""fuente"": ""Paleobiology Database""}}"
-Tyrannosaurus,Tyrannosaurus,teropodo,Cretácico Superior,Carnívoro,3.6,12,8000,,,Q14332,38613,Osborn,1905,Tyrannosaurus,{}
+nombre,nombre_cientifico,grupo,periodo,dieta,altura_m,longitud_m,peso_kg,descripcion,fuente_descripcion,wikidata_id,pbdb_id,descubridor,anio_descubrimiento,articulo_wikipedia,especie_tipo,especies,fuentes
+Archaeopteryx,Archaeopteryx,ave,Jurásico Superior,,,,,"Texto de prueba.",Prueba,Q100196,39240,Meyer,1861,Archaeopteryx,,Archaeopteryx lithographica; Archaeopteryx siemensii,"{""pbdb_id"": {""fuente"": ""Paleobiology Database""}}"
+Tyrannosaurus,Tyrannosaurus,teropodo,Cretácico Superior,Carnívoro,3.6,12,8000,"Texto de prueba.",Prueba,Q14332,38613,Osborn,1905,Tyrannosaurus,,Tyrannosaurus mcraeensis; Tyrannosaurus rex,"{""dieta"": {""nivel"": ""inferida por clado"", ""registrada_en"": ""Coelurosauria""}}"
+Velociraptor,Velociraptor,teropodo,Cretácico Superior,Carnívoro,,,,"Texto de prueba.",Prueba,Q14373,38730,Osborn,1924,Velociraptor,,Velociraptor mongoliensis; Velociraptor osmolskae,"{""dieta"": {""nivel"": ""confirmada""}}"
+Triceratops,Triceratops,ceratopsio,Cretácico Superior,Herbívoro,,9,,"Texto de prueba.",Prueba,Q14384,38784,Marsh,1889,Triceratops,Triceratops horridus,Triceratops horridus; Triceratops prorsus,"{""especie_tipo"": {""fuente"": ""Paleobiology Database""}}"
+Stegosaurus,Stegosaurus,estegosaurio,Jurásico Superior,Herbívoro,,,,"Texto de prueba.",Prueba,Q14388,38814,Marsh,1877,Stegosaurus,,Stegosaurus stenops; Stegosaurus ungulatus,{}
+Ouranosaurus,Ouranosaurus,ornitopodo,Cretácico Inferior,Herbívoro,,,,"Texto de prueba.",Prueba,Q131175,38757,Taquet,1976,Ouranosaurus,Ouranosaurus nigeriensis,Ouranosaurus nigeriensis,{}
+Raptorex,Raptorex,teropodo,,,,,,"Texto de prueba.",Prueba,Q1062410,180810,Sereno et al.,2009,Raptorex kriegsteini,Raptorex kriegsteini,Raptorex kriegsteini,{}
+Tienshanosaurus,Tienshanosaurus,sauropodomorfo,,,,,,"Texto de prueba.",Prueba,Q2333048,38892,Young,1937,Tienshanosaurus,,,"{""periodo"": {""entre"": [""Jurásico Superior"", ""Cretácico Inferior""]}}"
+Nanosaurus,Nanosaurus,ornitisquio_basal,Jurásico Superior,Herbívoro,,,,"Texto de prueba.",Prueba,Q131201,38800,Marsh,1877,Nanosaurus,Nanosaurus agilis,Nanosaurus agilis,{}

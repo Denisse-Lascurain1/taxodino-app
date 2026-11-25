@@ -186,6 +186,31 @@ def resolver_choques(asignaciones: list[tuple[str, str, str]]) -> tuple[set[str]
     return quedan, excluidos
 
 
+METODO_TIPO_PBDB = "PBDB: especie tipo registrada (type_taxon)"
+METODO_TIPO_WIKIDATA = "Wikidata: tipo nomenclatural (P427)"
+METODO_TIPO_UNICA = "PBDB: única especie válida del género"
+
+
+def especies_del_genero(genero: str, nombres: set[str] | list[str]) -> list[str]:
+    """Especies válidas que pertenecen al género (descarta combinaciones de otros géneros)."""
+    return sorted({n for n in nombres if n.startswith(genero + " ")})
+
+
+def elegir_especie_tipo(
+    genero: str, tipo_pbdb: str | None, tipos_wikidata: set[str], especies: list[str]
+) -> tuple[str, str] | None:
+    """(especie tipo, método) con este orden: PBDB, Wikidata P427 y, si el género tiene una sola
+    especie válida, esa. Solo se aceptan especies del mismo género. Si nada aplica: None."""
+    if tipo_pbdb and tipo_pbdb.startswith(genero + " "):
+        return tipo_pbdb, METODO_TIPO_PBDB
+    del_genero = sorted(t for t in tipos_wikidata if t.startswith(genero + " "))
+    if len(del_genero) == 1:
+        return del_genero[0], METODO_TIPO_WIKIDATA
+    if len(especies) == 1:
+        return especies[0], METODO_TIPO_UNICA
+    return None
+
+
 def nivel_dieta(jdt: str | None, base: str | None, genero: str) -> str | None:
     """'confirmada' si PBDB registró la dieta en el propio género; 'inferida por clado' si la hereda."""
     if not jdt:
