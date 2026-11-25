@@ -49,6 +49,12 @@ jobs:
           ruff format --check .
       - name: Pruebas
         run: pytest
+      - name: Lint y pruebas de los scripts de datos
+        working-directory: data
+        run: |
+          ruff check .
+          ruff format --check .
+          python -m pytest tests -p no:cacheprovider
 
   mobile:
     name: Mobile (tsc + eslint + jest + export)
