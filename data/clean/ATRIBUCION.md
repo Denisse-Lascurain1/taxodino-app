@@ -10,6 +10,7 @@ La app móvil tendrá una pantalla de **Créditos y fuentes** que muestra esta a
 | [Wikidata](https://www.wikidata.org) | Identificadores, medidas, imagen principal y países | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.es) | No exige atribución; se guarda el ítem de origen en `dinosaurios.fuentes` |
 | [Wikipedia en español](https://es.wikipedia.org) | 1349 descripciones (resumen del artículo) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es) | Enlace al artículo en `fuente_descripcion`. Las descripciones son obra derivada y se comparten con la misma licencia |
 | [Wikimedia Commons](https://commons.wikimedia.org) | 1168 imágenes | La de cada archivo (abajo) | Autor, licencia y página del archivo en `imagenes.csv` |
+| [Natural Earth](https://www.naturalearthdata.com) | Contornos de los países del mapa de la app (Admin 0 Countries 1:110m, `mobile/assets/mapa/paises.json`) | Dominio público | Se cita en el mapa y en Créditos; las fronteras siguen los criterios de Natural Earth |
 
 ## Licencias de las imágenes
 

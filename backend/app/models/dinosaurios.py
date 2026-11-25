@@ -20,7 +20,7 @@ from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import DIMENSION_EMBEDDING, Base, enum_texto
-from app.models.catalogos import Dieta, Periodo
+from app.models.catalogos import Dieta, Pais, Periodo
 
 # Nombre visible de cada grupo (para el cuestionario, los filtros y la ficha).
 NOMBRES_GRUPO = {
@@ -144,6 +144,7 @@ class RegistroFosil(Base):
     paleodb_id: Mapped[int | None] = mapped_column(Integer, unique=True)
 
     dinosaurio: Mapped[Dinosaurio] = relationship(back_populates="registros_fosiles")
+    pais: Mapped[Pais | None] = relationship(lazy="joined")
 
 
 class Curiosidad(Base):

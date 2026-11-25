@@ -18,3 +18,5 @@ Cada decisión técnica importante se registra como un ADR con la skill `taxodin
 | 0012 | [Correo con Brevo](0012-correo-con-brevo.md) | Aceptado | 2026-11-25 |
 | 0013 | [Búsqueda difusa normalizada](0013-busqueda-difusa-normalizada.md) | Aceptado | 2026-11-25 |
 | 0014 | [Versionado de la API](0014-versionado-de-la-api.md) | Aceptado | 2026-11-25 |
+| 0015 | [Recomendación «Según tus gustos»](0015-recomendacion-segun-tus-gustos.md) | Aceptado | 2026-11-25 |
+| 0016 | [Mapa SVG con Natural Earth](0016-mapa-svg-con-natural-earth.md) | Aceptado | 2026-11-25 |

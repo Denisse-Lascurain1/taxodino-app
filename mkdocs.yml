@@ -81,3 +81,5 @@ nav:
       - "ADR-0012: Correo con Brevo": adr/0012-correo-con-brevo.md
       - "ADR-0013: Búsqueda difusa normalizada": adr/0013-busqueda-difusa-normalizada.md
       - "ADR-0014: Versionado de la API": adr/0014-versionado-de-la-api.md
+      - "ADR-0015: Recomendación «Según tus gustos»": adr/0015-recomendacion-segun-tus-gustos.md
+      - "ADR-0016: Mapa SVG con Natural Earth": adr/0016-mapa-svg-con-natural-earth.md

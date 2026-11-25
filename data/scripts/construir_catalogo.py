@@ -897,7 +897,7 @@ def escribir_reporte(
         lineas += ["## Códigos de país sin resolver", ""]
         lineas += [f"- `{cc}`: {k} registros (quedan sin país)" for cc, k in codigos_sin_pais.most_common()]
         lineas.append("")
-    (SALIDA / "reporte_limpieza.md").write_text("\n".join(lineas), encoding="utf-8")
+    (SALIDA / "reporte_limpieza.md").write_text("\n".join(lineas), encoding="utf-8", newline="\n")
 
 
 def escribir_atribucion(dinos: list[dict], imgs: list[dict], occs: list[dict]) -> None:
@@ -927,6 +927,9 @@ def escribir_atribucion(dinos: list[dict], imgs: list[dict], occs: list[dict]) -
         "| [Wikimedia Commons](https://commons.wikimedia.org) | "
         f"{len(imgs)} imágenes | La de cada archivo (abajo) | Autor, licencia y página del archivo en "
         "`imagenes.csv` |",
+        "| [Natural Earth](https://www.naturalearthdata.com) | Contornos de los países del mapa de la app "
+        "(Admin 0 Countries 1:110m, `mobile/assets/mapa/paises.json`) | Dominio público | Se cita en el "
+        "mapa y en Créditos; las fronteras siguen los criterios de Natural Earth |",
         "",
         "## Licencias de las imágenes",
         "",
@@ -947,7 +950,7 @@ def escribir_atribucion(dinos: list[dict], imgs: list[dict], occs: list[dict]) -
         "- Datos científicos: «Datos: Paleobiology Database (CC BY 4.0) y Wikidata (CC0)».",
         "",
     ]
-    (SALIDA / "ATRIBUCION.md").write_text("\n".join(lineas), encoding="utf-8")
+    (SALIDA / "ATRIBUCION.md").write_text("\n".join(lineas), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

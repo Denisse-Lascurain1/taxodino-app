@@ -327,6 +327,12 @@ def creditos(sesion: Session) -> Creditos:
                 uso="Descripciones (resumen de cada artículo, con enlace)",
             ),
             FuenteCredito(
+                nombre="Natural Earth",
+                url="https://www.naturalearthdata.com",
+                licencia="Dominio público",
+                uso="Contornos de los países del mapa (1:110m)",
+            ),
+            FuenteCredito(
                 nombre="Wikimedia Commons",
                 url="https://commons.wikimedia.org",
                 licencia="La de cada imagen",

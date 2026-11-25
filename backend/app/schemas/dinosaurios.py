@@ -71,6 +71,17 @@ class ResultadoBusqueda(DinosaurioResumen):
     puntuacion: float
 
 
+class Recomendacion(DinosaurioResumen):
+    puntuacion: float  # 0 a 1: fracción de las preguntas respondidas que coinciden
+    explicacion: str  # "Porque te gustan los terópodos del Cretácico Superior."
+
+
+class Recomendaciones(BaseModel):
+    # "gustos": según el cuestionario; "fichas_completas": no hay cuestionario (ADR-0015).
+    basado_en: Literal["gustos", "fichas_completas"]
+    elementos: list[Recomendacion]
+
+
 class InteraccionEntrada(Entrada):
     dinosaurio_id: int = Field(ge=1)
     tipo: Literal["vista", "busqueda"]

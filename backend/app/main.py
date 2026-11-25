@@ -6,7 +6,7 @@ from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
-from app.api import auth, catalogos, dinosaurios, perfil, salud, senales
+from app.api import auth, catalogos, dinosaurios, perfil, recomendaciones, salud, senales
 from app.core.config import obtener_configuracion, validar_configuracion
 from app.core.errores import registrar_manejadores
 
@@ -37,7 +37,7 @@ def crear_app() -> FastAPI:
     registrar_manejadores(app)
 
     v1 = APIRouter(prefix=PREFIJO_API)
-    for modulo in (salud, auth, dinosaurios, catalogos, perfil, senales):
+    for modulo in (salud, auth, dinosaurios, catalogos, perfil, senales, recomendaciones):
         v1.include_router(modulo.router)
     app.include_router(v1)
     # /health también fuera de /v1: lo usa Render como chequeo de salud (ADR-0014).
