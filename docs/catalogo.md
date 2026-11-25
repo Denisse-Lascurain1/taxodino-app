@@ -22,8 +22,10 @@ flowchart LR
    forma, clado, primera aparición y dieta.
 2. **Reglas de limpieza**, en este orden: silesáuridos, icnogéneros, taxones de forma (huevos), nombres de
    dudosa validez, sinónimos, aves sin registro mesozoico, duplicados. Las aves primitivas se conservan.
-3. **Wikipedia en español:** solo entran los géneros con artículo. Wikidata confirma que el artículo es del
-   mismo taxón y que desciende de Dinosauria.
+3. **Wikipedia en español:** solo entran los géneros con artículo. El artículo se toma del sitelink
+   `eswiki` del ítem de Wikidata del género (mismo nombre de taxón, dentro de Dinosauria y con el mismo
+   id de PBDB); si el género no tiene artículo pero una sola de sus especies sí, se usa el de la especie.
+   La búsqueda por título es solo el respaldo, y Wikidata confirma que el artículo sea del mismo taxón.
 4. **Enriquecimiento:** altura, longitud, masa e imagen de Wikidata; autor y licencia de Commons (solo
    licencias libres); descripción de la API de resumen de Wikipedia; registros fósiles de PBDB; países de
    Wikidata.
@@ -67,7 +69,12 @@ python -m scripts.seed
 
 ## Licencias de los datos
 
-- Paleobiology Database: CC BY 4.0
-- Wikidata: CC0 1.0
-- Wikipedia en español: CC BY-SA 4.0 (las descripciones conservan esta licencia y su enlace)
-- Wikimedia Commons: la licencia de cada imagen
+Las fuentes, licencias y la forma de atribuirlas están en [Atribución de los datos](atribucion.md)
+(archivo `data/clean/ATRIBUCION.md`, que el script regenera en cada corrida). La app tendrá una pantalla
+de **Créditos y fuentes** con esa información.
+
+## Excepciones
+
+Las reglas automáticas tienen excepciones documentadas en `data/scripts/excepciones.json`, cada una con su
+motivo y evidencia en fuentes abiertas (por ejemplo, *Changchunsaurus*, que PBDB marca por error como taxón
+de forma). Las que se aplicaron aparecen en el [reporte de limpieza](reporte-limpieza.md).

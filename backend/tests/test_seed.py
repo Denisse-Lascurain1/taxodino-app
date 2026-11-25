@@ -64,3 +64,27 @@ def test_seed_carga_y_es_idempotente(config_alembic) -> None:  # noqa: F811
             assert sin_pais is None
     finally:
         motor.dispose()
+
+
+def test_seed_podar_borra_solo_los_ausentes(config_alembic) -> None:  # noqa: F811
+    command.downgrade(config_alembic, "base")
+    command.upgrade(config_alembic, "head")
+    motor = create_engine(URL_PRUEBAS)
+    try:
+        with motor.begin() as conexion:
+            cargar(conexion, DATOS)
+            conexion.execute(
+                text(
+                    "INSERT INTO dinosaurios (nombre, nombre_cientifico) VALUES ('Viejo', 'Viejo')"
+                )
+            )
+        # Sin --podar no se borra nada.
+        with motor.begin() as conexion:
+            assert cargar(conexion, DATOS)["podados"] == 0
+        with motor.begin() as conexion:
+            assert cargar(conexion, DATOS, podar=True)["podados"] == 1
+        with motor.connect() as conexion:
+            assert contar(conexion, Dinosaurio) == 2
+            assert contar(conexion, RegistroFosil) == 3
+    finally:
+        motor.dispose()

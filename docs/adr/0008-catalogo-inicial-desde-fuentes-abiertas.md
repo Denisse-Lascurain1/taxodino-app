@@ -42,7 +42,19 @@ El catálogo se construye **desde fuentes abiertas** con scripts reproducibles e
 4. **Wikipedia en español:** resumen como `descripcion`, con su fuente.
 
 Para que el catálogo sea útil en la app, se **incluyen solo los géneros que tienen artículo en Wikipedia en
-español**. El criterio es objetivo y se reporta en `reporte_limpieza.md`. Se agregan tres columnas a
+español** (criterio confirmado por la usuaria). El criterio es objetivo y se reporta en
+`reporte_limpieza.md`.
+
+**Cómo se encuentra el artículo** (actualizado el 2026-11-25): se toma el sitelink `eswiki` del ítem de
+Wikidata del género: el ítem con ese nombre de taxón (P225), que desciende de Dinosauria (P171) y, si lo
+tiene, con el mismo identificador de PBDB (P842). Si el género no tiene artículo pero una sola de sus
+especies sí, se usa el de esa especie. Los títulos se normalizan siguiendo las redirecciones. La búsqueda
+por título es solo el respaldo y siempre se verifica en Wikidata. Si dos géneros llegan al mismo artículo,
+se lo queda el que llega sin redirección (Wikipedia trata al otro como sinónimo). Esto evita los títulos
+ambiguos (por ejemplo, «Balaur» es también un dragón del folclore).
+
+**Excepciones:** los errores puntuales de las fuentes se corrigen solo con excepciones documentadas en
+`data/scripts/excepciones.json`, cada una con su motivo y evidencia; el reporte lista las que se aplicaron. Se agregan tres columnas a
 `dinosaurios`: `grupo` (valores fijos, derivado de PBDB), `pbdb_id` y `fuentes` (JSONB con la atribución
 por campo). El `.gitignore` conserva la excepción de `dinosaurios.csv` por si se recupera el archivo.
 

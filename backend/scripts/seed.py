@@ -3,11 +3,12 @@
 Uso (desde backend/):
     python -m scripts.seed                 # carga en la base de DATABASE_URL_DIRECTA
     python -m scripts.seed --dir otra/ruta # otra carpeta con los mismos CSV
+    python -m scripts.seed --podar         # además borra los dinosaurios que ya no están en el CSV
 
 - Inserta o actualiza por clave natural: periodos y dietas (nombre), países (iso),
   dinosaurios (nombre_cientifico) y registros fósiles (paleodb_id).
 - Imágenes y curiosidades de cada dinosaurio cargado se reemplazan por las del CSV.
-- No toca `embedding` ni nada de usuarios. No borra dinosaurios que ya no estén en el CSV.
+- No toca `embedding` ni nada de usuarios. Solo borra dinosaurios ausentes del CSV con --podar.
 - Todo ocurre en una sola transacción: si algo falla, no queda nada a medias.
 - No consulta ninguna fuente externa: solo lee los CSV.
 """
@@ -73,7 +74,7 @@ def mapa(conexion: Connection, columna_clave: Any, columna_id: Any) -> dict[Any,
     return {clave: id_ for clave, id_ in conexion.execute(select(columna_clave, columna_id))}
 
 
-def cargar(conexion: Connection, carpeta: Path) -> dict[str, int]:
+def cargar(conexion: Connection, carpeta: Path, podar: bool = False) -> dict[str, int]:
     """Carga todos los CSV de `carpeta`. Devuelve cuántas filas se procesaron de cada tipo."""
     periodos = leer_csv(carpeta, "periodos.csv")
     upsert(
@@ -187,7 +188,14 @@ def cargar(conexion: Connection, carpeta: Path) -> dict[str, int]:
         ],
         "paleodb_id",
     )
+    podados = 0
+    if podar:
+        # Quita los dinosaurios que ya no están en el catálogo (sus datos dependientes se borran en
+        # cascada, incluidos favoritos e interacciones: úsalo solo en dev o tras revisar).
+        resultado = conexion.execute(delete(Dinosaurio).where(Dinosaurio.id.not_in(ids_cargados)))
+        podados = resultado.rowcount
     return {
+        "podados": podados,
         "periodos": len(periodos),
         "dietas": len(dietas),
         "paises": len(paises),
@@ -203,6 +211,11 @@ def main() -> None:
         description="Carga el catálogo limpio en la base de datos."
     )
     analizador.add_argument("--dir", type=Path, default=DIR_POR_DEFECTO, help="carpeta con los CSV")
+    analizador.add_argument(
+        "--podar",
+        action="store_true",
+        help="borra los dinosaurios que ya no están en el CSV (y sus datos en cascada)",
+    )
     args = analizador.parse_args()
 
     url = obtener_configuracion().database_url_directa
@@ -210,7 +223,7 @@ def main() -> None:
         raise SystemExit("Falta DATABASE_URL_DIRECTA en el .env (ver .env.example).")
     motor = create_engine(url)
     with motor.begin() as conexion:
-        conteos = cargar(conexion, args.dir)
+        conteos = cargar(conexion, args.dir, podar=args.podar)
     motor.dispose()
     for tabla, n in conteos.items():
         print(f"{tabla:18s} {n}")

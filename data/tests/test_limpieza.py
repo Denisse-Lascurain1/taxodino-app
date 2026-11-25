@@ -160,6 +160,76 @@ def test_texto_plano() -> None:
     assert L.texto_plano("<span></span>") is None
 
 
+# --- Excepciones y Wikidata ----------------------------------------------------------------------
+
+EXCEPCIONES = {"Changchunsaurus": {"ignorar_regla": "taxon_de_forma"}, "Balaur": {"articulo_eswiki": "X"}}
+
+
+def test_excepcion_solo_anula_su_regla() -> None:
+    assert L.excepcion_permite("Changchunsaurus", L.MOTIVO_FORMA, EXCEPCIONES)
+    assert not L.excepcion_permite("Changchunsaurus", L.MOTIVO_ICNOTAXON, EXCEPCIONES)
+    assert not L.excepcion_permite("Changchunsaurus", None, EXCEPCIONES)
+    assert not L.excepcion_permite("Balaur", L.MOTIVO_FORMA, EXCEPCIONES)
+    assert not L.excepcion_permite("Otro", L.MOTIVO_FORMA, EXCEPCIONES)
+
+
+def cand(qid: str, pbdb: set[str] | None = None, titulo: str | None = None, especies=None) -> dict:
+    return {"qid": qid, "pbdb": pbdb or set(), "titulo": titulo, "especies": especies or {}}
+
+
+def test_elegir_item_prefiere_p842_igual() -> None:
+    elegido = L.elegir_item_wikidata([cand("Q1", {"5"}), cand("Q2", {"9"}), cand("Q3")], 5)
+    assert elegido["qid"] == "Q1"
+
+
+def test_elegir_item_descarta_otro_p842_y_ambiguos() -> None:
+    assert L.elegir_item_wikidata([cand("Q2", {"9"})], 5) is None
+    assert L.elegir_item_wikidata([cand("Q3")], 5)["qid"] == "Q3"
+    assert L.elegir_item_wikidata([cand("Q3"), cand("Q4")], 5) is None
+    assert L.elegir_item_wikidata([], 5) is None
+
+
+def test_articulo_por_sitelink() -> None:
+    assert L.articulo_de_item(cand("Q1", titulo="Tyrannosaurus", especies={"T. rex": "Q9"})) == (
+        "Tyrannosaurus",
+        None,
+        L.METODO_SITELINK_GENERO,
+    )
+    assert L.articulo_de_item(cand("Q2", especies={"Balaur bondoc": "Q7"})) == (
+        "Balaur bondoc",
+        "Q7",
+        L.METODO_SITELINK_ESPECIE,
+    )
+    # Varias especies con artículo y ninguno del género: no se elige (se usa el respaldo).
+    assert L.articulo_de_item(cand("Q3", especies={"A b": "Q1", "A c": "Q2"})) is None
+
+
+def test_choque_gana_el_articulo_propio_no_la_redireccion() -> None:
+    # «Hoplosaurus» redirige a «Struthiosaurus»: el artículo es de Struthiosaurus aunque H < S.
+    quedan, excluidos = L.resolver_choques(
+        [
+            ("Hoplosaurus", "Hoplosaurus", "Struthiosaurus"),
+            ("Struthiosaurus", "Struthiosaurus", "Struthiosaurus"),
+            ("Centrosaurus", "Centrosaurus apertus", "Centrosaurus apertus"),
+            ("Eucentrosaurus", "Eucentrosaurus", "Centrosaurus apertus"),
+            ("Tyrannosaurus", "Tyrannosaurus", "Tyrannosaurus"),
+        ]
+    )
+    assert quedan == {"Struthiosaurus", "Centrosaurus", "Tyrannosaurus"}
+    assert excluidos == {"Hoplosaurus", "Eucentrosaurus"}
+
+
+def test_choque_sin_articulo_directo_gana_orden_alfabetico() -> None:
+    quedan, excluidos = L.resolver_choques([("B", "B", "Z"), ("A", "A", "Z")])
+    assert quedan == {"A"} and excluidos == {"B"}
+
+
+def test_nivel_dieta() -> None:
+    assert L.nivel_dieta("piscivore", "Archaeopteryx", "Archaeopteryx") == "confirmada"
+    assert L.nivel_dieta("carnivore", "Coelurosauria", "Tyrannosaurus") == "inferida por clado"
+    assert L.nivel_dieta(None, None, "X") is None
+
+
 # --- Curiosidades --------------------------------------------------------------------------------
 
 

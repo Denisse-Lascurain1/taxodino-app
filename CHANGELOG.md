@@ -26,6 +26,15 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 - Siluetas SVG originales por grupo para dinosaurios sin imagen libre.
 - Script `seed` idempotente que carga `data/clean/` en la base.
 - Página de documentación del catálogo y pruebas de las reglas de limpieza y del `seed`.
+- Artículo de Wikipedia ES por el sitelink `eswiki` de Wikidata (con P842 = id de PBDB) y búsqueda por
+  título solo como respaldo: el catálogo pasa de 1309 a 1349 dinosaurios (40 recuperados, ninguno perdido).
+- Excepciones documentadas a las reglas de limpieza (`data/scripts/excepciones.json`): *Changchunsaurus*
+  y *Balaur*.
+- Nivel de la dieta (confirmada en el género o inferida por clado) y reporte de cobertura con "ficha
+  completa".
+- `data/clean/ATRIBUCION.md` con fuentes y licencias, incluido en la documentación.
+- Opción `--podar` del `seed` y protección de las pruebas `db` contra apuntar a `dev` o `main`
+  (`TEST_DATABASE_URL`).
 
 ## [0.1.0] - 2026-11-24
 

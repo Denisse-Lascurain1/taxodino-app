@@ -23,6 +23,12 @@ abiertas (PBDB, Wikidata, Wikimedia Commons y Wikipedia en español) y conservan
 | v0.6.0 | Modo sin conexión, accesibilidad, Sentry, aviso de privacidad, borrado de cuenta, panel de administración | Pendiente |
 | v1.0.0 | Manuales, pruebas con usuarios, APK con EAS Build | Pendiente |
 
+## Pendientes
+
+| Para | Pendiente |
+|---|---|
+| v0.3.0 | **Búsqueda difusa tolerante a la ortografía en español.** Con `pg_trgm` sola, "tiranosaurus" no pone a *Tyrannosaurus* en primer lugar (similitud 0.50, igual que *Ouranosaurus*). Hay que normalizar la consulta (y→i, letras dobles, acentos), combinar `similarity` con `word_similarity` y desempatar por popularidad o prefijo, con pruebas de casos reales. |
+
 ## Secciones
 
 - [Arquitectura](arquitectura.md)

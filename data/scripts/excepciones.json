@@ -1,0 +1,21 @@
+{
+  "_descripcion": "Excepciones documentadas a las reglas automáticas de limpieza (ADR-0008). Cada una lleva el motivo y la evidencia en fuentes abiertas. Revisadas por la usuaria el 2026-11-24.",
+  "Changchunsaurus": {
+    "ignorar_regla": "taxon_de_forma",
+    "motivo": "PBDB marca el género como taxón de forma (bandera F), pero el propio PBDB lo clasifica dentro de Ornithischia, y Wikidata y Wikipedia en español lo tratan como un género de dinosaurio ornitópodo (Changchunsaurus parvus, Zan et al. 2005), no como un oogénero ni un icnotaxón.",
+    "evidencia": [
+      "https://paleobiodb.org/classic/basicTaxonInfo?taxon_no=131332",
+      "https://www.wikidata.org/wiki/Q1656788",
+      "https://es.wikipedia.org/wiki/Changchunsaurus_parvus"
+    ]
+  },
+  "Balaur": {
+    "articulo_eswiki": "Balaur bondoc",
+    "motivo": "El título «Balaur» en Wikipedia en español no es el del dinosaurio (Balaur es también un dragón del folclore rumano). El artículo del dinosaurio es el de su única especie, Balaur bondoc.",
+    "evidencia": [
+      "https://paleobiodb.org/classic/basicTaxonInfo?taxon_no=170642",
+      "https://www.wikidata.org/wiki/Q18511081",
+      "https://es.wikipedia.org/wiki/Balaur_bondoc"
+    ]
+  }
+}

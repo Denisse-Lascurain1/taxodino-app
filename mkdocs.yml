@@ -38,6 +38,10 @@ markdown_extensions:
       permalink: true
   - pymdownx.details
   - pymdownx.highlight
+  # Incluye archivos de fuera de docs/ (p. ej. data/clean/ATRIBUCION.md) sin duplicarlos.
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid
@@ -51,7 +55,10 @@ nav:
   - Inicio: index.md
   - Arquitectura: arquitectura.md
   - Base de datos: base-de-datos.md
-  - Catálogo: catalogo.md
+  - Catálogo:
+      - Proceso: catalogo.md
+      - Reporte de limpieza: reporte-limpieza.md
+      - Atribución de los datos: atribucion.md
   - API: api/index.md
   - Recomendador: ml/index.md
   - Privacidad: privacidad.md

@@ -20,6 +20,9 @@ MOTIVO_AVE_NO_MESOZOICA = "Ave sin registro mesozoico (no es un ave primitiva)"
 MOTIVO_DUPLICADO = "Duplicado por nombre científico"
 MOTIVO_SIN_WIKIPEDIA = "Sin artículo en Wikipedia en español (ADR-0008)"
 MOTIVO_WIKIPEDIA_NO_CORRESPONDE = "El artículo de Wikipedia no corresponde a este dinosaurio"
+MOTIVO_ARTICULO_DE_OTRO_GENERO = (
+    "Su título en Wikipedia redirige al artículo de otro género (Wikipedia lo trata como sinónimo)"
+)
 
 ORDEN_MOTIVOS = [
     MOTIVO_NO_DINOSAURIO,
@@ -31,7 +34,23 @@ ORDEN_MOTIVOS = [
     MOTIVO_DUPLICADO,
     MOTIVO_SIN_WIKIPEDIA,
     MOTIVO_WIKIPEDIA_NO_CORRESPONDE,
+    MOTIVO_ARTICULO_DE_OTRO_GENERO,
 ]
+
+# Claves que puede usar `ignorar_regla` en data/scripts/excepciones.json.
+REGLAS_EXCEPCIONABLES = {
+    "no_dinosaurio": MOTIVO_NO_DINOSAURIO,
+    "icnotaxon": MOTIVO_ICNOTAXON,
+    "taxon_de_forma": MOTIVO_FORMA,
+    "dudoso": MOTIVO_DUDOSO,
+    "sinonimo": MOTIVO_SINONIMO,
+}
+
+# Cómo se obtuvo el artículo de Wikipedia en español.
+METODO_SITELINK_GENERO = "Sitelink eswiki del ítem del género en Wikidata"
+METODO_SITELINK_ESPECIE = "Sitelink eswiki de la única especie con artículo"
+METODO_TITULO = "Búsqueda por título (respaldo)"
+METODO_EXCEPCION = "Excepción documentada"
 
 ESTADOS_DUDOSOS = {"nomen dubium", "nomen nudum", "nomen vanum"}
 ESTADOS_SINONIMO = {"subjective synonym of", "objective synonym of", "replaced by"}
@@ -113,6 +132,65 @@ def motivo_exclusion_pbdb(taxon: dict, clasif: Clasificacion) -> str | None:
         if primera_aparicion is None or float(primera_aparicion) <= FIN_MESOZOICO_MA:
             return MOTIVO_AVE_NO_MESOZOICA
     return None
+
+
+def excepcion_permite(nombre: str, motivo: str | None, excepciones: dict) -> bool:
+    """True si una excepción documentada anula `motivo` para este género."""
+    if motivo is None:
+        return False
+    regla = excepciones.get(nombre, {}).get("ignorar_regla")
+    return regla is not None and REGLAS_EXCEPCIONABLES.get(regla) == motivo
+
+
+def elegir_item_wikidata(candidatos: list[dict], pbdb_id: int) -> dict | None:
+    """Elige el ítem de Wikidata del género entre los que tienen ese P225 y descienden de Dinosauria.
+
+    Cada candidato: {"qid", "pbdb": set de P842, "titulo": sitelink eswiki o None,
+    "especies": {título: qid}}. Si alguno tiene P842 igual al id de PBDB, se usa ese; si no, solo
+    cuentan los que no tienen P842 (uno con otro P842 es otro taxón). Si queda más de uno, es
+    ambiguo y se devuelve None.
+    """
+    iguales = [c for c in candidatos if str(pbdb_id) in c["pbdb"]]
+    grupo = iguales or [c for c in candidatos if not c["pbdb"]]
+    return grupo[0] if len(grupo) == 1 else None
+
+
+def articulo_de_item(item: dict) -> tuple[str, str | None, str] | None:
+    """(título, QID del artículo si es de una especie, método) a partir de los sitelinks eswiki."""
+    if item.get("titulo"):
+        return item["titulo"], None, METODO_SITELINK_GENERO
+    especies = item.get("especies") or {}
+    if len(especies) == 1:
+        titulo, qid = next(iter(especies.items()))
+        return titulo, qid, METODO_SITELINK_ESPECIE
+    return None
+
+
+def resolver_choques(asignaciones: list[tuple[str, str, str]]) -> tuple[set[str], set[str]]:
+    """Reparte los artículos cuando varios géneros llegan al mismo artículo final.
+
+    `asignaciones`: (género, título de origen, título final tras redirecciones). Un artículo es del
+    género cuyo título de origen NO es una redirección (origen == final); los géneros que llegan por
+    redirección se excluyen. Si ninguno llega directo, gana el primero en orden alfabético.
+    Devuelve (géneros que se quedan, géneros excluidos).
+    """
+    por_final: dict[str, list[tuple[str, str]]] = {}
+    for genero, origen, final in asignaciones:
+        por_final.setdefault(final, []).append((genero, origen))
+    quedan, excluidos = set(), set()
+    for final, grupo in por_final.items():
+        directos = sorted(g for g, origen in grupo if origen == final)
+        ganador = directos[0] if directos else sorted(g for g, _ in grupo)[0]
+        quedan.add(ganador)
+        excluidos |= {g for g, _ in grupo if g != ganador}
+    return quedan, excluidos
+
+
+def nivel_dieta(jdt: str | None, base: str | None, genero: str) -> str | None:
+    """'confirmada' si PBDB registró la dieta en el propio género; 'inferida por clado' si la hereda."""
+    if not jdt:
+        return None
+    return "confirmada" if base == genero else "inferida por clado"
 
 
 def epocas_desde_intervalos(intervalos: list[dict]) -> list[Epoca]:

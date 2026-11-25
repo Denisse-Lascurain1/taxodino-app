@@ -338,6 +338,7 @@ Allosaurus,US,44.13,-107.53,Morrison,148.95,1700488
 Allosaurus,US,44.13,-107.53,Morrison,148.95,1700511
 Allosaurus,PT,39.85,-8.617,Lourinhã,148.63,2055665
 Allosaurus,US,41.9014,-106.0792,Morrison,148.95,2056515
+Almas,MN,43.6644,100.9019,Djadokhta,77.9,1456457
 Alnashetri,AR,-39.7148,-68.6028,Candeleros,111.65,1555179
 Alnashetri,AR,-39.6286,-68.7008,Candeleros,111.65,1598309
 Alpkarakush,KG,41.3406,72.1914,Balabansai,163.4,1661884
@@ -437,8 +438,15 @@ Antarctosaurus,UY,-33.8749,-57.4935,Asencio,69.1,565616
 Antarctosaurus,IN,20.3508,79.0519,Lameta,69.1,950136
 Antarctosaurus,IN,23.1667,79.95,Lameta,69.1,1340581
 Antarctosaurus,BR,-22.047,-51.482,,77.9,2069467
+Anteavis,AR,-30.0667,-67.9333,Ischigualasto,232.15,2039749
 Antetonitrus,ZA,-29.1067,27.3194,Elliot,197.15,410610
 Antetonitrus,ZA,-28.9397,27.0603,Elliot,197.15,1608588
+Anzu,US,45.8733,-103.7872,Hell Creek,69.1,1197891
+Anzu,US,46.3282,-103.9785,Hell Creek,69.1,1197990
+Anzu,US,45.8892,-104.5497,Hell Creek,69.1,1380747
+Anzu,US,45.8733,-103.7872,Hell Creek,69.1,1554584
+Anzu,US,47.0531,-107.3503,Hell Creek,69.1,1554594
+Anzu,US,45.0005,-103.189,Hell Creek,69.1,1588482
 Aoniraptor,AR,-39.3978,-68.6178,Huincul,108.2,1337637
 Aorun,CN,45.1913,88.9199,Shishugou,163.4,1134243
 Apatoraptor,CA,51.4908,-112.8063,Horseshoe Canyon,69.1,1338877
@@ -660,6 +668,8 @@ Bahariasaurus,EG,28.4794,29.0418,Baharîje,97.2,510841
 Bahariasaurus,NE,15.4658,6.2643,Dukamaje,69.1,699397
 Baiyinosaurus,CN,36.7497,104.8314,Wangjiashan,166.75,1660020
 Bajadasaurus,AR,-39.8175,-69.6742,Bajada Colorada,135.85,1205595
+Balaur,RO,45.6036,22.8451,Densuș-Ciula,69.1,513933
+Balaur,RO,45.9937,23.5705,Sebeş,69.1,882032
 Balochisaurus,PK,29.7117,69.4947,Vitakri,69.1,739992
 Balochisaurus,PK,29.6825,69.3858,Vitakri,69.1,740920
 Balochisaurus,PK,29.6881,69.4,Vitakri,69.1,740933
@@ -738,6 +748,7 @@ Bauxitornis,HU,47.2167,17.6,Csehbánya,84.65,881276
 Bauxitornis,HU,47.2167,17.6,Csehbánya,84.65,1434042
 Bayannurosaurus,CN,41.1688,107.2354,Bayingebi,120.48,1421956
 Becklespinax,GB,50.9139,0.4878,Hastings Beds,135.85,518055
+Beg,MN,44.4417,105.1086,Ulaanoosh,100.1,1528457
 Beibeilong,CN,33.2583,111.7281,Gaogou,95.15,1408735
 Beipiaosaurus,CN,40.8075,119.7957,Yixian,122.67,803157
 Beipiaosaurus,CN,41.6014,120.8722,Yixian,122.67,1429178
@@ -759,6 +770,8 @@ Blikanasaurus,ZA,-30.5667,27.6167,Elliot,214.35,372891
 Blikanasaurus,ZA,-29.22,27.3417,Elliot,214.35,931128
 Bohaiornis,CN,40.655,119.69,Jiufotang,117.3,923801
 Bohaiornis,CN,40.65,119.6833,Jiufotang,117.3,1190910
+Bolong,CN,41.6019,121.1286,Yixian,122.67,900831
+Bolong,CN,42.319,119.186,Yixian,122.67,1168342
 Boluochia,CN,41.4,119.9833,Jiufotang,117.3,739672
 Bonapartenykus,AR,-39.4319,-67.2944,Allen,69.1,861180
 Bonapartenykus,AR,-39.4319,-67.2944,Allen,69.1,866748
@@ -1232,6 +1245,7 @@ Cetiosaurus,GB,51.0058,-0.1436,Tunbridge Wells Sand,131.41,1391614
 Cetiosaurus,GB,50.65,-1.457,Wessex,123.59,1607133
 Chakisaurus,AR,-39.3978,-68.6178,Huincul,108.2,1658575
 Changchengornis,CN,41.6002,120.8151,Yixian,122.67,784282
+Changchunsaurus,CN,43.5851,124.8943,Quantou,110.95,775783
 Changdusaurus,CN,31.0677,97.3272,,168.1,1252926
 Changmiania,CN,41.7838,120.7642,Yixian,122.67,1589216
 Changyuraptor,CN,40.6431,119.6411,Yixian,122.67,1215849
@@ -1312,6 +1326,7 @@ Chungkingosaurus,CN,27.7931,105.2942,Shaximiao,164.85,572135
 Chungkingosaurus,CN,29.5628,106.5528,Shaximiao,164.85,572136
 Chungkingosaurus,CN,29.5628,106.5528,Shaximiao,164.85,572137
 Chungkingosaurus,CN,30.1392,106.4503,Shaximiao,164.85,572138
+Cienciargentina,AR,-39.2567,-68.7803,Huincul,108.2,1379988
 Citipati,MN,43.6644,100.9019,Djadokhta,77.9,389089
 Citipati,MN,43.6644,100.9019,Djadokhta,77.9,1636844
 Citipes,CA,50.7342,-111.5139,Dinosaur Park,77.9,472459
@@ -1612,6 +1627,8 @@ Dicraeosaurus,TZ,-9.7046,39.2284,Tendaguru,147.66,483503
 Dicraeosaurus,TZ,-9.7046,39.2284,Tendaguru,146.15,483506
 Dicraeosaurus,TZ,-9.7046,39.2284,Tendaguru,158.15,483509
 Dicraeosaurus,ZW,-16.2658,30.8008,Kadzi,146.15,488680
+Dilong,CN,41.6034,120.9133,Yixian,122.67,537572
+Dilong,CN,41.6198,120.8961,Yixian,122.67,537573
 Dilophosaurus,US,36.1453,-110.32,Kayenta,191.85,150849
 Dilophosaurus,US,36.1,-110.3,Kayenta,191.85,150850
 Dilophosaurus,US,35.6667,-111.167,Kayenta,191.85,513176
@@ -1938,6 +1955,8 @@ Elaphrosaurus,TZ,-9.6844,39.2213,Tendaguru,150.7,475209
 Elaphrosaurus,TZ,-9.6816,39.2283,Tendaguru,150.7,475222
 Elaphrosaurus,US,44.087,-106.778,Morrison,152.0,560971
 Elaphrosaurus,MA,30.207,-4.882,,97.2,1249648
+Elbretornis,AR,-26.0667,-65.3667,Lecho,69.1,988782
+Elbretornis,AR,-26.0667,-65.3667,Lecho,69.1,988783
 Elektorornis,MM,26.35,96.7167,,97.2,1450960
 Elemgasem,AR,-38.8822,-69.4772,Portezuelo,89.8,1626564
 Elmisaurus,MN,43.8664,100.0111,Nemegt,69.1,937808
@@ -2041,6 +2060,15 @@ Eustreptospondylus,GB,51.7822,-1.2878,Oxford Clay,163.4,517989
 Falcarius,US,38.9091,-110.1002,Cedar Mountain,137.85,495801
 Falcarius,US,38.9099,-110.1108,Cedar Mountain,134.82,883366
 Falcatakely,MG,-15.9078,46.5822,Maevarano,69.1,1537245
+Ferenceratops,RO,46.0439,23.5216,Sebeş,69.1,755319
+Ferenceratops,RO,45.6167,22.7833,Sînpetru,69.1,872485
+Ferenceratops,RO,45.6036,22.8451,Densuș-Ciula,69.1,883266
+Ferenceratops,RO,45.6167,22.7833,Densuș-Ciula,69.1,883267
+Ferenceratops,RO,45.5487,22.9106,Sînpetru,69.1,883349
+Ferenceratops,RO,47.3218,23.2551,Jibou,69.1,970367
+Ferenceratops,RO,45.6135,22.7956,Densuș-Ciula,69.1,970487
+Ferenceratops,RO,47.38,22.29,Sebeş,69.1,1189704
+Ferenceratops,RO,45.58,22.93,Râul Mare,69.1,1553459
 Ferganasaurus,KG,41.3331,72.125,Balabansai,163.4,520778
 Ferganocephale,KG,41.3344,72.2458,Balabansai,163.4,391679
 Ferganocephale,KG,41.3261,72.1122,Balabansai,163.4,468403
@@ -2057,6 +2085,8 @@ Foraminacephale,CA,50.8233,-111.6039,Dinosaur Park,77.9,692611
 Fortunguavis,CN,40.65,119.6833,Jiufotang,117.3,1204746
 Foskeia,ES,41.9919,-3.3069,Castrillo de la Reina,122.67,636402
 Fosterovenator,US,41.8825,-106.1073,Morrison,148.95,1248848
+Fostoria,AU,-29.4612,147.9613,Griman Creek,97.2,1467235
+Fostoria,AU,-29.6869,147.6303,Griman Creek,97.2,1479592
 Fruitadens,US,39.146,-108.77,Morrison,147.13,663699
 Fruitadens,US,39.1492,-108.7695,Morrison,146.15,832773
 Fruitadens,US,39.1486,-108.7705,Morrison,147.13,832774
@@ -2128,6 +2158,9 @@ Gasosaurus,CN,29.4114,104.8525,Shaximiao,162.85,402867
 Gasparinisaura,AR,-38.8445,-68.0307,Anacleto,77.9,517459
 Gasparinisaura,AR,-38.8444,-68.0307,Anacleto,77.9,623341
 Gasparinisaura,AR,-38.8096,-68.0818,Anacleto,77.9,770354
+Gastonia,US,38.8261,-109.5679,Cedar Mountain,134.82,284148
+Gastonia,US,38.7181,-109.6917,Cedar Mountain,134.82,284618
+Gastonia,US,38.8548,-109.5649,Cedar Mountain,110.95,1193450
 Geminiraptor,US,38.9099,-110.1108,Cedar Mountain,134.82,1041316
 Genusaurus,FR,44.1833,5.9,Marnes bleues,108.2,651823
 Genyodectes,AR,-44.4833,-70.0093,Cerro Barcino,106.85,465496
@@ -2250,6 +2283,8 @@ Goyocephale,MN,48.5833,102.0667,,75.85,149987
 Graciliceratops,MN,43.9389,101.3319,Baynshire,92.05,150851
 Graciliraptor,CN,41.6034,120.9133,Yixian,122.67,811553
 Gracilornis,CN,40.995,119.675,Jiufotang,117.3,1347563
+Gremlin,US,48.4967,-112.5243,Two Medicine,77.9,1706130
+Gremlin,CA,49.0786,-110.8553,Oldman,77.9,1706131
 Gretcheniao,CN,40.75,120.8333,Yixian,122.67,1487827
 Gryphoceratops,CA,49.0837,-111.4361,Milk River,84.65,1024996
 Gryposaurus,CA,50.77,-111.53,Oldman,77.9,139294
@@ -2277,6 +2312,7 @@ Gryposaurus,CA,50.743,-111.5187,Dinosaur Park,77.9,1706132
 Guaibasaurus,BR,-29.5625,-53.4467,Caturrita,216.5,536068
 Guaibasaurus,BR,-29.6814,-52.8411,Caturrita,216.5,897618
 Guaibasaurus,BR,-29.6814,-52.8411,Caturrita,216.5,1578530
+Gualicho,AR,-39.3978,-68.6178,Huincul,108.2,1407897
 Guanlong,CN,45.1712,88.9217,Shishugou,158.15,560918
 Guemesia,AR,-24.8389,-65.3867,Los Blanquitos,74.8,1601923
 Gyposaurus,CN,25.6833,104.0833,Lufeng,196.2,474638
@@ -2317,6 +2353,8 @@ Haplocanthosaurus,US,46.8425,-108.7708,Morrison,148.95,1685864
 Haplocheirus,CN,45.1913,88.9199,Shishugou,158.15,1093827
 Harenadraco,MN,43.54,99.6,Baruungoyot,77.9,1660097
 Harpymimus,MN,45.8458,108.3986,Khuren Dukh,105.3,513561
+Haya,MN,44.3937,109.3532,Javkhlant,78.95,920588
+Haya,MN,43.6644,100.9019,Djadokhta,77.9,1549177
 Helioceratops,CN,43.5851,124.8943,Quantou,110.95,775784
 Herrerasaurus,AR,-31.1011,-68.905,Ischigualasto,230.45,256435
 Herrerasaurus,AR,-30.1333,-68.2833,Ischigualasto,232.15,256441
@@ -2718,6 +2756,7 @@ Isisaurus,IN,20.3508,79.0519,Lameta,69.1,950134
 Isisaurus,PK,29.7117,69.4947,Vitakri,69.1,1563671
 Isisaurus,PK,29.7,69.3992,Vitakri,69.1,1563672
 Isisaurus,IN,21.4208,78.0,Lameta,69.1,1587035
+Issi,GL,71.3836,-22.5686,Malmros Klint,216.5,283860
 Itapeuasaurus,BR,-2.8861,-44.6664,Alcântara,97.2,1456184
 Itemirus,UZ,42.1173,62.6553,Bissekty,91.85,1247392
 Itemirus,UZ,42.1173,62.6553,Bissekty,91.85,1269303
@@ -2868,6 +2907,8 @@ Kulindadromeus,RU,52.5197,116.7158,Ukureyskaya,166.75,1704064
 Kulindadromeus,RU,52.5197,116.7158,Ukureyskaya,166.75,1704104
 Kunbarrasaurus,AU,-20.8667,143.5833,Toolebuc,103.4,474477
 Kunbarrasaurus,AU,-23.12,140.58,Toolebuc,103.4,1666960
+Kuru,MN,43.4886,101.1456,Baruungoyot,77.9,1581457
+Kurupi,BR,-21.2942,-48.5194,Marília,69.1,1588710
 Kuszholia,UZ,42.1173,62.6553,Bissekty,91.85,559708
 Kuszholia,UZ,42.1173,62.6553,Bissekty,91.85,1281441
 Labocania,MX,30.0333,-115.7333,La Bocana Roja,78.95,529355
@@ -3073,6 +3114,7 @@ Magyarosaurus,RO,45.9961,23.5738,Sebeş,69.1,1205132
 Magyarosaurus,RO,45.6071,22.7829,Densuș-Ciula,69.1,1553410
 Magyarosaurus,RO,45.6071,22.7829,Densuș-Ciula,69.1,1688516
 Magyarosaurus,RO,45.4936,23.0922,Pui Beds,69.1,1688537
+Mahakala,MN,44.2167,103.2667,Djadokhta,77.9,782321
 Mahuidacursor,AR,-37.6097,-69.3164,Bajo de la Carpa,84.65,1528999
 Maiasaura,US,48.6333,-113.75,Two Medicine,77.9,219992
 Maiasaura,US,48.4792,-112.7011,Two Medicine,77.9,220109
@@ -3117,6 +3159,7 @@ Malawisaurus,MW,-10.2833,34.025,Dinosaur Beds,117.3,501471
 Malawisaurus,MW,-10.2836,34.025,Dinosaur Beds,117.3,501472
 Malawisaurus,MW,-10.2833,34.0247,Dinosaur Beds,117.3,501473
 Malawisaurus,MW,-10.2833,34.025,Dinosaur Beds,117.3,816530
+Malefica,US,29.2,-103.6333,Aguja,77.9,1384281
 Mamenchisaurus,CN,28.7,104.5167,Shaximiao,148.95,256216
 Mamenchisaurus,CN,28.8333,104.1333,Shaximiao,164.85,295292
 Mamenchisaurus,CN,44.8039,90.0483,Shishugou,160.25,384334
@@ -3353,9 +3396,19 @@ Megalosaurus,ES,42.2015,-2.2805,,117.3,1606133
 Megalosaurus,ES,42.1972,-2.2892,,117.3,1606134
 Megalosaurus,ES,42.1972,-2.2892,,117.3,1606135
 Megalosaurus,GB,50.9139,0.4878,Hastings Beds,135.85,1633855
+Megapnosaurus,ZW,-16.2167,30.1,Forest Sandstone,197.15,220033
+Megapnosaurus,ZW,-19.8,28.5833,Nyamandhlovu Sandstones,219.2,367667
+Megapnosaurus,ZA,-28.35,25.68,Elliot,197.15,461467
+Megapnosaurus,ZW,-19.9667,28.4097,Forest Sandstone,197.15,483702
+Megapnosaurus,ZW,-16.1167,29.5,Forest Sandstone,197.15,500518
+Megapnosaurus,ZW,-16.2167,30.1,Forest Sandstone,197.15,500519
+Megapnosaurus,CN,25.1727,102.1073,Lufeng,196.2,668546
+Megapnosaurus,US,37.1017,-113.5357,Moenave,200.45,1209934
 Megaraptor,AR,-38.4532,-68.7246,Portezuelo,89.8,489975
 Megaraptor,AR,-38.9,-69.55,Portezuelo,89.8,534195
 Megaraptor,AR,-38.4519,-68.7922,Portezuelo,89.8,1283554
+Mei,CN,41.6034,120.9133,Yixian,122.67,536413
+Mei,CN,41.6034,120.9133,Yixian,122.67,1075396
 Melanorosaurus,ZA,-31.2333,27.0,Elliot,214.35,384555
 Melanorosaurus,ZA,-30.6155,27.3476,Elliot,214.35,385301
 Melanorosaurus,LS,-30.5167,27.4833,Elliot,214.35,923798
@@ -3368,7 +3421,9 @@ Melanorosaurus,LS,-29.8019,27.4006,Elliot,197.15,1163998
 Mendozasaurus,AR,-37.0612,-69.376,Sierra Barrosa,87.75,372803
 Menefeeceratops,US,35.7,-107.2,Menefee,77.9,256911
 Menucocelsior,AR,-39.5033,-67.3719,Allen,69.1,1634412
+Meraxes,AR,-39.3583,-69.025,Huincul,108.2,1555661
 Meroktenos,LS,-29.9333,27.4,Elliot,214.35,566225
+Mesetasaurus,UY,-31.6153,-57.9851,Guichón,78.95,2071090
 Metriacanthosaurus,GB,50.6375,-2.4267,Oxford Clay,160.25,518001
 Mexidracon,MX,25.5111,-101.6556,Cerro del Pueblo,77.9,2065726
 Microdontosaurus,CN,31.0677,97.3272,,168.1,1252925
@@ -3428,6 +3483,7 @@ Montanoceratops,CA,51.7903,-113.0054,Horseshoe Canyon,74.8,513436
 Montanoceratops,US,48.8581,-112.7358,St. Mary River,69.1,534238
 Montanoceratops,US,48.6992,-112.4322,St. Mary River,69.1,534253
 Morelladon,ES,40.6189,-0.0978,Arcillas de Morella,123.59,1407891
+Moros,US,38.6444,-111.2689,Cedar Mountain,97.2,1483309
 Morrosaurus,AQ,-63.9278,-57.5042,Snow Hill Island,69.1,1311096
 Mosaiceratops,CN,33.5456,112.1046,Xiaguan,83.05,1299036
 Murusraptor,AR,-38.845,-68.8389,Sierra Barrosa,87.75,1569192
@@ -3537,6 +3593,7 @@ Ngexisaurus,CN,31.0677,97.3272,,168.1,1252923
 Ngwevu,ZA,-28.5333,28.5,Elliot,197.15,487122
 Nhandumirim,BR,-29.6978,-53.7742,Caturrita,216.5,1456852
 Nicksaurus,PK,29.6825,69.3858,Vitakri,69.1,1559899
+Niebla,AR,-39.5075,-67.3894,Allen,69.1,1587070
 Nigersaurus,NE,16.45,9.1333,Elrhaz,110.95,567908
 Nigersaurus,NE,16.7,9.3333,Elrhaz,106.85,1438016
 Nigersaurus,NE,16.4667,9.1667,Elrhaz,117.3,1438027
@@ -4146,6 +4203,7 @@ Prenocephale,MN,43.5394,101.0353,Nemegt,69.1,1338417
 Prenocephale,MN,43.4933,99.8269,Baruungoyot,77.9,2056785
 Prenoceratops,US,48.4967,-112.5243,Two Medicine,77.9,647302
 Prenoceratops,CA,49.283,-112.577,Oldman,77.9,881480
+Proa,ES,41.0227,-0.5663,Escucha,111.65,1088262
 Probactrosaurus,CN,40.2717,105.75,Miaogou,110.95,527479
 Probactrosaurus,CN,40.2717,105.75,Miaogou,110.95,527480
 Probrachylophosaurus,US,48.9981,-110.5406,Judith River,77.9,1408724
@@ -4169,6 +4227,7 @@ Prosaurolophus,CA,48.0264,-110.2439,Dinosaur Park,77.9,1264445
 Prosaurolophus,CA,49.6113,-112.8341,Bearpaw Shale,77.9,1465954
 Prosaurolophus,CA,50.75,-111.5,Dinosaur Park,77.9,1486214
 Protarchaeopteryx,CN,41.8,120.7333,Yixian,122.67,130294
+Protathlitis,ES,40.5828,-0.2178,Arcillas de Morella,123.59,1274459
 Protoavis,US,33.5214,-101.315,Cooper Canyon,216.5,562836
 Protoceratops,MN,44.25,103.3333,Djadokhta,77.9,220091
 Protoceratops,MN,44.1569,103.6923,Djadokhta,77.9,387357
@@ -4653,6 +4712,9 @@ Sarcosaurus,GB,52.2167,-1.75,,196.2,662962
 Sarcosaurus,GB,52.75,-1.1484,,196.2,662963
 Sarmientosaurus,AR,-44.7667,-69.1833,Bajo Barreal,95.15,1326608
 Sasayamagnomus,JP,35.0928,135.1778,Ohyamashimo,111.65,1662741
+Saturnalia,BR,-29.6667,-53.75,Santa Maria,221.35,261854
+Saturnalia,ZW,-16.2333,30.3333,Pebbly Arkose,232.15,484409
+Saturnalia,BR,-29.6978,-53.7742,Santa Maria,221.35,539478
 Saurolophus,MN,43.6017,100.4567,Nemegt,69.1,387401
 Saurolophus,US,41.8673,-109.1387,Almond,77.9,464501
 Saurolophus,US,36.1839,-107.8879,Kirtland,77.9,487147
@@ -4972,6 +5034,8 @@ Shidaisaurus,CN,24.9725,102.0761,Chuanjie,169.55,651335
 Shingopana,TZ,-8.9333,33.2,Galula,86.35,1377315
 Shishugounykus,CN,45.1712,88.9217,Shishugou,158.15,1519629
 Shixinggia,CN,24.95,114.0667,Pingling,69.1,620355
+Shri,MN,43.4886,101.1456,Baruungoyot,77.9,1542307
+Shri,MN,43.6644,100.9019,Djadokhta,77.9,1705090
 Shuangbaisaurus,CN,24.6863,101.6384,Fengjiahe,200.45,1402790
 Shuangmiaosaurus,CN,41.7728,120.7922,Sunjiawan,103.4,602120
 Shunosaurus,CN,29.4114,104.8525,Shaximiao,164.85,295296
@@ -5338,6 +5402,7 @@ Talarurus,MN,44.34,109.8589,Baynshire,92.05,741249
 Talarurus,MN,44.3,109.2,Baynshire,92.05,2056792
 Talenkauen,AR,-49.8544,-72.1072,Cerro Fortaleza,77.9,520128
 Talenkauen,AR,-49.9522,-72.0481,Cerro Fortaleza,77.9,1671506
+Talos,US,37.6471,-111.8624,Kaiparowits,77.9,1066333
 Tamarro,ES,42.1555,1.055,Talarn,69.1,1549179
 Tambatitanis,JP,35.0822,135.1053,Ohyamashimo,111.65,984125
 Tameryraptor,EG,28.3333,29.1167,Bahariya,97.2,259972
@@ -5421,6 +5486,9 @@ Tatankacephalus,US,46.2984,-109.7121,Cloverly,106.85,831052
 Tataouinea,TN,32.6764,10.1722,Aïn el Guettar,106.85,1153480
 Taurovenator,AR,-39.3978,-68.6178,Huincul,108.2,1337634
 Taurovenator,AR,-39.3978,-68.6178,Huincul,108.2,1337635
+Tawa,US,36.3238,-106.4751,Chinle,216.5,837653
+Tawa,US,36.3238,-106.4751,Chinle,216.5,837654
+Tawa,US,36.3238,-106.4751,Chinle,216.5,837655
 Tazoudasaurus,MA,31.2647,-6.5908,,183.8,539053
 Tazoudasaurus,MA,31.2647,-6.5908,,183.8,539055
 Tehuelchesaurus,AR,-43.1675,-69.25,Cañadón Calcáreo,150.5,513365
@@ -5543,6 +5611,7 @@ Texasetes,US,32.7253,-97.3208,Pawpaw,103.4,514906
 Texasetes,US,32.9333,-97.3333,Pawpaw,103.4,516830
 Thanatotheristes,CA,49.9433,-111.6908,Foremost,77.9,1521091
 Thanatotheristes,CA,50.1136,-111.7717,Foremost,77.9,1521092
+Thanos,BR,-21.0347,-49.2111,São José do Rio Preto,78.95,1588709
 Thecodontosaurus,ZW,-19.8938,28.9173,Forest Sandstone,197.15,372893
 Thecodontosaurus,GB,51.4692,-2.6167,Magnesian Conglomerate,203.55,513479
 Thecodontosaurus,GB,51.5983,-2.4897,,232.15,558437
@@ -5616,6 +5685,7 @@ Thescelosaurus,US,45.9985,-103.1865,Hell Creek,69.1,1588548
 Thescelosaurus,US,43.4896,-104.4565,Lance,69.1,1626814
 Thescelosaurus,US,37.8,-111.5,Straight Cliffs,91.85,1630020
 Thyreosaurus,MA,33.3205,-4.7123,El Mers III,164.85,1651473
+Tiamat,BR,-5.155,-38.103,Açu,103.55,1555653
 Tianyulong,CN,40.8681,119.9911,Tiaojishan,160.2,911297
 Tianyuraptor,CN,41.3667,121.4167,Yixian,122.67,824852
 Tienshanosaurus,CN,45.265,89.496,Shishugou,158.15,522040
@@ -6206,6 +6276,7 @@ Wuerhosaurus,CN,46.1,85.6667,Lianmuqin,118.78,493234
 Wuerhosaurus,CN,39.1203,109.977,Ejinhoro,118.78,1554265
 Wulagasaurus,CN,48.3947,130.1458,Yuliangzi,69.1,735999
 Wulatelong,CN,41.7419,106.745,Wulansuhai,77.9,1138013
+Wulong,CN,43.6361,120.4271,Jiufotang,117.3,1561497
 Xenoceratops,CA,49.5072,-111.3569,Foremost,77.9,1081719
 Xenoposeidon,GB,50.8607,0.6092,Ashdown,135.85,678829
 Xenotarsosaurus,AR,-45.3167,-69.6167,Bajo Barreal,95.15,488653
@@ -6252,6 +6323,7 @@ Yanornis,CN,41.0833,121.1167,Yixian,122.67,1135111
 Yatenavis,AR,-50.5186,-72.5639,Chorrillo,69.1,1625962
 Yaverlandia,GB,50.665,-1.13,Wessex,127.0,475307
 Yehuecauhceratops,MX,28.83,-103.3,Aguja,77.9,1421974
+Yi,CN,40.4833,119.3667,Tiaojishan,160.05,1269297
 Yimenosaurus,CN,24.355,102.5422,Fengjiahe,200.45,539205
 Yingshanosaurus,CN,31.0784,106.6193,Shaximiao,164.85,1400760
 Yinlong,CN,45.1913,88.9199,Shishugou,158.15,668657
@@ -6264,6 +6336,8 @@ Yuanjiawaornis,CN,41.5722,120.1583,Jiufotang,117.3,1267128
 Yuanmousaurus,CN,25.9472,101.9089,Zhanghe,168.1,602115
 Yuanyanglong,CN,40.2717,105.75,Miaogou,110.95,1685059
 Yueosaurus,CN,29.1521,121.0276,Liangtoutang,103.55,1134933
+Yulong,CN,34.0167,111.65,Qiupa,69.1,914469
+Yulong,CN,34.05,111.6333,Qiupa,69.1,1604951
 Yumenornis,CN,39.8553,96.7794,Xiagou,117.3,1178721
 Yunganglong,CN,40.0136,112.7031,Zhumapu,92.05,1179352
 Yungavolucris,AR,-26.0667,-65.3667,Lecho,69.1,508057
@@ -6336,6 +6410,7 @@ Zalmoxes,RO,45.5384,22.9144,Sînpetru,69.1,1570420
 Zalmoxes,RO,45.5417,22.9143,Sînpetru,69.1,1570446
 Zalmoxes,RO,45.5475,22.9158,Sînpetru,69.1,1570450
 Zalmoxes,RO,45.5416,22.9087,Sînpetru,69.1,1570451
+Zanabazar,MN,43.54,99.6,Nemegt,69.1,513569
 Zapalasaurus,AR,-39.5553,-70.1531,La Amarga,122.67,624237
 Zapsalis,US,43.1163,-104.637,Lance,69.1,464497
 Zapsalis,US,47.6333,-106.2,Hell Creek,69.1,489040
@@ -6368,3 +6443,4 @@ Zuniceratops,US,35.0667,-108.85,Moreno Hill,91.85,516837
 Zuolong,CN,45.1913,88.9199,Shishugou,158.15,1093821
 Zuoyunlong,CN,40.0136,112.7031,Zhumapu,92.05,1407893
 Zupaysaurus,AR,-29.85,-68.0667,Los Colorados,216.5,360364
+Zuul,US,48.5745,-109.7333,Judith River,77.9,1386070

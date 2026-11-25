@@ -4,12 +4,13 @@ Uso (desde la raíz):  backend/.venv/Scripts/python data/scripts/construir_catal
 
 Etapas:
  1. PBDB: géneros bajo Dinosauria, clados de cada grupo y épocas geológicas.
- 2. Reglas de limpieza (limpieza.py), anotando el motivo de cada exclusión.
- 3. Wikipedia ES: solo géneros con artículo; Wikidata confirma que es el mismo taxón y que es dinosaurio.
+ 2. Reglas de limpieza (limpieza.py) y excepciones documentadas (excepciones.json).
+ 3. Artículo de Wikipedia ES: por el sitelink "eswiki" del ítem de Wikidata del taxón (P225, bajo
+    Dinosauria, con P842 = id de PBDB si existe); la búsqueda por título es solo el respaldo.
  4. Wikidata: altura, longitud, masa e imagen P18.  Commons: autor y licencia de la imagen.
  5. Wikipedia ES (API de resumen): descripción.
  6. PBDB: ocurrencias (registros fósiles) y países (Wikidata).
- 7. Curiosidades derivadas de datos reales y archivos de salida en data/clean/.
+ 7. Curiosidades, archivos de salida, reporte y atribución en data/clean/.
 """
 
 from __future__ import annotations
@@ -33,6 +34,7 @@ WIKIPEDIA_API = "https://es.wikipedia.org/w/api.php"
 WIKIPEDIA_RESUMEN = "https://es.wikipedia.org/api/rest_v1/page/summary/"
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 SALIDA = RAIZ / "data" / "clean"
+EXCEPCIONES = Path(__file__).resolve().parent / "excepciones.json"
 
 LIC_PBDB = "CC BY 4.0"
 LIC_WIKIDATA = "CC0 1.0"
@@ -40,6 +42,26 @@ LIC_WIKIPEDIA = "CC BY-SA 4.0"
 
 # Códigos de país de PBDB que no coinciden con ISO 3166-1.
 CODIGOS_PBDB_A_ISO = {"UK": "GB", "AA": "AQ"}
+
+COLUMNAS_DINO = [
+    "nombre",
+    "nombre_cientifico",
+    "grupo",
+    "periodo",
+    "dieta",
+    "altura_m",
+    "longitud_m",
+    "peso_kg",
+    "descripcion",
+    "fuente_descripcion",
+    "wikidata_id",
+    "pbdb_id",
+    "descubridor",
+    "anio_descubrimiento",
+    "articulo_wikipedia",
+    "metodo_articulo",
+    "fuentes",
+]
 
 
 def url_taxon_pbdb(oid: str) -> str:
@@ -59,6 +81,10 @@ def valor_sparql(fila: dict, campo: str) -> str | None:
     return fila.get(campo, {}).get("value")
 
 
+def qid_de(uri: str | None) -> str | None:
+    return uri.rsplit("/", 1)[1] if uri else None
+
+
 # --- 1. PBDB ------------------------------------------------------------------------------------
 def cargar_pbdb(c: ClienteHTTP) -> tuple[list[dict], L.Clasificacion, list[L.Epoca]]:
     generos = c.obtener_json(
@@ -69,7 +95,8 @@ def cargar_pbdb(c: ClienteHTTP) -> tuple[list[dict], L.Clasificacion, list[L.Epo
             "rank": "genus",
             "taxon_status": "all",
             "pres": "all",
-            "show": "class,attr,app,ecospace,flag",
+            # etbasis: en qué taxón se registró cada dato ecológico (dieta confirmada o heredada).
+            "show": "class,attr,app,ecospace,etbasis,flag",
             "limit": "all",
         },
     )["records"]
@@ -88,11 +115,42 @@ def cargar_pbdb(c: ClienteHTTP) -> tuple[list[dict], L.Clasificacion, list[L.Epo
     return generos, clasif, L.epocas_desde_intervalos(intervalos)
 
 
-# --- 3. Wikipedia ES + verificación en Wikidata --------------------------------------------------
-def buscar_articulos(c: ClienteHTTP, nombres: list[str]) -> dict[str, tuple[str, str]]:
-    """género → (título del artículo, QID). Solo artículos existentes que no son desambiguación."""
+# --- 3. Artículo de Wikipedia ES -----------------------------------------------------------------
+def items_por_nombre(c: ClienteHTTP, nombres: list[str]) -> dict[str, list[dict]]:
+    """género → ítems de Wikidata con ese P225 que descienden de Dinosauria, con sus sitelinks eswiki."""
+    resultado: dict[str, dict[str, dict]] = defaultdict(dict)
+    for lote in en_lotes(sorted(nombres), 40):
+        valores = " ".join(json.dumps(n) for n in lote)
+        consulta = f"""
+SELECT ?nombre ?item ?pbdb ?titulo ?esp ?espTitulo WHERE {{
+  VALUES ?nombre {{ {valores} }}
+  ?item wdt:P225 ?nombre .
+  FILTER EXISTS {{ ?item wdt:P171* wd:Q430 }}
+  OPTIONAL {{ ?item wdt:P842 ?pbdb }}
+  OPTIONAL {{ ?art schema:about ?item ; schema:isPartOf <https://es.wikipedia.org/> ; schema:name ?titulo }}
+  OPTIONAL {{ ?esp wdt:P171 ?item ; wdt:P105 wd:Q7432 .
+             ?art2 schema:about ?esp ; schema:isPartOf <https://es.wikipedia.org/> ;
+                   schema:name ?espTitulo }}
+}}"""
+        r = c.obtener_json("wikidata", WIKIDATA_SPARQL, {"query": consulta, "format": "json"})
+        for fila in r["results"]["bindings"]:
+            nombre, qid = valor_sparql(fila, "nombre"), qid_de(valor_sparql(fila, "item"))
+            item = resultado[nombre].setdefault(
+                qid, {"qid": qid, "pbdb": set(), "titulo": None, "especies": {}}
+            )
+            if valor_sparql(fila, "pbdb"):
+                item["pbdb"].add(valor_sparql(fila, "pbdb"))
+            if valor_sparql(fila, "titulo"):
+                item["titulo"] = valor_sparql(fila, "titulo")
+            if valor_sparql(fila, "espTitulo"):
+                item["especies"][valor_sparql(fila, "espTitulo")] = qid_de(valor_sparql(fila, "esp"))
+    return {n: list(items.values()) for n, items in resultado.items()}
+
+
+def buscar_por_titulo(c: ClienteHTTP, titulos: list[str]) -> dict[str, tuple[str, str]]:
+    """título buscado → (título final del artículo, QID). Sigue redirecciones; sin desambiguaciones."""
     encontrados: dict[str, tuple[str, str]] = {}
-    for lote in en_lotes(nombres, 50):
+    for lote in en_lotes(titulos, 50):
         r = c.obtener_json(
             "wikipedia",
             WIKIPEDIA_API,
@@ -113,14 +171,14 @@ def buscar_articulos(c: ClienteHTTP, nombres: list[str]) -> dict[str, tuple[str,
                     if destino == d["from"]:
                         mapa[origen] = d["to"]
         paginas = {p["title"]: p for p in r.get("pages", [])}
-        for genero, titulo in mapa.items():
+        for buscado, titulo in mapa.items():
             p = paginas.get(titulo)
             if not p or p.get("missing") or p.get("ns") != 0:
                 continue
             props = p.get("pageprops", {})
             if "disambiguation" in props or "wikibase_item" not in props:
                 continue
-            encontrados[genero] = (p["title"], props["wikibase_item"])
+            encontrados[buscado] = (p["title"], props["wikibase_item"])
     return encontrados
 
 
@@ -142,7 +200,7 @@ SELECT ?item ?taxon (MAX(?alt) AS ?altura) (MAX(?lon) AS ?longitud) (MAX(?mas) A
 }} GROUP BY ?item ?taxon"""
         r = c.obtener_json("wikidata", WIKIDATA_SPARQL, {"query": consulta, "format": "json"})
         for fila in r["results"]["bindings"]:
-            qid = valor_sparql(fila, "item").rsplit("/", 1)[1]
+            qid = qid_de(valor_sparql(fila, "item"))
             d = datos.setdefault(
                 qid,
                 {
@@ -165,8 +223,8 @@ SELECT ?item ?taxon (MAX(?alt) AS ?altura) (MAX(?lon) AS ?longitud) (MAX(?mas) A
 
 
 # --- 4. Commons ----------------------------------------------------------------------------------
-def consultar_commons(c: ClienteHTTP, archivos: list[str]) -> dict[str, dict]:
-    """nombre de archivo → {url, miniatura, autor, licencia, url_fuente} (solo licencias libres)."""
+def consultar_commons(c: ClienteHTTP, archivos: list[str]) -> tuple[dict[str, dict], dict[str, str]]:
+    """(archivo → datos de imagen libre, archivo → motivo de rechazo)."""
     imagenes: dict[str, dict] = {}
     rechazadas: dict[str, str] = {}
     for lote in en_lotes(sorted(set(archivos)), 50):
@@ -208,8 +266,7 @@ def consultar_commons(c: ClienteHTTP, archivos: list[str]) -> dict[str, dict]:
                 "licencia": licencia,
                 "url_fuente": info["descriptionurl"],
             }
-    consultar_commons.rechazadas = rechazadas  # type: ignore[attr-defined]
-    return imagenes
+    return imagenes, rechazadas
 
 
 # --- 5. Wikipedia: resumen -----------------------------------------------------------------------
@@ -279,10 +336,19 @@ SELECT ?pais ?iso ?nombre ?continente ?coord WHERE {
 def escribir_csv(nombre: str, filas: list[dict], columnas: list[str]) -> None:
     SALIDA.mkdir(parents=True, exist_ok=True)
     with (SALIDA / nombre).open("w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=columnas, lineterminator="\n")
+        w = csv.DictWriter(f, fieldnames=columnas, lineterminator="\n", extrasaction="ignore")
         w.writeheader()
         for fila in filas:
             w.writerow({k: ("" if fila.get(k) is None else fila[k]) for k in columnas})
+
+
+def leer_catalogo_anterior() -> dict[str, str]:
+    """nombre → artículo de Wikipedia de la corrida anterior (para comparar)."""
+    archivo = SALIDA / "dinosaurios_limpio.csv"
+    if not archivo.exists():
+        return {}
+    with archivo.open(encoding="utf-8", newline="") as f:
+        return {r["nombre_cientifico"]: r.get("articulo_wikipedia", "") for r in csv.DictReader(f)}
 
 
 def numero(v: str | None, decimales: int = 2) -> float | None:
@@ -293,7 +359,13 @@ def numero(v: str | None, decimales: int = 2) -> float | None:
 
 
 def main() -> None:
+    excepciones = {
+        k: v for k, v in json.loads(EXCEPCIONES.read_text(encoding="utf-8")).items() if k[0] != "_"
+    }
+    anterior = leer_catalogo_anterior()
     excluidos: dict[str, list[str]] = defaultdict(list)
+    excepciones_aplicadas: list[str] = []
+
     with ClienteHTTP() as c:
         print("1/7 PBDB: géneros, clados y épocas…", flush=True)
         generos, clasif, epocas = cargar_pbdb(c)
@@ -303,8 +375,11 @@ def main() -> None:
         candidatos: list[dict] = []
         vistos: set[str] = set()
         for t in sorted(generos, key=lambda x: (x["nam"], x["oid"])):
-            motivo = L.motivo_exclusion_pbdb(t, clasif)
             nombre = L.normalizar_nombre(t["nam"])
+            motivo = L.motivo_exclusion_pbdb(t, clasif)
+            if L.excepcion_permite(nombre, motivo, excepciones):
+                excepciones_aplicadas.append(f"*{nombre}*: se conserva pese a «{motivo}»")
+                motivo = None
             if motivo is None and nombre in vistos:
                 motivo = L.MOTIVO_DUPLICADO
             if motivo:
@@ -313,36 +388,91 @@ def main() -> None:
             vistos.add(nombre)
             candidatos.append(t | {"nam": nombre})
 
-        print(f"3/7 Wikipedia ES para {len(candidatos)} géneros…", flush=True)
-        articulos = buscar_articulos(c, [t["nam"] for t in candidatos])
-        wd = consultar_wikidata(c, [q for _, q in articulos.values()])
-        catalogo: list[tuple[dict, str, str, dict]] = []
-        qids_usados: set[str] = set()
+        print(f"3/7 Artículos de Wikipedia ES para {len(candidatos)} géneros…", flush=True)
+        por_nombre = items_por_nombre(c, [t["nam"] for t in candidatos])
+        # nombre → (título, QID del género o None, QID del artículo, método)
+        elegidos: dict[str, tuple[str, str | None, str | None, str]] = {}
+        qid_genero: dict[str, str] = {}
+        respaldo: list[str] = []
+        forzados: dict[str, str] = {}
         for t in candidatos:
-            if t["nam"] not in articulos:
-                excluidos[L.MOTIVO_SIN_WIKIPEDIA].append(t["nam"])
+            nombre = t["nam"]
+            item = L.elegir_item_wikidata(por_nombre.get(nombre, []), int(t["oid"].split(":")[1]))
+            if item:
+                qid_genero[nombre] = item["qid"]
+            if excepciones.get(nombre, {}).get("articulo_eswiki"):
+                forzados[nombre] = excepciones[nombre]["articulo_eswiki"]
                 continue
-            titulo, qid = articulos[t["nam"]]
-            d = wd.get(qid)
-            corresponde = (
-                d is not None
-                and d["es_dinosaurio"]
-                and any(L.nombre_corresponde(t["nam"], n) for n in d["taxones"])
-                and qid not in qids_usados
-            )
-            if not corresponde:
-                excluidos[L.MOTIVO_WIKIPEDIA_NO_CORRESPONDE].append(t["nam"])
+            art = L.articulo_de_item(item) if item else None
+            if art:
+                titulo, qid_especie, metodo = art
+                elegidos[nombre] = (titulo, item["qid"], qid_especie or item["qid"], metodo)
+            else:
+                respaldo.append(nombre)
+
+        # Algunos sitelinks apuntan a una redirección (p. ej. «Abydosaurus» → «Abydosaurus mcintoshi»):
+        # se guarda siempre el título final del artículo.
+        finales = buscar_por_titulo(c, sorted({titulo for titulo, *_ in elegidos.values()}))
+        origen: dict[str, str] = {}  # género → título de origen (antes de seguir redirecciones)
+        for nombre, (titulo, qid_g, qid_art, metodo) in list(elegidos.items()):
+            origen[nombre] = titulo
+            if titulo in finales:
+                elegidos[nombre] = (finales[titulo][0], qid_g, qid_art, metodo)
+
+        # Respaldo por título y excepciones: se verifica en Wikidata que el artículo sea del taxón.
+        por_titulo = buscar_por_titulo(c, respaldo + list(forzados.values()))
+        qids_a_verificar = [q for _, q in por_titulo.values()]
+        verif = consultar_wikidata(c, qids_a_verificar)
+        for nombre, titulo_buscado, metodo in [(n, n, L.METODO_TITULO) for n in respaldo] + [
+            (n, tit, L.METODO_EXCEPCION) for n, tit in forzados.items()
+        ]:
+            if titulo_buscado not in por_titulo:
+                excluidos[L.MOTIVO_SIN_WIKIPEDIA].append(nombre)
                 continue
-            qids_usados.add(qid)
-            catalogo.append((t, titulo, qid, d))
+            titulo, qid_art = por_titulo[titulo_buscado]
+            d = verif.get(qid_art)
+            if not (d and d["es_dinosaurio"] and any(L.nombre_corresponde(nombre, x) for x in d["taxones"])):
+                excluidos[L.MOTIVO_WIKIPEDIA_NO_CORRESPONDE].append(nombre)
+                continue
+            elegidos[nombre] = (titulo, qid_genero.get(nombre), qid_art, metodo)
+            # Una excepción documentada cuenta como artículo propio, no como redirección.
+            origen[nombre] = titulo if metodo == L.METODO_EXCEPCION else titulo_buscado
+            if metodo == L.METODO_EXCEPCION:
+                excepciones_aplicadas.append(f"*{nombre}*: artículo «{titulo}»")
+
+        # Un mismo artículo no puede servir a dos géneros: se lo queda el que llega sin redirección.
+        _, perdedores = L.resolver_choques([(n, origen[n], tit) for n, (tit, *_) in elegidos.items()])
+        catalogo: list[tuple[dict, str, str, str | None, str]] = []
+        for t in candidatos:
+            if t["nam"] not in elegidos:
+                continue
+            titulo, qid_g, qid_art, metodo = elegidos[t["nam"]]
+            if t["nam"] in perdedores:
+                excluidos[L.MOTIVO_ARTICULO_DE_OTRO_GENERO].append(t["nam"])
+                continue
+            catalogo.append((t, titulo, qid_g or qid_art, qid_art if qid_art != qid_g else None, metodo))
+
+        wd = consultar_wikidata(c, [q for _, _, qg, qa, _ in catalogo for q in (qg, qa) if q])
 
         print(f"4/7 Commons para {len(catalogo)} dinosaurios…", flush=True)
-        archivos = {qid: unquote(d["imagen"].rsplit("/", 1)[1]) for _, _, qid, d in catalogo if d["imagen"]}
-        imagenes_ok = consultar_commons(c, list(archivos.values()))
+
+        def dato(qg: str, qa: str | None, campo: str) -> tuple[str | None, str | None]:
+            """Valor del ítem del género; si no tiene, del ítem del artículo (especie). (valor, QID)."""
+            for q in (qg, qa):
+                if q and wd.get(q, {}).get(campo) is not None:
+                    return wd[q][campo], q
+            return None, None
+
+        archivos = {}
+        for t, _, qg, qa, _ in catalogo:
+            img, _q = dato(qg, qa, "imagen")
+            if img:
+                archivos[t["nam"]] = unquote(img.rsplit("/", 1)[1])
+        imagenes_ok, rechazadas = consultar_commons(c, list(archivos.values()))
 
         print("5/7 Wikipedia ES: resúmenes (esto tarda por el límite de velocidad)…", flush=True)
         resumenes = {}
-        for i, (t, titulo, _, _) in enumerate(catalogo, 1):
+        for i, (t, titulo, *_) in enumerate(catalogo, 1):
             resumenes[t["nam"]] = resumen(c, titulo)
             if i % 100 == 0:
                 print(f"   {i}/{len(catalogo)}", flush=True)
@@ -364,13 +494,16 @@ def main() -> None:
     filas_dino, filas_img, filas_occ, filas_cur = [], [], [], []
     paises_usados: dict[str, dict] = {}
     dietas_usadas: set[str] = set()
-    for t, titulo, qid, d in catalogo:
+    niveles_dieta: dict[str, str | None] = {}
+    for t, titulo, qg, qa, metodo in catalogo:
         nombre = t["nam"]
         url_pbdb = url_taxon_pbdb(t["oid"])
-        url_wd = f"https://www.wikidata.org/wiki/{qid}"
         f_pbdb = fuente("Paleobiology Database", url_pbdb, LIC_PBDB)
-        f_wd = fuente("Wikidata", url_wd, LIC_WIKIDATA)
-        fuentes: dict[str, dict] = {"nombre_cientifico": f_pbdb, "pbdb_id": f_pbdb, "wikidata_id": f_wd}
+
+        def f_wd(q: str) -> dict[str, str]:
+            return fuente("Wikidata", f"https://www.wikidata.org/wiki/{q}", LIC_WIKIDATA)
+
+        fuentes: dict[str, dict] = {"nombre_cientifico": f_pbdb, "pbdb_id": f_pbdb, "wikidata_id": f_wd(qg)}
 
         grupo = L.grupo_de(t["oid"], clasif)
         if grupo:
@@ -382,23 +515,30 @@ def main() -> None:
                 "primera_aparicion_ma": [t.get("fea"), t.get("fla")],
             }
         dieta = L.dieta_general(t.get("jdt"))
+        niveles_dieta[nombre] = L.nivel_dieta(t.get("jdt"), t.get("jdtb"), nombre) if dieta else None
         if dieta:
             dietas_usadas.add(dieta)
-            fuentes["dieta"] = f_pbdb | {"valor_original": t.get("jdt")}
+            fuentes["dieta"] = f_pbdb | {
+                "valor_original": t.get("jdt"),
+                "registrada_en": t.get("jdtb"),
+                "nivel": niveles_dieta[nombre],
+            }
         autor, anio = L.autor_y_anio(t.get("att"))
         if autor:
             fuentes["descubridor"] = fuentes["anio_descubrimiento"] = f_pbdb | {
                 "valor_original": t.get("att"),
                 "nota": "autor y año de la descripción del género",
             }
-        medidas = {
-            "altura_m": numero(d["altura"]),
-            "longitud_m": numero(d["longitud"]),
-            "peso_kg": numero(d["masa"], 1),
-        }
-        for campo, valor in medidas.items():
-            if valor is not None:
-                fuentes[campo] = f_wd
+        medidas = {}
+        for campo, clave, decimales in (
+            ("altura_m", "altura", 2),
+            ("longitud_m", "longitud", 2),
+            ("peso_kg", "masa", 1),
+        ):
+            valor, q = dato(qg, qa, clave)
+            medidas[campo] = numero(valor, decimales)
+            if medidas[campo] is not None:
+                fuentes[campo] = f_wd(q)
         descripcion, url_articulo = resumenes.get(nombre) or (None, None)
         fuente_desc = f"Wikipedia en español ({LIC_WIKIPEDIA}): {url_articulo}" if descripcion else None
 
@@ -412,16 +552,17 @@ def main() -> None:
                 **medidas,
                 "descripcion": descripcion,
                 "fuente_descripcion": fuente_desc,
-                "wikidata_id": qid,
+                "wikidata_id": qg,
                 "pbdb_id": int(t["oid"].split(":")[1]),
                 "descubridor": autor,
                 "anio_descubrimiento": anio,
                 "articulo_wikipedia": titulo,
+                "metodo_articulo": metodo,
                 "fuentes": json.dumps(fuentes, ensure_ascii=False, sort_keys=True),
             }
         )
 
-        archivo = archivos.get(qid)
+        archivo = archivos.get(nombre)
         if archivo and archivo in imagenes_ok:
             filas_img.append({"nombre_cientifico": nombre, **imagenes_ok[archivo], "es_principal": "true"})
 
@@ -461,7 +602,7 @@ def main() -> None:
         ):
             filas_cur.append({"nombre_cientifico": nombre, "texto": texto, "fuente": f})
 
-    escribir_csv("dinosaurios_limpio.csv", filas_dino, list(filas_dino[0].keys()))
+    escribir_csv("dinosaurios_limpio.csv", filas_dino, COLUMNAS_DINO)
     escribir_csv(
         "imagenes.csv",
         filas_img,
@@ -481,6 +622,7 @@ def main() -> None:
         ["nombre", "iso", "continente", "lat", "lng", "wikidata"],
     )
 
+    comparacion = comparar(anterior, {d["nombre_cientifico"]: d["articulo_wikipedia"] for d in filas_dino})
     escribir_reporte(
         total_inicial,
         excluidos,
@@ -489,20 +631,90 @@ def main() -> None:
         filas_occ,
         filas_cur,
         codigos_sin_pais,
-        getattr(consultar_commons, "rechazadas", {}),
+        rechazadas,
+        niveles_dieta,
+        excepciones_aplicadas,
+        comparacion,
     )
+    escribir_atribucion(filas_dino, filas_img, filas_occ)
     print(f"Listo: {len(filas_dino)} dinosaurios en data/clean/.")
+    for clave, nombres in comparacion.items():
+        print(f"   {clave}: {len(nombres)}")
 
 
-def escribir_reporte(total_inicial, excluidos, dinos, imgs, occs, curs, codigos_sin_pais, rechazadas) -> None:
+def comparar(anterior: dict[str, str], nuevo: dict[str, str]) -> dict[str, list[str]]:
+    if not anterior:
+        return {}
+    return {
+        "recuperados": sorted(set(nuevo) - set(anterior)),
+        "perdidos": sorted(set(anterior) - set(nuevo)),
+        "articulo_cambiado": sorted(n for n in set(nuevo) & set(anterior) if nuevo[n] != anterior[n]),
+    }
+
+
+def cobertura(dinos: list[dict], imgs: list[dict], niveles_dieta: dict[str, str | None]) -> list[str]:
+    """Tabla de cobertura del catálogo y conteo de fichas completas."""
     n = len(dinos)
-    excluidos = {m: excluidos[m] for m in L.ORDEN_MOTIVOS if m in excluidos}
+    con_imagen = {i["nombre_cientifico"] for i in imgs}
 
     def pct(k: int) -> str:
         return f"{k} ({k * 100 / n:.0f} %)" if n else "0"
 
-    def con(campo: str) -> int:
-        return sum(1 for d in dinos if d.get(campo) not in (None, ""))
+    def tiene(d: dict, campo: str) -> bool:
+        return d.get(campo) not in (None, "")
+
+    def basica(d: dict) -> bool:
+        return (
+            tiene(d, "descripcion")
+            and d["nombre_cientifico"] in con_imagen
+            and all(tiene(d, c) for c in ("grupo", "periodo", "dieta"))
+        )
+
+    def con_medida(d: dict) -> bool:
+        return any(tiene(d, c) for c in ("longitud_m", "peso_kg", "altura_m"))
+
+    niveles = Counter(niveles_dieta.values())
+    return [
+        "| Campo | Con dato | Fuente |",
+        "|---|---|---|",
+        f"| Total de dinosaurios | {n} | |",
+        f"| Descripción en español | {pct(sum(tiene(d, 'descripcion') for d in dinos))} "
+        "| Wikipedia ES (resumen) |",
+        f"| Imagen libre | {pct(len(con_imagen))} | Wikidata P18 + Commons |",
+        f"| Clado (grupo) | {pct(sum(tiene(d, 'grupo') for d in dinos))} | PBDB |",
+        f"| Periodo | {pct(sum(tiene(d, 'periodo') for d in dinos))} | PBDB (primera aparición) |",
+        f"| Dieta (total) | {pct(sum(tiene(d, 'dieta') for d in dinos))} | PBDB (`jdt`) |",
+        f"| — dieta confirmada en el género | {pct(niveles['confirmada'])} | PBDB (`jdtb` = género) |",
+        f"| — dieta inferida por clado | {pct(niveles['inferida por clado'])} "
+        "| PBDB (`jdtb` = clado superior) |",
+        f"| Descubridor y año | {pct(sum(tiene(d, 'descubridor') for d in dinos))} | PBDB (autoría) |",
+        f"| Longitud | {pct(sum(tiene(d, 'longitud_m') for d in dinos))} | Wikidata (P2043) |",
+        f"| Peso | {pct(sum(tiene(d, 'peso_kg') for d in dinos))} | Wikidata (P2067) |",
+        f"| Altura | {pct(sum(tiene(d, 'altura_m') for d in dinos))} | Wikidata (P2048) |",
+        f"| **Ficha básica completa** | **{pct(sum(basica(d) for d in dinos))}** | |",
+        f"| **Ficha completa** | **{pct(sum(basica(d) and con_medida(d) for d in dinos))}** | |",
+        "",
+        "- **Ficha básica completa:** descripción en español, imagen libre, clado, periodo y dieta.",
+        "- **Ficha completa:** lo anterior y al menos una medida (longitud, peso o altura).",
+    ]
+
+
+def escribir_reporte(
+    total_inicial,
+    excluidos,
+    dinos,
+    imgs,
+    occs,
+    curs,
+    codigos_sin_pais,
+    rechazadas,
+    niveles_dieta,
+    excepciones_aplicadas,
+    comparacion,
+) -> None:
+    n = len(dinos)
+    excluidos = {m: excluidos[m] for m in L.ORDEN_MOTIVOS if m in excluidos}
+    metodos = Counter(d["metodo_articulo"] for d in dinos)
 
     lineas = [
         "# Reporte de limpieza del catálogo",
@@ -517,7 +729,44 @@ def escribir_reporte(total_inicial, excluidos, dinos, imgs, occs, curs, codigos_
     ]
     for motivo, nombres in excluidos.items():
         lineas.append(f"| − {motivo} | {len(nombres)} |")
-    lineas += [f"| **Catálogo final** | **{n}** |", "", "## Ejemplos de cada exclusión", ""]
+    lineas += [f"| **Catálogo final** | **{n}** |", "", "## Cobertura", ""]
+    lineas += cobertura(dinos, imgs, niveles_dieta)
+    lineas += [
+        "",
+        f"Registros fósiles: {len(occs)}. Curiosidades: {len(curs)}. "
+        f"Imágenes descartadas por licencia no libre o sin autor: {len(rechazadas)}.",
+        "",
+        "Los campos sin dato quedan **vacíos**; nunca se rellenan. Sin imagen libre, la app muestra la "
+        "silueta SVG propia del grupo (o una genérica si no hay grupo).",
+        "",
+        "## Cómo se obtuvo el artículo de Wikipedia",
+        "",
+        "| Método | Dinosaurios |",
+        "|---|---|",
+    ]
+    lineas += [f"| {m} | {k} |" for m, k in metodos.most_common()]
+    if comparacion:
+        lineas += ["", "### Cambios respecto a la corrida anterior (solo búsqueda por título)", ""]
+        etiquetas = {
+            "recuperados": "Recuperados (antes excluidos)",
+            "perdidos": "Ya no entran",
+            "articulo_cambiado": "Cambian de artículo",
+        }
+        for clave, nombres in comparacion.items():
+            ejemplos = ", ".join(f"*{x}*" for x in nombres[:15])
+            lineas.append(
+                f"- **{etiquetas[clave]}:** {len(nombres)}"
+                + (f" — {ejemplos}{'…' if len(nombres) > 15 else ''}" if nombres else "")
+            )
+    lineas += ["", "## Excepciones documentadas aplicadas", ""]
+    lineas += [f"- {e}" for e in excepciones_aplicadas] or ["- Ninguna."]
+    lineas += [
+        "",
+        "Las excepciones, con su motivo y evidencia, están en `data/scripts/excepciones.json`.",
+        "",
+        "## Ejemplos de cada exclusión",
+        "",
+    ]
     for motivo, nombres in excluidos.items():
         ejemplos = ", ".join(f"*{x}*" for x in nombres[:8])
         lineas.append(f"- **{motivo}** ({len(nombres)}): {ejemplos}{'…' if len(nombres) > 8 else ''}")
@@ -538,30 +787,12 @@ def escribir_reporte(total_inicial, excluidos, dinos, imgs, occs, curs, codigos_
         "",
         "### Criterio de Wikipedia en español (ADR-0008)",
         "",
-        "Solo entran los géneros con artículo en Wikipedia en español. Se siguen las redirecciones (en "
-        "géneros con una sola especie el artículo suele titularse con la especie) y se descartan las "
-        "páginas de desambiguación. Wikidata confirma que el artículo corresponde a ese género (o a una "
-        "especie suya, propiedad P225) y que el taxón desciende de Dinosauria (P171).",
-        "",
-        "## Completitud del catálogo final",
-        "",
-        "| Campo | Con dato | Fuente |",
-        "|---|---|---|",
-        f"| grupo | {pct(con('grupo'))} | PBDB (clado) |",
-        f"| periodo | {pct(con('periodo'))} | PBDB (primera aparición) |",
-        f"| dieta | {pct(con('dieta'))} | PBDB (`jdt`) |",
-        f"| descripcion | {pct(con('descripcion'))} | Wikipedia ES (resumen) |",
-        f"| descubridor y año | {pct(con('descubridor'))} | PBDB (autoría del nombre) |",
-        f"| longitud_m | {pct(con('longitud_m'))} | Wikidata (P2043) |",
-        f"| altura_m | {pct(con('altura_m'))} | Wikidata (P2048) |",
-        f"| peso_kg | {pct(con('peso_kg'))} | Wikidata (P2067) |",
-        f"| imagen libre | {pct(len(imgs))} | Wikidata P18 + Commons |",
-        "",
-        f"Registros fósiles: {len(occs)}. Curiosidades: {len(curs)}. "
-        f"Imágenes descartadas por licencia no libre o sin autor: {len(rechazadas)}.",
-        "",
-        "Los campos sin dato quedan **vacíos**; nunca se rellenan. Sin imagen libre, la app muestra la "
-        "silueta SVG propia del grupo (o una genérica si no hay grupo).",
+        "Solo entran los géneros con artículo en Wikipedia en español. El artículo se obtiene del sitelink "
+        "`eswiki` del ítem de Wikidata del género: el ítem con ese nombre de taxón (P225) que desciende de "
+        "Dinosauria (P171) y, si lo tiene, con el mismo identificador de PBDB (P842). Si el género no tiene "
+        "artículo propio pero una sola de sus especies sí, se usa el de la especie. Solo si nada de eso "
+        "funciona se busca por título (siguiendo redirecciones y descartando desambiguaciones), y Wikidata "
+        "confirma que el artículo encontrado es del mismo taxón y de un dinosaurio.",
         "",
         "## Grupos",
         "",
@@ -580,19 +811,20 @@ def escribir_reporte(total_inicial, excluidos, dinos, imgs, occs, curs, codigos_
         '"Jurásico Inferior").',
         "- **Dieta:** se traduce el campo `jdt` de PBDB: solo animales (carnivore, piscivore, insectivore) → "
         "Carnívoro; solo plantas (herbivore, granivore, frugivore, folivore) → Herbívoro; omnivore o una "
-        "mezcla de ambos → Omnívoro. El valor original se guarda en `fuentes`.",
+        "mezcla de ambos → Omnívoro. Es **confirmada** si PBDB la registró en el propio género e **inferida "
+        "por clado** si la hereda de un grupo superior (campo `jdtb`). El valor original, el taxón donde se "
+        "registró y el nivel se guardan en `fuentes`.",
         "- **Descubridor y año:** autoría y año de la descripción del género en PBDB (campo `att`).",
-        "- **Medidas:** valores normalizados a metros y kilogramos de Wikidata; si hay varios, el mayor.",
+        "- **Medidas e imagen:** del ítem de Wikidata del género; si no las tiene y el artículo es de una "
+        "especie, del ítem de esa especie. Valores normalizados a metros y kilogramos; "
+        "si hay varios, el mayor.",
         "- **Edad de un registro fósil:** punto medio del intervalo de edad de la ocurrencia en PBDB.",
         "- **Curiosidades:** solo frases construidas con datos de PBDB (autoría, países de los hallazgos y "
         "formación con más registros), cada una con su fuente.",
         "",
         "## Fuentes y licencias",
         "",
-        "- Paleobiology Database — CC BY 4.0",
-        "- Wikidata — CC0 1.0",
-        "- Wikipedia en español — CC BY-SA 4.0",
-        "- Wikimedia Commons — licencia de cada imagen (CC0, CC BY, CC BY-SA o dominio público)",
+        "Ver `ATRIBUCION.md` en esta misma carpeta.",
         "",
     ]
     if codigos_sin_pais:
@@ -600,6 +832,56 @@ def escribir_reporte(total_inicial, excluidos, dinos, imgs, occs, curs, codigos_
         lineas += [f"- `{cc}`: {k} registros (quedan sin país)" for cc, k in codigos_sin_pais.most_common()]
         lineas.append("")
     (SALIDA / "reporte_limpieza.md").write_text("\n".join(lineas), encoding="utf-8")
+
+
+def escribir_atribucion(dinos: list[dict], imgs: list[dict], occs: list[dict]) -> None:
+    licencias = Counter(i["licencia"] for i in imgs)
+    lineas = [
+        "# Atribución de los datos",
+        "",
+        "Los datos de `data/clean/` vienen de fuentes abiertas. El **código** de Taxodino es MIT, pero estos "
+        "datos conservan **su propia licencia**, y quien los reutilice debe dar el mismo crédito.",
+        "",
+        "La app móvil tendrá una pantalla de **Créditos y fuentes** que muestra esta atribución, y en cada "
+        "ficha el autor y la licencia de la imagen, y el enlace al artículo de Wikipedia de la descripción.",
+        "",
+        "| Fuente | Qué se usa | Licencia | Cómo se atribuye |",
+        "|---|---|---|---|",
+        "| [Paleobiology Database](https://paleobiodb.org) (PBDB) | Lista de géneros, clasificación, "
+        f"periodo, dieta, autoría del nombre y {len(occs)} registros fósiles | "
+        "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es) | Enlace a la ficha del taxón "
+        "en `dinosaurios.fuentes` y en cada curiosidad |",
+        "| [Wikidata](https://www.wikidata.org) | Identificadores, medidas, imagen principal y países | "
+        "[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.es) | No exige atribución; se "
+        "guarda el ítem de origen en `dinosaurios.fuentes` |",
+        "| [Wikipedia en español](https://es.wikipedia.org) | "
+        f"{sum(1 for d in dinos if d.get('descripcion'))} descripciones (resumen del artículo) | "
+        "[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es) | Enlace al artículo en "
+        "`fuente_descripcion`. Las descripciones son obra derivada y se comparten con la misma licencia |",
+        "| [Wikimedia Commons](https://commons.wikimedia.org) | "
+        f"{len(imgs)} imágenes | La de cada archivo (abajo) | Autor, licencia y página del archivo en "
+        "`imagenes.csv` |",
+        "",
+        "## Licencias de las imágenes",
+        "",
+        "| Licencia | Imágenes |",
+        "|---|---|",
+    ]
+    lineas += [f"| {lic} | {k} |" for lic, k in licencias.most_common()]
+    lineas += [
+        "",
+        "Solo se aceptan imágenes con licencia libre (CC0, CC BY, CC BY-SA o dominio público) y con autor "
+        "identificado. Si un dinosaurio no tiene imagen libre, se muestra una silueta original de "
+        "Taxodino (MIT); nunca imágenes de relleno de terceros.",
+        "",
+        "## Formato de atribución en la app",
+        "",
+        "- Imagen: «Foto: *Autor*, *Licencia*, vía Wikimedia Commons» con enlace a la página del archivo.",
+        "- Descripción: «Texto: Wikipedia en español, CC BY-SA 4.0» con enlace al artículo.",
+        "- Datos científicos: «Datos: Paleobiology Database (CC BY 4.0) y Wikidata (CC0)».",
+        "",
+    ]
+    (SALIDA / "ATRIBUCION.md").write_text("\n".join(lineas), encoding="utf-8")
 
 
 if __name__ == "__main__":
