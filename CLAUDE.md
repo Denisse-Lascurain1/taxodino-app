@@ -40,6 +40,9 @@ mkdocs.yml (en la raíz, docs_dir: docs)   .github/workflows/ci.yml
 - Correr: `npx expo start` (nunca desde Claude: se queda corriendo)
 - Verificar: `npx tsc --noEmit` · `npm run lint` · `npm test` · `npx expo-doctor`
 - Compilar: `npx expo export --platform android`
+- Tipos de la API: desde `backend/`, `python -m scripts.exportar_openapi ../mobile/lib/api/openapi.json`;
+  luego en `mobile/`, `npm run tipos-api` (usa `npx openapi-typescript@7.13.0`; no se instala como
+  dependencia porque pide TypeScript 5). `lib/api/esquema.ts` es generado: no se edita a mano.
 
 **ML** (`cd ml`, desde v0.5.0)
 - Instalar: `pip install -r requirements.txt` · Entrenar: `python train.py` · Evaluar: `python evaluate.py`

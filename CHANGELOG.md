@@ -7,6 +7,28 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Agregado
+
+- «Según tus gustos» (ADR-0015): función reutilizable `recomendar_por_gustos` y rutas
+  `GET` (con sesión) y `POST` (invitados) `/v1/recomendaciones/segun-gustos`; excluye favoritos, me gusta y
+  no me interesa; sin cuestionario devuelve dinosaurios con ficha completa.
+- Mapa de países desde Natural Earth 1:110m con proyección Equal Earth (ADR-0016):
+  `data/scripts/generar_mapa.py` → `mobile/assets/mapa/paises.json`. Natural Earth en Créditos y atribución.
+- App: tema visual aprobado (colores con contraste verificado en pruebas, Nunito y Atkinson Hyperlegible,
+  espaciados de 4 pt, zonas táctiles de 48 pt), componentes base, siluetas como componentes de
+  `react-native-svg` y huella original.
+- App: cliente de la API con tipos generados desde el OpenAPI, errores tipados (sin conexión, servidor
+  despertando, validación…), renovación única de la sesión y sesión opcional que sigue como invitado.
+- App: pantalla «Despertando el servidor» con reintento automático (~90 s) y espera de la red cuando no hay
+  conexión; sesión de invitado o con cuenta; cuestionario guardado en el teléfono que se sincroniza al
+  iniciar sesión.
+- App: pantalla de bienvenida (grupo 1 de pantallas).
+
+### Corregido
+
+- Texto con doble codificación UTF-8 en `mobile/package.json` y en la migración `0001`.
+- Los archivos Markdown generados por `construir_catalogo.py` se escriben con LF también en Windows.
+
 ## [0.3.0] - 2026-11-25
 
 ### Agregado
