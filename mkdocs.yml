@@ -51,6 +51,7 @@ nav:
   - Inicio: index.md
   - Arquitectura: arquitectura.md
   - Base de datos: base-de-datos.md
+  - Catálogo: catalogo.md
   - API: api/index.md
   - Recomendador: ml/index.md
   - Privacidad: privacidad.md

@@ -44,7 +44,11 @@ mkdocs.yml (en la raíz, docs_dir: docs)   .github/workflows/ci.yml
 **ML** (`cd ml`, desde v0.5.0)
 - Instalar: `pip install -r requirements.txt` · Entrenar: `python train.py` · Evaluar: `python evaluate.py`
 
-**Datos** (desde v0.2.0): scripts en `data/scripts/`, salida en `data/clean/`.
+**Datos** (raíz, con el venv del backend; consultan fuentes externas con caché en `data/cache/`)
+- Construir catálogo: `backend\.venv\Scripts\python data\scripts\construir_catalogo.py` → `data/clean/`
+- Siluetas SVG: `backend\.venv\Scripts\python data\scripts\generar_siluetas.py` → `mobile/assets/siluetas/`
+- Probar / lint: `python -m pytest data/tests` · `ruff check data` (usa `data/ruff.toml`)
+- Pruebas `db` del backend: solo con `TEST_DATABASE_URL` apuntando a una base desechable, nunca a `dev`/`main`.
 
 **Docs** (raíz)
 - Instalar: `pip install -r docs/requirements.txt`

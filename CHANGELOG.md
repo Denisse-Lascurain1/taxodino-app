@@ -18,6 +18,14 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 - ADR-0006 (PostgreSQL con pgvector en CI), ADR-0007 (dimensión 64 del embedding) y
   ADR-0008 (catálogo inicial desde fuentes abiertas).
 - `.gitattributes` para usar finales de línea LF.
+- Cliente HTTP para fuentes externas con User-Agent, límite de velocidad, reintentos y caché local.
+- Construcción del catálogo desde PBDB, Wikidata, Wikimedia Commons y Wikipedia en español, con
+  reglas de limpieza, atribución por campo y `reporte_limpieza.md` (ADR-0008).
+- Catálogo limpio en `data/clean/` (dinosaurios, imágenes, registros fósiles, curiosidades,
+  periodos, dietas y países).
+- Siluetas SVG originales por grupo para dinosaurios sin imagen libre.
+- Script `seed` idempotente que carga `data/clean/` en la base.
+- Página de documentación del catálogo y pruebas de las reglas de limpieza y del `seed`.
 
 ## [0.1.0] - 2026-11-24
 

@@ -1,0 +1,73 @@
+# Catálogo de dinosaurios
+
+El catálogo se construye desde fuentes abiertas con un script reproducible
+([ADR-0008](adr/0008-catalogo-inicial-desde-fuentes-abiertas.md)). Las fuentes externas se consultan
+**solo** desde los scripts de carga, nunca desde la API.
+
+## Proceso
+
+```mermaid
+flowchart LR
+    PBDB["PBDB<br/>géneros bajo Dinosauria"] --> R["Reglas de limpieza"]
+    R --> WP["Wikipedia ES<br/>¿tiene artículo?"]
+    WP --> WD["Wikidata<br/>mismo taxón, es dinosaurio,<br/>medidas e imagen P18"]
+    WD --> C["Commons<br/>autor y licencia"]
+    WD --> RES["Wikipedia ES<br/>resumen"]
+    PBDB --> OC["PBDB<br/>ocurrencias"]
+    C & RES & OC --> CSV["data/clean/*.csv<br/>+ reporte_limpieza.md"]
+    CSV --> SEED["scripts.seed<br/>→ PostgreSQL"]
+```
+
+1. **PBDB:** todos los géneros bajo Dinosauria, con su estado taxonómico, marcas de icnotaxón y de taxón de
+   forma, clado, primera aparición y dieta.
+2. **Reglas de limpieza**, en este orden: silesáuridos, icnogéneros, taxones de forma (huevos), nombres de
+   dudosa validez, sinónimos, aves sin registro mesozoico, duplicados. Las aves primitivas se conservan.
+3. **Wikipedia en español:** solo entran los géneros con artículo. Wikidata confirma que el artículo es del
+   mismo taxón y que desciende de Dinosauria.
+4. **Enriquecimiento:** altura, longitud, masa e imagen de Wikidata; autor y licencia de Commons (solo
+   licencias libres); descripción de la API de resumen de Wikipedia; registros fósiles de PBDB; países de
+   Wikidata.
+5. **Curiosidades:** solo frases construidas con datos de PBDB (autoría del nombre, países de los hallazgos
+   y formación con más registros), cada una con su fuente.
+
+Los campos sin dato quedan vacíos. Cada valor guarda su fuente y licencia en `dinosaurios.fuentes`.
+
+## Cliente HTTP
+
+`data/scripts/cliente_http.py` envía el `User-Agent` de Taxodino (con correo de contacto real), espera al
+menos 1 s entre peticiones al mismo servicio, respeta `Retry-After`, reintenta con espera exponencial ante
+429 y 5xx, y guarda cada respuesta en `data/cache/` (fuera de git) para no repetir consultas.
+
+## Archivos generados
+
+| Archivo | Contenido |
+|---|---|
+| `data/clean/dinosaurios_limpio.csv` | Catálogo final con la columna `fuentes` (JSON) |
+| `data/clean/imagenes.csv` | Imagen principal libre de cada dinosaurio, con autor y licencia |
+| `data/clean/registros_fosiles.csv` | Ocurrencias de PBDB (país, coordenadas, formación, edad) |
+| `data/clean/curiosidades.csv` | Curiosidades derivadas de datos reales, con fuente |
+| `data/clean/periodos.csv`, `dietas.csv`, `paises.csv` | Catálogos |
+| `data/clean/reporte_limpieza.md` | Conteos de lo eliminado y por qué, y completitud de cada campo |
+
+## Siluetas
+
+Si un dinosaurio no tiene imagen libre, la app muestra una silueta SVG original de su grupo
+(`mobile/assets/siluetas/`), o una genérica si no tiene grupo. Grupos: terópodo, ave, sauropodomorfo,
+ornitópodo, ceratopsio, paquicefalosaurio, estegosaurio, anquilosaurio y ornitisquio basal.
+
+## Comandos
+
+```powershell
+# Construir el catálogo (desde la raíz; la primera vez tarda por el límite de velocidad)
+backend\.venv\Scripts\python data\scripts\construir_catalogo.py
+
+# Cargarlo en la base (desde backend/; usa DATABASE_URL_DIRECTA)
+python -m scripts.seed
+```
+
+## Licencias de los datos
+
+- Paleobiology Database: CC BY 4.0
+- Wikidata: CC0 1.0
+- Wikipedia en español: CC BY-SA 4.0 (las descripciones conservan esta licencia y su enlace)
+- Wikimedia Commons: la licencia de cada imagen
