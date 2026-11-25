@@ -44,7 +44,11 @@ mkdocs.yml (en la raíz, docs_dir: docs)   .github/workflows/ci.yml
 **ML** (`cd ml`, desde v0.5.0)
 - Instalar: `pip install -r requirements.txt` · Entrenar: `python train.py` · Evaluar: `python evaluate.py`
 
-**Datos** (desde v0.2.0): scripts en `data/scripts/`, salida en `data/clean/`.
+**Datos** (raíz, con el venv del backend; consultan fuentes externas con caché en `data/cache/`)
+- Construir catálogo: `backend\.venv\Scripts\python data\scripts\construir_catalogo.py` → `data/clean/`
+- Siluetas SVG: `backend\.venv\Scripts\python data\scripts\generar_siluetas.py` → `mobile/assets/siluetas/`
+- Probar / lint: `python -m pytest data/tests` · `ruff check data` (usa `data/ruff.toml`)
+- Pruebas `db` del backend: solo con `TEST_DATABASE_URL` apuntando a una base desechable, nunca a `dev`/`main`.
 
 **Docs** (raíz)
 - Instalar: `pip install -r docs/requirements.txt`
@@ -60,7 +64,9 @@ mkdocs.yml (en la raíz, docs_dir: docs)   .github/workflows/ci.yml
 5. Nunca secretos ni datos personales en git (`.env`, `usuarios.csv`, dumps de la base).
 6. Nunca llamar APIs externas desde rutas de la app: solo desde scripts de carga/actualización,
    con `User-Agent` de Taxodino, caché, reintentos y atribución guardada.
-7. No inventar datos ni curiosidades. Sin dato → campo vacío. Sin imagen libre → silueta propia.
+7. No inventar datos ni curiosidades. Sin dato → campo vacío. Sin imagen libre → silueta SVG por grupo.
+   El catálogo se construye desde PBDB + Wikidata + Commons + Wikipedia ES (ADR-0008); cada campo
+   registra su fuente en `dinosaurios.fuentes`.
 8. Prohibido Freepik, Dinosaur Facts y cualquier API de pago.
 9. Pruebas para cada ruta nueva (caso feliz, sin autenticación, datos inválidos).
 10. Errores al cliente genéricos (sin `str(e)`); detalles solo al log. CORS restringido.
@@ -69,9 +75,12 @@ mkdocs.yml (en la raíz, docs_dir: docs)   .github/workflows/ci.yml
 
 ## Versión
 
-- **Actual:** v0.1.0 — estructura, reglas, skills, docs base, ADR 0001–0005, CI.
-- **Sigue:** v0.2.0 — modelos SQLAlchemy, migración inicial (todo el esquema, incluidas `modelos`
-  y `recomendaciones`), limpieza del catálogo y `seed` con enriquecimiento.
+- **Actual:** v0.2.0 — modelos, migraciones `0001`–`0002`, catálogo de 1349 dinosaurios desde fuentes
+  abiertas, siluetas por grupo, `seed`, ADR 0006–0010.
+- **Sigue:** v0.3.0 — API completa (auth, catálogo, búsqueda difusa, favoritos, interacciones, perfil,
+  gustos por grupo) con pruebas. Pendiente anotado: búsqueda tolerante a la ortografía en español.
+- Decisiones vigentes de presentación: se muestran todos los dinosaurios; "ficha completa" es solo
+  indicador; dieta "(inferida por su grupo)"; periodo "Entre X y Y" (ADR-0010).
 - Plan completo en `docs/index.md`. Fecha de entrega: por definir.
 
 ## Qué skill usar

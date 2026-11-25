@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 140" role="img" aria-label="Silueta de saurópodo">
+  <title>Silueta de saurópodo</title>
+  <!-- Silueta original de Taxodino (MIT). -->
+  <g fill="#3F5E4E"><polygon points="66,70 4,104 8,108 70,92"/><ellipse cx="110" cy="78" rx="52" ry="28"/><polygon points="138,64 198,14 212,22 160,86"/><ellipse cx="210" cy="16" rx="14" ry="7"/><rect x="74" y="94" width="14" height="36" rx="4"/><rect x="92" y="94" width="14" height="36" rx="4"/><rect x="126" y="94" width="14" height="36" rx="4"/><rect x="144" y="94" width="14" height="36" rx="4"/></g>
+</svg>

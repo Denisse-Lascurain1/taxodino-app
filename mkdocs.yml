@@ -38,6 +38,10 @@ markdown_extensions:
       permalink: true
   - pymdownx.details
   - pymdownx.highlight
+  # Incluye archivos de fuera de docs/ (p. ej. data/clean/ATRIBUCION.md) sin duplicarlos.
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid
@@ -51,6 +55,10 @@ nav:
   - Inicio: index.md
   - Arquitectura: arquitectura.md
   - Base de datos: base-de-datos.md
+  - Catálogo:
+      - Proceso: catalogo.md
+      - Reporte de limpieza: reporte-limpieza.md
+      - Atribución de los datos: atribucion.md
   - API: api/index.md
   - Recomendador: ml/index.md
   - Privacidad: privacidad.md
@@ -62,3 +70,8 @@ nav:
       - "ADR-0003: Fuentes de datos gratuitas": adr/0003-fuentes-de-datos-gratuitas.md
       - "ADR-0004: Recomendador de dos torres": adr/0004-recomendador-de-dos-torres.md
       - "ADR-0005: Estrategia de versionado": adr/0005-estrategia-de-versionado.md
+      - "ADR-0006: PostgreSQL con pgvector en CI": adr/0006-postgresql-con-pgvector-en-ci.md
+      - "ADR-0007: Dimensión 64 del embedding": adr/0007-dimension-64-del-embedding.md
+      - "ADR-0008: Catálogo inicial desde fuentes abiertas": adr/0008-catalogo-inicial-desde-fuentes-abiertas.md
+      - "ADR-0009: Cuestionario por grupo en lugar de tamaño": adr/0009-cuestionario-por-grupo-en-lugar-de-tamano.md
+      - "ADR-0010: Presentación de datos incompletos o inferidos": adr/0010-presentacion-de-datos-incompletos-o-inferidos.md

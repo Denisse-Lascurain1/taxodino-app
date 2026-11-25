@@ -46,6 +46,7 @@ erDiagram
         int id PK
         string nombre
         string nombre_cientifico UK
+        string grupo "teropodo | ave | sauropodomorfo | ..."
         int periodo_id FK
         int dieta_id FK
         float longitud_m
@@ -53,10 +54,12 @@ erDiagram
         float altura_m
         text descripcion
         string fuente_descripcion
-        string wikidata_id
+        string wikidata_id UK
+        int pbdb_id UK
         string descubridor
         int anio_descubrimiento
-        vector embedding
+        jsonb fuentes "atribución por campo"
+        vector embedding "vector(64)"
     }
     registros_fosiles {
         int id PK
@@ -96,9 +99,9 @@ erDiagram
         datetime created_at
     }
     preferencias_usuario {
-        int usuario_id FK
-        string tipo
-        string valor
+        int usuario_id PK, FK
+        string tipo PK "dieta | periodo | grupo | region"
+        string valor PK
     }
     refresh_tokens {
         int id PK
@@ -134,6 +137,13 @@ erDiagram
         string modelo_version FK
     }
 ```
+
+## Migraciones
+
+| Revisión | Contenido |
+|---|---|
+| `0001` | Extensiones `vector` y `pg_trgm`, las 14 tablas e índices trigram |
+| `0002` | `preferencias_usuario.tipo` solo admite dieta, periodo, grupo y región ([ADR-0009](adr/0009-cuestionario-por-grupo-en-lugar-de-tamano.md)) |
 
 ## Grupos de tablas
 

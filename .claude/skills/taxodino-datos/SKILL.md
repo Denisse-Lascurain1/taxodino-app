@@ -1,6 +1,6 @@
 ---
 name: taxodino-datos
-description: Úsala cuando haya que limpiar, corregir, ampliar o enriquecer el catálogo de dinosaurios de Taxodino (data/raw/dinosaurios.csv) o consultar PBDB, Wikidata, Wikimedia Commons o Wikipedia en español desde los scripts de carga.
+description: Úsala cuando haya que limpiar, corregir, ampliar o enriquecer el catálogo de dinosaurios de Taxodino (construido desde PBDB, ver ADR-0008) o consultar PBDB, Wikidata, Wikimedia Commons o Wikipedia en español desde los scripts de carga.
 ---
 
 # Limpiar y enriquecer el catálogo
@@ -21,11 +21,13 @@ Las consultas a fuentes externas viven SOLO en `data/scripts/` y `backend/script
 
 ## Pasos
 
-1. **Lee** `data/raw/dinosaurios.csv` con pandas y guarda los conteos iniciales.
+1. **Obtén la lista base** (ADR-0008): géneros de PBDB bajo Dinosauria
+   (`taxa/list.json?base_name=Dinosauria&rank=genus&show=class,attr,app,ecospace`), o
+   `data/raw/dinosaurios.csv` si algún día se recupera. Guarda los conteos iniciales.
 2. **Aplica las reglas** una por una. Cada registro eliminado se anota con su motivo
    (para el reporte), en el orden en que se aplicó la regla.
-3. **Clasifica dudosos con PBDB** cuando el CSV no baste: `taxa/single.json?name=...&show=class`
-   permite saber si un taxón está dentro de Dinosauria.
+3. **Clasifica con PBDB**: la clasificación (`show=class`) dice si un taxón está dentro de Dinosauria
+   y a qué grupo pertenece (→ `dinosaurios.grupo`).
 4. **Enriquece** cada dinosaurio:
    - **Wikidata (SPARQL):** QID, altura, descubridor, año, imagen P18. Endpoint
      `https://query.wikidata.org/sparql`.

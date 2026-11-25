@@ -1,0 +1,3 @@
+nombre,nombre_cientifico,grupo,periodo,dieta,altura_m,longitud_m,peso_kg,descripcion,fuente_descripcion,wikidata_id,pbdb_id,descubridor,anio_descubrimiento,articulo_wikipedia,fuentes
+Archaeopteryx,Archaeopteryx,ave,Jurásico Superior,,,,,"Texto de prueba.",Prueba,Q100196,39240,Meyer,1861,Archaeopteryx,"{""pbdb_id"": {""fuente"": ""Paleobiology Database""}}"
+Tyrannosaurus,Tyrannosaurus,teropodo,Cretácico Superior,Carnívoro,3.6,12,8000,,,Q14332,38613,Osborn,1905,Tyrannosaurus,{}

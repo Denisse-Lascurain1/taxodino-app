@@ -15,8 +15,11 @@ usuario le guste cada dinosaurio. Se implementa en la **v0.5.0** con la skill `t
 
 ## Piezas
 
-- **Torre de usuario:** preferencias del cuestionario (dieta, periodo, tamaño, región) + historial.
-- **Torre de dinosaurio:** periodo, dieta, tamaño, región, grupo.
+- **Torre de usuario:** preferencias del cuestionario (dieta, periodo, grupo, región; ADR-0009) + historial.
+- **Torre de dinosaurio:** grupo, periodo, dieta (con su nivel: confirmada o inferida por clado), región.
+  Las medidas no son entrada obligatoria (solo el 23 % tiene longitud).
+- **Ojo:** dieta y grupo están muy correlacionados (el 94 % de las dietas se hereda del clado). Ver
+  `docs/ml/index.md`.
 - **Arranque en frío:** solo el cuestionario de gustos.
 - **Servicio:** los embeddings de dinosaurios se guardan en pgvector y `/recomendaciones` busca los
   vecinos más cercanos, excluye lo ya marcado y aplica un re-ranking de diversidad (periodos y dietas).

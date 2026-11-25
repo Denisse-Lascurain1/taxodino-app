@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 140" role="img" aria-label="Silueta de ceratopsio">
+  <title>Silueta de ceratopsio</title>
+  <!-- Silueta original de Taxodino (MIT). -->
+  <g fill="#3F5E4E"><polygon points="62,76 14,92 62,96"/><ellipse cx="104" cy="84" rx="48" ry="28"/><ellipse cx="160" cy="62" rx="20" ry="30"/><polygon points="148,66 200,72 212,86 182,98 152,94"/><polygon points="172,68 194,38 182,70"/><polygon points="160,62 180,34 168,64"/><polygon points="200,74 214,60 208,80"/><rect x="76" y="98" width="14" height="32" rx="4"/><rect x="94" y="98" width="14" height="32" rx="4"/><rect x="124" y="98" width="14" height="32" rx="4"/></g>
+</svg>

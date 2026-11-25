@@ -11,6 +11,7 @@ from sqlalchemy import engine_from_config, pool
 
 from alembic import context
 from app.core.config import obtener_configuracion
+from app.models import Base
 
 config = context.config
 if config.config_file_name is not None:
@@ -24,8 +25,7 @@ if not url.startswith("postgresql+psycopg://"):
 # configparser interpreta '%': se escapa antes de guardarla.
 config.set_main_option("sqlalchemy.url", url.replace("%", "%%"))
 
-# Los modelos llegan en la v0.2.0; entonces aquí irá Base.metadata.
-target_metadata = None
+target_metadata = Base.metadata
 
 
 def ejecutar_offline() -> None:

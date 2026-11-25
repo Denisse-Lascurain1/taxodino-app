@@ -19,4 +19,5 @@ Sirve para saber si el servidor está despierto (Render duerme en el plan gratui
 
 ## Versiones del esquema OpenAPI
 
+- [v0.2.0](v0.2.0/openapi.json)
 - [v0.1.0](v0.1.0/openapi.json)
