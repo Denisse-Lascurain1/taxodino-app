@@ -35,7 +35,8 @@ Sustituye `X.Y.Z` por la versión que se cierra (y `X.Y` por mayor.menor). Usa l
 9. **Integrar ramas:** merge a `develop` (si venías de `feature/*`) y luego `develop` a `main`
    con `git merge --no-ff`.
 10. **Etiqueta** en `main`: `git tag -a vX.Y.Z -m "Taxodino vX.Y.Z"`.
-11. **Publicar la documentación** desde `main` (raíz del repo):
+11. **Publicar la documentación** desde `main` (raíz del repo), con el venv de docs activado
+    (`.\.venv\Scripts\Activate.ps1`): `mike` llama a `mkdocs` y falla si no está en el PATH.
     `mike deploy X.Y latest --update-aliases` y, si es la primera vez, `mike set-default latest`.
     Esto solo crea commits en la rama local `gh-pages`.
 12. **Volver a `develop`** para seguir trabajando.
