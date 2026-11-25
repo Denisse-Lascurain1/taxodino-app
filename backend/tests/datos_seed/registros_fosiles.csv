@@ -1,0 +1,4 @@
+nombre_cientifico,iso,lat,lng,formacion,edad_ma,paleodb_id
+Archaeopteryx,DE,48.9,11.2,Solnhofen,151.0,1
+Tyrannosaurus,US,-45.5,-106.0,Hell Creek,67.0,2
+Tyrannosaurus,,,,,,3

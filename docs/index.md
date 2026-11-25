@@ -15,13 +15,19 @@ abiertas (PBDB, Wikidata, Wikimedia Commons y Wikipedia en español) y conservan
 
 | Versión | Entregable | Estado |
 |---|---|---|
-| v0.1.0 | Estructura, CLAUDE.md, skills, README, docs base, ADR-0001 a ADR-0005, CI | Actual |
-| v0.2.0 | Modelos, migración inicial, limpieza del catálogo y script `seed` con enriquecimiento | Siguiente |
-| v0.3.0 | API completa (auth, catálogo, búsqueda, favoritos, interacciones, perfil, gustos) con pruebas | Pendiente |
+| v0.1.0 | Estructura, CLAUDE.md, skills, README, docs base, ADR-0001 a ADR-0005, CI | Publicada |
+| v0.2.0 | Modelos, migración inicial, limpieza del catálogo y script `seed` con enriquecimiento | Actual |
+| v0.3.0 | API completa (auth, catálogo, búsqueda, favoritos, interacciones, perfil, gustos) con pruebas | Siguiente |
 | v0.4.0 | App móvil: todas las pantallas conectadas a la API | Pendiente |
 | v0.5.0 | Red neuronal: usuarios sintéticos, entrenamiento, evaluación y `/recomendaciones` | Pendiente |
 | v0.6.0 | Modo sin conexión, accesibilidad, Sentry, aviso de privacidad, borrado de cuenta, panel de administración | Pendiente |
 | v1.0.0 | Manuales, pruebas con usuarios, APK con EAS Build | Pendiente |
+
+## Pendientes
+
+| Para | Pendiente |
+|---|---|
+| v0.3.0 | **Búsqueda difusa tolerante a la ortografía en español.** Con `pg_trgm` sola, "tiranosaurus" no pone a *Tyrannosaurus* en primer lugar (similitud 0.50, igual que *Ouranosaurus*). Hay que normalizar la consulta (y→i, letras dobles, acentos), combinar `similarity` con `word_similarity` y desempatar por popularidad o prefijo, con pruebas de casos reales. |
 
 ## Secciones
 

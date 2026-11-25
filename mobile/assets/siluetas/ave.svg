@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 140" role="img" aria-label="Silueta de ave primitiva">
+  <title>Silueta de ave primitiva</title>
+  <!-- Silueta original de Taxodino (MIT). -->
+  <g fill="#3F5E4E"><polygon points="100,70 36,92 40,100 104,82"/><polygon points="98,74 44,104 50,108 104,84"/><ellipse cx="122" cy="72" rx="28" ry="16"/><path d="M140,64 Q150,40 160,44 L170,48 L182,50 L170,55 L160,58 Q154,66 148,76 Z"/><path d="M112,64 Q90,24 60,12 Q104,22 140,58 Z"/><polygon points="118,84 116,128 124,130 124,84"/><polygon points="130,84 132,128 140,130 136,84"/></g>
+</svg>

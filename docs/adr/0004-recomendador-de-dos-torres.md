@@ -1,6 +1,6 @@
 # ADR-0004: Recomendador de dos torres
 
-- **Estado:** Aceptado
+- **Estado:** Aceptado (los atributos del cuestionario se actualizan en ADR-0009: "grupo" reemplaza a "tamaño")
 - **Fecha:** 2026-11-24
 
 ## Contexto

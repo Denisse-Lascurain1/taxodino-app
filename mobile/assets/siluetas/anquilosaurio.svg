@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 140" role="img" aria-label="Silueta de anquilosaurio">
+  <title>Silueta de anquilosaurio</title>
+  <!-- Silueta original de Taxodino (MIT). -->
+  <g fill="#3F5E4E"><polygon points="60,90 20,94 20,100 60,104"/><ellipse cx="18" cy="97" rx="13" ry="10"/><ellipse cx="114" cy="94" rx="58" ry="22"/><polygon points="166,88 198,92 202,106 170,108"/><polygon points="64,86 58,74 74,82"/><polygon points="90,76 88,62 102,74"/><polygon points="120,74 122,60 132,74"/><polygon points="150,80 158,68 162,84"/><rect x="76" y="108" width="14" height="22" rx="4"/><rect x="140" y="108" width="14" height="22" rx="4"/></g>
+</svg>
