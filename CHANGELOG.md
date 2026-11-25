@@ -7,6 +7,8 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.1.0] - 2026-11-24
+
 ### Agregado
 
 - Estructura del repositorio: `backend/`, `mobile/`, `ml/`, `data/` y `docs/`.
