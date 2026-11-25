@@ -12,3 +12,5 @@ Cada decisión técnica importante se registra como un ADR con la skill `taxodin
 | 0006 | [PostgreSQL con pgvector en CI](0006-postgresql-con-pgvector-en-ci.md) | Aceptado | 2026-11-24 |
 | 0007 | [Dimensión 64 del embedding](0007-dimension-64-del-embedding.md) | Aceptado | 2026-11-24 |
 | 0008 | [Catálogo inicial desde fuentes abiertas](0008-catalogo-inicial-desde-fuentes-abiertas.md) | Aceptado | 2026-11-24 |
+| 0009 | [Cuestionario por grupo en lugar de tamaño](0009-cuestionario-por-grupo-en-lugar-de-tamano.md) | Aceptado | 2026-11-25 |
+| 0010 | [Presentación de datos incompletos o inferidos](0010-presentacion-de-datos-incompletos-o-inferidos.md) | Aceptado | 2026-11-25 |

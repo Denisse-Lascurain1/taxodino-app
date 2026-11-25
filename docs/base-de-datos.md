@@ -99,9 +99,9 @@ erDiagram
         datetime created_at
     }
     preferencias_usuario {
-        int usuario_id FK
-        string tipo
-        string valor
+        int usuario_id PK, FK
+        string tipo PK "dieta | periodo | grupo | region"
+        string valor PK
     }
     refresh_tokens {
         int id PK
@@ -137,6 +137,13 @@ erDiagram
         string modelo_version FK
     }
 ```
+
+## Migraciones
+
+| Revisión | Contenido |
+|---|---|
+| `0001` | Extensiones `vector` y `pg_trgm`, las 14 tablas e índices trigram |
+| `0002` | `preferencias_usuario.tipo` solo admite dieta, periodo, grupo y región ([ADR-0009](adr/0009-cuestionario-por-grupo-en-lugar-de-tamano.md)) |
 
 ## Grupos de tablas
 

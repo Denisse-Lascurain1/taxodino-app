@@ -107,6 +107,18 @@ def test_periodo_por_primera_aparicion() -> None:
     assert L.periodo_de(83.6, 72.2, EPOCAS) == "Cretácico Superior"
 
 
+def test_epocas_extremas_cuando_cruza_limite() -> None:
+    assert L.epocas_extremas(105.0, 95.0, EPOCAS) == ("Cretácico Inferior", "Cretácico Superior")
+    # El extremo reciente justo en un límite pertenece a la época más antigua de ese límite.
+    assert L.epocas_extremas(150.0, 143.1, EPOCAS) is None
+    assert L.epocas_extremas(150.0, 140.0, EPOCAS) == ("Jurásico Superior", "Cretácico Inferior")
+    # Misma época o datos faltantes: no hay "entre".
+    assert L.epocas_extremas(149.2, 145.06, EPOCAS) is None
+    assert L.epocas_extremas(None, 90.0, EPOCAS) is None
+    # Fuera de las épocas conocidas (hueco entre Jurásico Inferior y Superior en la prueba): None.
+    assert L.epocas_extremas(170.0, 165.0, EPOCAS) is None
+
+
 def test_periodo_vacio_si_cruza_limite_o_falta_dato() -> None:
     assert L.periodo_de(105.0, 95.0, EPOCAS) is None
     assert L.periodo_de(None, None, EPOCAS) is None

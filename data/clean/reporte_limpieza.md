@@ -28,6 +28,8 @@ Generado el 2026-11-25 por `data/scripts/construir_catalogo.py` (ADR-0008).
 | Imagen libre | 1168 (87 %) | Wikidata P18 + Commons |
 | Clado (grupo) | 1338 (99 %) | PBDB |
 | Periodo | 1290 (96 %) | PBDB (primera aparición) |
+| — sin época única: se muestra «Entre … y …» | 43 (3 %) | PBDB (`fuentes.periodo.entre`) |
+| — sin dato de periodo | 16 (1 %) | |
 | Dieta (total) | 1280 (95 %) | PBDB (`jdt`) |
 | — dieta confirmada en el género | 13 (1 %) | PBDB (`jdtb` = género) |
 | — dieta inferida por clado | 1267 (94 %) | PBDB (`jdtb` = clado superior) |
@@ -56,7 +58,7 @@ Los campos sin dato quedan **vacíos**; nunca se rellenan. Sin imagen libre, la 
 
 ### Cambios respecto a la corrida anterior (solo búsqueda por título)
 
-- **Recuperados (antes excluidos):** 40 — *Almas*, *Anteavis*, *Anzu*, *Balaur*, *Beg*, *Bolong*, *Changchunsaurus*, *Cienciargentina*, *Dilong*, *Elbretornis*, *Ferenceratops*, *Fostoria*, *Gastonia*, *Gremlin*, *Gualicho*…
+- **Recuperados (antes excluidos):** 0
 - **Ya no entran:** 0
 - **Cambian de artículo:** 0
 

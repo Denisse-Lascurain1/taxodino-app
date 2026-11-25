@@ -73,3 +73,5 @@ nav:
       - "ADR-0006: PostgreSQL con pgvector en CI": adr/0006-postgresql-con-pgvector-en-ci.md
       - "ADR-0007: Dimensión 64 del embedding": adr/0007-dimension-64-del-embedding.md
       - "ADR-0008: Catálogo inicial desde fuentes abiertas": adr/0008-catalogo-inicial-desde-fuentes-abiertas.md
+      - "ADR-0009: Cuestionario por grupo en lugar de tamaño": adr/0009-cuestionario-por-grupo-en-lugar-de-tamano.md
+      - "ADR-0010: Presentación de datos incompletos o inferidos": adr/0010-presentacion-de-datos-incompletos-o-inferidos.md

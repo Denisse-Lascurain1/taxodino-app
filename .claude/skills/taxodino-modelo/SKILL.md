@@ -14,7 +14,8 @@ Pesos de las señales: vista=1, búsqueda=2, me gusta=4, favorito=5, no me inter
    y perfiles de gusto coherentes (p. ej. "fan de carnívoros del Cretácico", "le gustan los saurópodos
    gigantes", "solo dinosaurios de Sudamérica"). Genera sus interacciones de todos los tipos, incluidos
    los "no me interesa" contra lo que no encaja con su perfil. Nunca uses correos reales.
-2. **Datos:** exporta interacciones y atributos de dinosaurios (periodo, dieta, tamaño, región, grupo)
+2. **Datos:** exporta interacciones y atributos de dinosaurios (grupo, periodo, dieta y su nivel, región;
+   sin medidas obligatorias, ADR-0009; dieta y grupo están correlacionados, ver `docs/ml/index.md`)
    a `ml/data/`. Separa entrenamiento y prueba **por usuario** con semilla fija (`SEMILLA = 42`,
    también en `torch`, `numpy` y `random`).
 3. **Entrena** el modelo de dos torres (`ml/train.py`): torre de usuario (preferencias del cuestionario

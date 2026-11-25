@@ -10,7 +10,14 @@ from app.models.recomendaciones import (
     Recomendacion,
     TipoInteraccion,
 )
-from app.models.usuarios import Favorito, PreferenciaUsuario, RefreshToken, Rol, Usuario
+from app.models.usuarios import (
+    Favorito,
+    PreferenciaUsuario,
+    RefreshToken,
+    Rol,
+    TipoPreferencia,
+    Usuario,
+)
 
 __all__ = [
     "DIMENSION_EMBEDDING",
@@ -32,5 +39,6 @@ __all__ = [
     "RegistroFosil",
     "Rol",
     "TipoInteraccion",
+    "TipoPreferencia",
     "Usuario",
 ]

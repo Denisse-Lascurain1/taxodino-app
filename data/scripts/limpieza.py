@@ -219,6 +219,30 @@ def periodo_de(fea: float | None, fla: float | None, epocas: list[Epoca]) -> str
     return None
 
 
+def epocas_extremas(fea: float | None, fla: float | None, epocas: list[Epoca]) -> tuple[str, str] | None:
+    """Si la primera aparición [fla, fea] cruza épocas: (época del extremo antiguo, del reciente).
+
+    Devuelve None si falta un dato o si ambos extremos caen en la misma época (entonces `periodo_de`
+    ya da una sola época). Los límites se asignan como en el ICS: el inicio de una época pertenece a ella.
+    """
+    if fea is None or fla is None:
+        return None
+
+    def epoca_de(edad: float, incluye_inicio: bool) -> str | None:
+        for e in epocas:
+            dentro_inicio = edad <= e.inicio_ma if incluye_inicio else edad < e.inicio_ma
+            dentro_fin = edad > e.fin_ma if incluye_inicio else edad >= e.fin_ma
+            if dentro_inicio and dentro_fin:
+                return e.nombre
+        return None
+
+    antigua = epoca_de(float(fea), incluye_inicio=True)
+    reciente = epoca_de(float(fla), incluye_inicio=False)
+    if antigua and reciente and antigua != reciente:
+        return antigua, reciente
+    return None
+
+
 def dieta_general(jdt: str | None) -> str | None:
     """'carnivore' → 'Carnívoro'; 'herbivore' → 'Herbívoro'; mezcla de ambos u 'omnivore' → 'Omnívoro'."""
     if not jdt:

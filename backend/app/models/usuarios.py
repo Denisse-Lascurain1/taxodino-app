@@ -39,15 +39,26 @@ class Usuario(ConFechaCreacion, Base):
     )
 
 
+class TipoPreferencia(enum.StrEnum):
+    """Preguntas del cuestionario de gustos (ADR-0009: "grupo" reemplaza a "tamaño")."""
+
+    DIETA = "dieta"
+    PERIODO = "periodo"
+    GRUPO = "grupo"  # valores de dinosaurios.grupo (teropodo, sauropodomorfo, ave…)
+    REGION = "region"  # continente o país de los hallazgos
+
+
 class PreferenciaUsuario(Base):
-    """Respuesta del cuestionario de gustos (tipo: dieta, periodo, tamano, region)."""
+    """Una respuesta del cuestionario de gustos. Un usuario puede elegir varios valores por tipo."""
 
     __tablename__ = "preferencias_usuario"
 
     usuario_id: Mapped[int] = mapped_column(
         ForeignKey("usuarios.id", ondelete="CASCADE"), primary_key=True
     )
-    tipo: Mapped[str] = mapped_column(String(30), primary_key=True)
+    tipo: Mapped[TipoPreferencia] = mapped_column(
+        enum_texto(TipoPreferencia, "tipo_preferencia"), primary_key=True
+    )
     valor: Mapped[str] = mapped_column(String(60), primary_key=True)
 
 

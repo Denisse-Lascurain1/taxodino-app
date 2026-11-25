@@ -73,6 +73,16 @@ Las fuentes, licencias y la forma de atribuirlas están en [Atribución de los d
 (archivo `data/clean/ATRIBUCION.md`, que el script regenera en cada corrida). La app tendrá una pantalla
 de **Créditos y fuentes** con esa información.
 
+## Cómo se muestra en la app ([ADR-0010](adr/0010-presentacion-de-datos-incompletos-o-inferidos.md))
+
+- La app muestra **los 1349 dinosaurios**. "Ficha completa" (descripción, imagen libre, grupo, periodo,
+  dieta y al menos una medida) es solo un indicador visual, nunca un filtro.
+- La dieta heredada de un clado se muestra como "Herbívoro **(inferida por su grupo)**".
+- Si la primera aparición cruza dos épocas, el periodo se muestra como "Entre Cretácico Inferior y
+  Cretácico Superior" (dato en `fuentes.periodo.entre`). Sin dato, el campo se oculta.
+- Las medidas se muestran solo cuando existen. El cuestionario de gustos pregunta por **grupo**, no por
+  tamaño ([ADR-0009](adr/0009-cuestionario-por-grupo-en-lugar-de-tamano.md)).
+
 ## Excepciones
 
 Las reglas automáticas tienen excepciones documentadas en `data/scripts/excepciones.json`, cada una con su

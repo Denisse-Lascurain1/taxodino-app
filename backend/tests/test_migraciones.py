@@ -80,3 +80,36 @@ def test_restricciones_basicas(config_alembic: Config, motor: Engine) -> None:
         ).all()
         assert similares
         conexion.execute(text("DELETE FROM dinosaurios WHERE nombre_cientifico = 'Prueba'"))
+
+
+def test_preferencias_solo_admiten_tipos_del_cuestionario(
+    config_alembic: Config, motor: Engine
+) -> None:
+    command.upgrade(config_alembic, "head")
+    with motor.begin() as conexion:
+        conexion.execute(text("DELETE FROM usuarios WHERE username = 'prueba_pref'"))
+        usuario_id = conexion.execute(
+            text(
+                "INSERT INTO usuarios (nombre, username, email, password_hash) "
+                "VALUES ('Prueba', 'prueba_pref', 'prueba_pref@ejemplo.com', 'x') RETURNING id"
+            )
+        ).scalar_one()
+        for tipo in ("dieta", "periodo", "grupo", "region"):
+            conexion.execute(
+                text("INSERT INTO preferencias_usuario VALUES (:u, :t, 'valor')"),
+                {"u": usuario_id, "t": tipo},
+            )
+        # "tamaño" ya no es una pregunta del cuestionario (ADR-0009).
+        with pytest.raises(IntegrityError, match="ck_preferencias_usuario_tipo_preferencia"):
+            with conexion.begin_nested():
+                conexion.execute(
+                    text("INSERT INTO preferencias_usuario VALUES (:u, 'tamano', 'grande')"),
+                    {"u": usuario_id},
+                )
+        # Borrado de cuenta: las preferencias se van en cascada.
+        conexion.execute(text("DELETE FROM usuarios WHERE id = :u"), {"u": usuario_id})
+        restantes = conexion.execute(
+            text("SELECT count(*) FROM preferencias_usuario WHERE usuario_id = :u"),
+            {"u": usuario_id},
+        ).scalar_one()
+        assert restantes == 0

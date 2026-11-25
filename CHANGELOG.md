@@ -33,6 +33,14 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 - Nivel de la dieta (confirmada en el género o inferida por clado) y reporte de cobertura con "ficha
   completa".
 - `data/clean/ATRIBUCION.md` con fuentes y licencias, incluido en la documentación.
+- Migración `0002`: el cuestionario de gustos pregunta por grupo en lugar de tamaño; `preferencias_usuario`
+  solo admite dieta, periodo, grupo y región (ADR-0009).
+- Periodo "Entre <época 1> y <época 2>" cuando la primera aparición cruza dos épocas (43 dinosaurios),
+  guardado en `fuentes.periodo.entre`.
+- Reglas de presentación (`app/services/presentacion.py`): dieta "(inferida por su grupo)", periodo entre
+  épocas e indicador de ficha completa, que no filtra (ADR-0010).
+- Plan del recomendador actualizado: entradas sin medidas obligatorias y nota sobre la correlación entre
+  dieta y grupo.
 - Opción `--podar` del `seed` y protección de las pruebas `db` contra apuntar a `dev` o `main`
   (`TEST_DATABASE_URL`).
 

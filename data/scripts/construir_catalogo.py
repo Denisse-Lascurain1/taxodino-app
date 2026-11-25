@@ -509,10 +509,18 @@ def main() -> None:
         if grupo:
             fuentes["grupo"] = f_pbdb
         periodo = L.periodo_de(t.get("fea"), t.get("fla"), epocas)
+        extremos = None if periodo else L.epocas_extremas(t.get("fea"), t.get("fla"), epocas)
         if periodo:
             fuentes["periodo"] = f_pbdb | {
                 "criterio": "época que contiene la primera aparición",
                 "primera_aparicion_ma": [t.get("fea"), t.get("fla")],
+            }
+        elif extremos:
+            # La columna periodo queda vacía; la app muestra "Entre <época 1> y <época 2>".
+            fuentes["periodo"] = f_pbdb | {
+                "criterio": "la primera aparición cruza el límite entre dos épocas",
+                "primera_aparicion_ma": [t.get("fea"), t.get("fla")],
+                "entre": list(extremos),
             }
         dieta = L.dieta_general(t.get("jdt"))
         niveles_dieta[nombre] = L.nivel_dieta(t.get("jdt"), t.get("jdtb"), nombre) if dieta else None
@@ -673,6 +681,9 @@ def cobertura(dinos: list[dict], imgs: list[dict], niveles_dieta: dict[str, str 
     def con_medida(d: dict) -> bool:
         return any(tiene(d, c) for c in ("longitud_m", "peso_kg", "altura_m"))
 
+    def entre(d: dict) -> bool:
+        return "entre" in json.loads(d["fuentes"]).get("periodo", {})
+
     niveles = Counter(niveles_dieta.values())
     return [
         "| Campo | Con dato | Fuente |",
@@ -683,6 +694,9 @@ def cobertura(dinos: list[dict], imgs: list[dict], niveles_dieta: dict[str, str 
         f"| Imagen libre | {pct(len(con_imagen))} | Wikidata P18 + Commons |",
         f"| Clado (grupo) | {pct(sum(tiene(d, 'grupo') for d in dinos))} | PBDB |",
         f"| Periodo | {pct(sum(tiene(d, 'periodo') for d in dinos))} | PBDB (primera aparición) |",
+        f"| — sin época única: se muestra «Entre … y …» | {pct(sum(entre(d) for d in dinos))} "
+        "| PBDB (`fuentes.periodo.entre`) |",
+        f"| — sin dato de periodo | {pct(sum(not tiene(d, 'periodo') and not entre(d) for d in dinos))} | |",
         f"| Dieta (total) | {pct(sum(tiene(d, 'dieta') for d in dinos))} | PBDB (`jdt`) |",
         f"| — dieta confirmada en el género | {pct(niveles['confirmada'])} | PBDB (`jdtb` = género) |",
         f"| — dieta inferida por clado | {pct(niveles['inferida por clado'])} "
