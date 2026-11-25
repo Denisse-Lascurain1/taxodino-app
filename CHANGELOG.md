@@ -7,6 +7,8 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [0.3.0] - 2026-11-25
+
 ### Agregado
 
 - API versionada bajo `/v1` (ADR-0014); `/health` también en la raíz para Render.

@@ -77,10 +77,11 @@ mkdocs.yml (en la raíz, docs_dir: docs)   .github/workflows/ci.yml
 
 ## Versión
 
-- **Actual:** v0.2.0 — modelos, migraciones `0001`–`0002`, catálogo de 1349 dinosaurios desde fuentes
-  abiertas, siluetas por grupo, `seed`, ADR 0006–0010.
-- **Sigue:** v0.3.0 — API completa (auth, catálogo, búsqueda difusa, favoritos, interacciones, perfil,
-  gustos por grupo) con pruebas. Pendiente anotado: búsqueda tolerante a la ortografía en español.
+- **Actual:** v0.3.0 — API completa bajo `/v1` (auth, catálogo, búsqueda difusa por género y especie,
+  perfil, gustos, borrado de cuenta, señales), migraciones `0001`–`0005`, `render.yaml`, ADR 0011–0014.
+- **Sigue:** v0.4.0 — app móvil: todas las pantallas conectadas a la API (skill `taxodino-pantalla`).
+- Pruebas de la API: `tests/conftest.py` carga `tests/datos_seed` una vez por archivo y cada prueba
+  corre en un SAVEPOINT; necesitan `TEST_DATABASE_URL` (rama `test` de Neon o el contenedor de CI).
 - Decisiones vigentes de presentación: se muestran todos los dinosaurios; "ficha completa" es solo
   indicador; dieta "(inferida por su grupo)"; periodo "Entre X y Y" (ADR-0010).
 - Plan completo en `docs/index.md`. Fecha de entrega: por definir.
