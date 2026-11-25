@@ -1,0 +1,21 @@
+# Registro de cambios
+
+Todos los cambios importantes de este proyecto se documentan en este archivo.
+
+El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
+y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
+
+## [Sin publicar]
+
+## [0.1.0] - 2026-11-24
+
+### Agregado
+
+- Estructura del repositorio: `backend/`, `mobile/`, `ml/`, `data/` y `docs/`.
+- `CLAUDE.md` con las reglas del proyecto y skills `taxodino-release`, `taxodino-adr`,
+  `taxodino-datos`, `taxodino-endpoint`, `taxodino-pantalla` y `taxodino-modelo`.
+- Backend FastAPI con la ruta `GET /health`, configuración por `.env` y Alembic inicializado.
+- App Expo (Expo Router, TanStack Query, expo-secure-store) con la pantalla de bienvenida.
+- Documentación en MkDocs Material con `mike`, diagrama entidad-relación y ADR 0001 a 0005.
+- Integración continua en GitHub Actions: pruebas, lint y build de la documentación.
+- `README.md`, `LICENSE` (MIT), `.gitignore` y `.env.example`.

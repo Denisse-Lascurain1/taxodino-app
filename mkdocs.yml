@@ -1,0 +1,64 @@
+site_name: Taxodino
+site_description: Documentación de Taxodino, app educativa de dinosaurios con recomendaciones personalizadas.
+site_author: Denisse Lascurain
+copyright: Copyright &copy; 2026 Denisse Lascurain — código MIT
+docs_dir: docs
+strict: true
+
+theme:
+  name: material
+  language: es
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+  palette:
+    - scheme: default
+      primary: green
+      accent: amber
+      toggle:
+        icon: material/brightness-7
+        name: Modo oscuro
+    - scheme: slate
+      primary: green
+      accent: amber
+      toggle:
+        icon: material/brightness-4
+        name: Modo claro
+
+extra:
+  version:
+    provider: mike
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+exclude_docs: |
+  requirements.txt
+
+nav:
+  - Inicio: index.md
+  - Arquitectura: arquitectura.md
+  - Base de datos: base-de-datos.md
+  - API: api/index.md
+  - Recomendador: ml/index.md
+  - Privacidad: privacidad.md
+  - Manuales: manuales/index.md
+  - Decisiones (ADR):
+      - Índice: adr/index.md
+      - "ADR-0001: React Native con Expo": adr/0001-react-native-con-expo.md
+      - "ADR-0002: PostgreSQL en Neon": adr/0002-postgresql-en-neon.md
+      - "ADR-0003: Fuentes de datos gratuitas": adr/0003-fuentes-de-datos-gratuitas.md
+      - "ADR-0004: Recomendador de dos torres": adr/0004-recomendador-de-dos-torres.md
+      - "ADR-0005: Estrategia de versionado": adr/0005-estrategia-de-versionado.md
