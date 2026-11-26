@@ -33,6 +33,16 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 - App: al iniciar sesión o registrarse se sincroniza el cuestionario del invitado; si la cuenta ya tenía
   gustos, un diálogo pregunta cuáles conservar.
 - ADR-0017 (sesión en la app) y ADR-0018 (tipos generados desde el OpenAPI).
+- App (grupo 3): cuestionario de gustos (grupo con silueta, dieta, periodo y región; hasta 5 por
+  pregunta; «Saltar»; editable desde Perfil), Inicio con «Según tus gustos» (o «Para empezar» con fichas
+  completas si no hay cuestionario) y el catálogo completo con filtros, orden y carga continua, Buscar
+  (espera 300 ms entre teclas, por nombre o especie) y la ficha del dinosaurio (imagen con autor y
+  licencia o silueta, dieta «inferida por su grupo», periodo «Entre…», medidas solo si existen, especies,
+  curiosidades y fuentes).
+- App: me gusta, favorito y no me interesa en la ficha, con cambio inmediato que se revierte si la API
+  falla; los invitados ven un aviso amable para crear cuenta. Con sesión se registran la vista (con su
+  duración) y la búsqueda.
+- App: pestañas Inicio, Buscar, Mapa, Favoritos y Perfil (Perfil inicial con «Editar mis gustos»).
 - Manual «Probar en el celular»: IP correcta con `ipconfig`, firewall solo en redes privadas, hotspot y
   cómo levantar la API desde `backend`.
 
