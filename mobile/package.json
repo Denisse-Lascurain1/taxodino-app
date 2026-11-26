@@ -45,6 +45,7 @@
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
+    "android:usb": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/android-usb.ps1",
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "eslint .",

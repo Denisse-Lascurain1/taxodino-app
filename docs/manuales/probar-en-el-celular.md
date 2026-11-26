@@ -1,37 +1,88 @@
-# Probar la app en el celular (Expo Go)
+# Probar la app en el celular
 
-Para probar la app mientras se desarrolla, el celular necesita llegar a dos cosas: al servidor de Expo
-(Metro), que entrega la app, y a la API, que entrega los datos. Esta guía es para Windows y la API corriendo
-en tu computadora.
+Para probar la app mientras se desarrolla, el celular necesita llegar a dos cosas de tu computadora:
+**Metro** (puerto 8081), que entrega la app a Expo Go, y la **API** (puerto 8000), que entrega los datos.
+Hay tres formas; la primera es la recomendada.
 
-## 1. Encontrar la IP correcta de tu computadora
+| Método | Cuándo usarlo | `EXPO_PUBLIC_API_URL` | API con |
+|---|---|---|---|
+| **Cable USB** (principal) | Siempre que puedas | `http://localhost:8000` | `--host 127.0.0.1` |
+| Emulador de Android | Sin celular a mano | `http://10.0.2.2:8000` | `--host 127.0.0.1` |
+| Wi-Fi (secundario) | Sin cable y en una red de casa | `http://<tu-IPv4>:8000` | `--host 0.0.0.0` |
 
-En PowerShell:
+`EXPO_PUBLIC_API_URL` va en `mobile/.env` (Git lo ignora; hay un ejemplo en `mobile/.env.example`), siempre
+**sin `/v1`**. Expo lo lee al arrancar: si lo cambias, reinicia Expo.
+
+## 1. Cable USB con `adb reverse` (método principal)
+
+`adb reverse` hace que, en el celular, `localhost:8000` y `localhost:8081` sean los puertos de tu
+computadora a través del cable. No importa la red Wi-Fi, no hace falta abrir el firewall y la API no queda
+expuesta a la red.
+
+### Una sola vez: activar la depuración USB
+
+1. En el celular: **Ajustes → Acerca del teléfono** → toca **7 veces "Número de compilación"** para activar
+   las Opciones de desarrollador. En algunos modelos está en *Información de software*.
+2. **Ajustes → Sistema → Opciones de desarrollador** → activa **"Depuración por USB"**.
+3. Conecta el cable. Debe ser **de datos**, no solo de carga. Elige "Transferencia de archivos" si el celular
+   pregunta.
+4. Acepta el aviso **"¿Permitir la depuración por USB?"** y marca "Permitir siempre desde esta computadora".
+
+`adb` viene con Android Studio (*SDK Manager → SDK Tools → Android SDK Platform-Tools*) y queda en
+`%LOCALAPPDATA%\Android\Sdk\platform-tools`. Para comprobar la conexión: `adb devices` debe decir `device`,
+no `unauthorized`.
+
+### Cada vez
+
+1. **API**, en una terminal. Se corre **desde `backend`**, con su propio entorno, y solo en la computadora
+   (`127.0.0.1`):
+   ```powershell
+   cd backend
+   .\.venv\Scripts\Activate.ps1
+   uvicorn app.main:app --host 127.0.0.1 --port 8000
+   ```
+   En el navegador de la computadora puedes comprobarla en `http://localhost:8000/v1/health`.
+2. `mobile/.env` con:
+   ```
+   EXPO_PUBLIC_API_URL=http://localhost:8000
+   ```
+3. **App**, en otra terminal:
+   ```powershell
+   cd mobile
+   npm run android:usb
+   ```
+   El script (`mobile/scripts/android-usb.ps1`) busca `adb`, verifica que el celular esté autorizado
+   (si no, explica qué hacer), hace `adb reverse` de los puertos 8000 y 8081, avisa si la API no responde o
+   si `.env` no apunta a `localhost:8000`, y arranca `npx expo start --android`, que abre la app en Expo Go.
+
+Si desconectas el cable, `adb reverse` se pierde: vuelve a correr `npm run android:usb`.
+
+## 2. Emulador de Android (alternativa)
+
+En el emulador de Android Studio, `10.0.2.2` es tu computadora. No hace falta `adb reverse` para la API.
+
+1. API igual que arriba (`--host 127.0.0.1`).
+2. `mobile/.env` con `EXPO_PUBLIC_API_URL=http://10.0.2.2:8000`.
+3. Abre el emulador y luego `cd mobile; npm run android`.
+
+## 3. Por Wi-Fi (secundario)
+
+Solo si no tienes cable y estás en una red de casa. El celular y la computadora deben estar en la **misma
+red**.
+
+### Encontrar la IP correcta
 
 ```powershell
 ipconfig
 ```
 
 Busca el bloque del **adaptador de LAN inalámbrica Wi-Fi** (no "Ethernet", "vEthernet", "WSL" ni
-"VirtualBox") y toma la **Dirección IPv4**. En una red de casa empieza con uno de estos prefijos, que son
-los rangos privados:
+"VirtualBox") y toma la **Dirección IPv4**. En una red de casa empieza con uno de los prefijos privados:
+`192.168.`, `10.` o `172.16.` a `172.31.`. Si no empieza así (por ejemplo `19.73.10.221`), es una red de
+escuela u oficina que probablemente no deja que los dispositivos se vean entre sí: usa el cable USB o el
+hotspot de tu celular. No uses `169.254.x.x`: significa que el adaptador no obtuvo dirección.
 
-| Prefijo | Ejemplo |
-|---|---|
-| `192.168.` | `192.168.1.34` |
-| `10.` | `10.0.0.12` |
-| `172.16.` a `172.31.` | `172.20.10.3` |
-
-Si tu IPv4 **no** empieza así (por ejemplo `19.73.10.221`), no estás en una red privada común: puede ser
-una red de escuela u oficina que no deja que los dispositivos se vean entre sí. Usa el
-[hotspot del celular](#4-si-no-estas-en-una-red-de-casa-hotspot-del-celular).
-
-No uses `169.254.x.x`: significa que el adaptador no obtuvo dirección.
-
-## 2. Levantar la API
-
-La API se corre **desde la carpeta `backend`, con su propio entorno virtual**, no desde la raíz del
-proyecto:
+### API visible en la red
 
 ```powershell
 cd backend
@@ -39,56 +90,30 @@ cd backend
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-- `--host 0.0.0.0` significa "escuchar en todas las interfaces" para que el celular pueda conectarse.
-  **No es una dirección para abrir en el navegador.**
-- En el navegador de **tu computadora** usa `http://localhost:8000/v1/health`.
-- En el navegador del **celular** usa `http://<tu-IPv4>:8000/v1/health`, por ejemplo
-  `http://192.168.1.34:8000/v1/health`. Debe responder `{"estado":"ok", ...}`.
+`0.0.0.0` significa "escuchar en todas las interfaces"; **no es una dirección para el navegador**. En el
+celular abre `http://<tu-IPv4>:8000/v1/health` para comprobarla.
 
-### Firewall de Windows
+**Firewall de Windows:** cuando pregunte por Python, permite **solo "Redes privadas"**, nunca "Redes
+públicas". Tu Wi-Fi de casa debe estar como red privada (*Configuración → Red e Internet → Wi-Fi → tu red →
+Tipo de perfil de red*). Para corregir un permiso: *Seguridad de Windows → Firewall y protección de red →
+Permitir una aplicación a través del firewall*.
 
-La primera vez, Windows pregunta si Python puede recibir conexiones. Marca **solo "Redes privadas"** y
-**nunca "Redes públicas"**: en una red pública (cafetería, aeropuerto) cualquiera podría conectarse a tu
-API de desarrollo.
+**Hotspot:** si no estás en una red de casa, activa el punto de acceso del celular, conecta la computadora a
+esa red y vuelve a buscar la IPv4 con `ipconfig`. El hotspot consume datos móviles (las imágenes de Commons
+sobre todo).
 
-Tu red Wi-Fi de casa debe estar configurada como **privada**: *Configuración → Red e Internet → Wi-Fi → (tu
-red) → Tipo de perfil de red → Privada*. Si ya respondiste mal al aviso, corrígelo en *Seguridad de Windows
-→ Firewall y protección de red → Permitir una aplicación a través del firewall*: deja marcada solo la
-columna "Privada" para Python.
+Luego `mobile/.env` con `EXPO_PUBLIC_API_URL=http://<tu-IPv4>:8000`, `npx expo start` y escanea el QR con
+Expo Go.
 
-## 3. Arrancar la app
-
-1. Crea `mobile/.env` (Git lo ignora) con tu IPv4, **sin `/v1`**:
-   ```
-   EXPO_PUBLIC_API_URL=http://192.168.1.34:8000
-   ```
-2. En otra terminal:
-   ```powershell
-   cd mobile
-   npx expo start
-   ```
-   Si cambias `.env`, detén Expo y arráncalo de nuevo (las variables se leen al iniciar).
-3. En el celular, abre **Expo Go** (versión para el SDK 58) y escanea el código QR.
-
-## 4. Si no estás en una red de casa: hotspot del celular
-
-1. Activa el **punto de acceso / hotspot** del celular.
-2. Conecta la computadora a esa red Wi-Fi.
-3. Vuelve a correr `ipconfig`: la nueva IPv4 del adaptador Wi-Fi suele empezar con `192.168.` o
-   `172.20.10.` (iPhone). Actualiza `mobile/.env`, reinicia la API y Expo.
-4. Si Windows marca la red del hotspot como pública, cámbiala a **privada** (paso 2) solo si es tu propio
-   celular.
-
-El hotspot usa datos móviles: la app es ligera, pero las imágenes de Wikimedia Commons sí consumen datos.
-
-## 5. Problemas comunes
+## Problemas comunes
 
 | Síntoma | Causa probable |
 |---|---|
-| La app se queda en "Despertando el servidor…" | El celular no llega a la API: revisa la IP, el firewall y que el celular esté en la misma red. |
-| `http://<IP>:8000/v1/health` no abre en el celular | Firewall bloqueando Python, red pública o red con aislamiento de dispositivos. |
-| Expo Go no encuentra el proyecto | Mismo problema de red; `npx expo start --tunnel` resuelve solo la conexión con Expo, no con la API. |
-| La app muestra datos viejos después de cambiar `.env` | Reinicia `npx expo start`. |
+| `npm run android:usb` dice que no hay celular | Depuración USB apagada, cable solo de carga o aviso de autorización sin aceptar. |
+| `adb devices` dice `unauthorized` | Desbloquea el celular y acepta el aviso; si no aparece, en Opciones de desarrollador usa "Revocar autorizaciones de depuración USB" y reconecta. |
+| La app se queda en "Despertando el servidor…" | La API no está corriendo, o `EXPO_PUBLIC_API_URL` no coincide con el método (USB: `localhost:8000`). |
+| Funcionaba y dejó de funcionar al reconectar el cable | `adb reverse` se pierde al desconectar: vuelve a correr el script. |
+| Cambié `.env` y la app sigue usando la URL vieja | Reinicia Expo. |
 
-Alternativa sin red local: desplegar la API en Render (ver [Despliegue en Render](despliegue.md)) y poner su
-URL en `EXPO_PUBLIC_API_URL`.
+Alternativa sin computadora: desplegar la API en Render (ver [Despliegue en Render](despliegue.md)) y poner
+su URL en `EXPO_PUBLIC_API_URL`.
