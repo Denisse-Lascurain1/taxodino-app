@@ -36,7 +36,10 @@ if (-not $adb) {
     $version = (& $adb version 2>$null | Select-Object -First 1)
     Escribir-Info $version
     $dispositivos = Leer-Dispositivos $adb
-    if ($dispositivos.Autorizados.Count -gt 0) {
+    if ($dispositivos.Colgado) {
+        Explicar-AdbColgado
+        Anotar 'El servicio de adb está colgado (adb devices no contesta).' 'Corre npm run dev (lo reinicia solo) o adb kill-server, y vuelve a correr el diagnóstico.'
+    } elseif ($dispositivos.Autorizados.Count -gt 0) {
         $serie = $dispositivos.Autorizados[0]
         Escribir-Ok "Celular autorizado: $serie"
         if ($dispositivos.Autorizados.Count -gt 1) { Escribir-Aviso "Hay varios; reviso $serie." }
@@ -122,6 +125,19 @@ foreach ($puerto in @($PUERTO_API, $PUERTO_METRO)) {
             Anotar "El puerto 8081 lo usa $($p.Nombre), que no es Metro." 'Ciérralo (Administrador de tareas) y vuelve a correr npm run dev.'
         }
     }
+}
+
+# --- 7. Log de Expo -----------------------------------------------------------------------------------
+Escribir-Paso "7. Log de Expo ($LogExpo)"
+if (-not (Test-Path $LogExpo)) { Escribir-Info 'No hay log todavía (se crea con npm run dev).' }
+else {
+    Escribir-Info "Última escritura: $((Get-Item $LogExpo).LastWriteTime)"
+    $problemaExpo = Buscar-ProblemaExpo
+    if ($problemaExpo) {
+        Explicar-ProblemaExpo $problemaExpo
+        Anotar $problemaExpo.Problema $problemaExpo.QueHacer
+    } else { Escribir-Ok 'Sin preguntas ni errores de Expo en el log.' }
+    Mostrar-LogExpo 10
 }
 
 # --- Resumen -------------------------------------------------------------------------------------

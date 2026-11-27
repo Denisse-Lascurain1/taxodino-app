@@ -61,6 +61,14 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
 ### Corregido
 
+- `npm run dev` no reconocía que Metro estaba listo (en PowerShell 5.1 la respuesta de `/status` llega como
+  bytes) y cerraba la API a los 3 minutos. Ahora la salida de Expo se guarda en `mobile/.expo-dev.log`, se
+  detectan sus preguntas (puerto ocupado, actualizar Expo Go, iniciar sesión) con qué contestar, y si Metro
+  no queda listo o se cierra una ventana se muestra el log y se pregunta antes de cerrar. Teclas `r`
+  (recargar la app) y `l` (ver el log).
+- `npm run dev` y el diagnóstico ya no se quedan colgados si el servicio de adb no responde: le dan 15 s,
+  y `npm run dev` lo reinicia.
+
 - Texto con doble codificación UTF-8 en `mobile/package.json` y en la migración `0001`.
 - Los archivos Markdown generados por `construir_catalogo.py` se escriben con LF también en Windows.
 

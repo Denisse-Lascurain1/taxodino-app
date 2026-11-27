@@ -48,14 +48,30 @@ El script (`scripts/dev-usb.ps1`):
    ocupa otro programa, no lo toca y te lo dice.
 4. Abre la **API** en otra ventana («Taxodino · API») con el Python de `backend\.venv` (nunca el uvicorn
    global), en `127.0.0.1:8000`, y espera a que `/v1/health` responda.
-5. Abre **Expo** en otra ventana («Taxodino · Expo») con `--android --localhost --port 8081` y espera a que
-   Metro esté listo.
+5. Abre **Expo** en otra ventana («Taxodino · Expo») con `--android --localhost --port 8081`, guarda su
+   salida en **`mobile/.expo-dev.log`** (Git lo ignora) y espera a que
+   `http://127.0.0.1:8081/status` responda `packager-status:running` (no depende del primer bundle).
 6. Crea `adb reverse tcp:8081` y `tcp:8000`, lo confirma con `adb reverse --list` y abre la app en Expo Go.
 7. Se queda **vigilando el cable**: si lo desconectas y lo vuelves a conectar, recrea los dos túneles y
    abre la app solo.
 8. Con **Ctrl+C** en esa terminal cierra la API y Metro, para que no queden puertos ocupados.
 
-Para recargar la app, usa la ventana «Taxodino · Expo» (tecla `r`).
+Teclas en la terminal de `npm run dev`: **`r`** recarga la app en el celular y **`l`** muestra las últimas
+líneas del log de Expo. (La ventana de Expo no acepta teclas: su salida va al log.)
+
+**Preguntas de Expo.** Como su salida va al log, Expo no se queda esperando una respuesta: termina con un
+mensaje, y el script lo reconoce y te dice qué contestar:
+
+| Expo pregunta… | Qué contestar / hacer |
+|---|---|
+| Si usa otro puerto porque el 8081 está ocupado | **No.** Cierra el otro Metro (el diagnóstico, paso 6, dice cuál) y vuelve a correr `npm run dev`. |
+| Si actualiza o instala Expo Go | **Sí:** actualiza Expo Go desde Play Store (versión para el SDK 58). |
+| Que inicies sesión en Expo | En otra terminal, `cd mobile; npx expo login`, y vuelve a correr `npm run dev`. |
+
+**Si Metro no queda listo** en 3 minutos (o la ventana de Expo se cierra), el script **no cierra nada sin
+avisar**: muestra las últimas líneas del log y pregunta: `e` esperar 2 minutos más, `r` reiniciar Expo,
+`c` continuar igual o `s` salir (y entonces sí cierra la API y Expo). Lo mismo si se cierra una de las dos
+ventanas mientras trabajas.
 
 En desarrollo, la pantalla «Despertando el servidor» muestra abajo la **URL de la API** que está usando la
 app: si no es `http://127.0.0.1:8000`, el `.env` está mal o Expo no se reinició después de cambiarlo.
@@ -77,6 +93,8 @@ No cambia nada; revisa paso por paso y al final lista qué falla y cómo arregla
 5. La URL de `mobile/.env`.
 6. Quién ocupa los puertos 8000 y 8081 (procesos duplicados, un uvicorn que no es el de `backend\.venv`,
    otro programa).
+7. El log de Expo (`mobile/.expo-dev.log`): si Expo preguntó algo o terminó con un error, y sus últimas
+   líneas.
 
 ## 2. Emulador de Android (alternativa)
 
@@ -137,6 +155,13 @@ Los seis problemas que aparecieron al correr la app por cable USB, y cómo queda
 | 4 | Funcionaba y dejó de funcionar al desconectar y reconectar el cable. | `adb reverse` se pierde al desconectar el celular. | El vigilante de `npm run dev` espera la reconexión (`adb wait-for-device`), recrea los dos túneles y abre la app. A mano: `adb reverse tcp:8081 tcp:8081` y `adb reverse tcp:8000 tcp:8000`. |
 | 5 | Expo Go no carga la app («Could not connect to development server») o se queda en blanco. | Faltaba el túnel del puerto 8081, o Metro anunciaba la IP de la red en vez de `127.0.0.1`. | `npm run dev` arranca Expo con `--localhost --port 8081` y crea los túneles cuando Metro ya está listo; luego los confirma con `adb reverse --list`. El diagnóstico (paso 2) dice qué túnel falta. |
 | 6 | `adb devices` no muestra el celular, o lo muestra como `unauthorized`. | Depuración USB apagada, cable solo de carga o el aviso de autorización sin aceptar. | `npm run dev` y el diagnóstico (paso 1) lo detectan y explican qué hacer: aceptar el aviso en el celular o, si no aparece, «Revocar autorizaciones de depuración USB» y reconectar. |
+
+Aparecieron después, ya con `npm run dev`:
+
+| # | Síntoma | Causa | Solución |
+|---|---|---|---|
+| 7 | `npm run dev` dijo «Metro no quedó listo en 3 minutos» y cerró la API, aunque la app sí se abrió en el celular. | Metro sí estaba listo: en PowerShell 5.1 `Invoke-WebRequest` entrega la respuesta de `/status` como bytes (Metro no manda un tipo de texto) y la comparación con `packager-status:running` nunca coincidía. | Corregido: se decodifica la respuesta. Además la salida de Expo queda en `mobile/.expo-dev.log` y, si Metro no queda listo, el script muestra el log y pregunta antes de cerrar nada. |
+| 8 | `npm run dev` o el diagnóstico se quedan quietos después de «adb». | El servicio de adb (`adb.exe`, puerto 5037) se colgó: escucha pero no contesta. | Los scripts le dan 15 s; `npm run dev` lo reinicia solo y el diagnóstico lo indica. A mano: `adb kill-server` (o cerrar `adb.exe` en el Administrador de tareas). Después hay que volver a crear los túneles (`npm run dev` lo hace). |
 
 Además: si cambias `mobile/.env`, **reinicia Expo** (Ctrl+C y `npm run dev` otra vez); Expo solo lo lee al
 arrancar.

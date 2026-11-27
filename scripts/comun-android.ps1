@@ -32,15 +32,33 @@ function Explicar-Adb-Faltante {
     Escribir-Info "Se busca en $env:LOCALAPPDATA\Android\Sdk\platform-tools y en el PATH."
 }
 
-# Devuelve un objeto con Autorizados (series), SinAutorizar y Desconectados (offline).
-function Leer-Dispositivos([string]$adb) {
-    & $adb start-server 2>$null | Out-Null
-    $lineas = & $adb devices 2>$null | Select-Object -Skip 1 | Where-Object { $_.Trim() -ne '' }
+# Devuelve un objeto con Autorizados (series), SinAutorizar, Desconectados (offline) y Colgado.
+# A veces el servicio de adb (adb.exe en el puerto 5037) se cuelga: escucha pero no contesta, y
+# "adb devices" se queda esperando para siempre. Por eso se corre con un límite de tiempo.
+function Leer-Dispositivos([string]$adb, [int]$segundos = 15) {
+    $tarea = Start-Job -ScriptBlock { param($a) & $a start-server 2>$null | Out-Null; & $a devices 2>$null } -ArgumentList $adb
+    $colgado = -not (Wait-Job $tarea -Timeout $segundos)
+    $lineas = if ($colgado) { @() } else { @(Receive-Job $tarea | Select-Object -Skip 1 | Where-Object { "$_".Trim() -ne '' }) }
+    Remove-Job $tarea -Force -ErrorAction SilentlyContinue
     [pscustomobject]@{
+        Colgado      = $colgado
         Autorizados  = @($lineas | Where-Object { $_ -match '\tdevice$' } | ForEach-Object { ($_ -split '\t')[0] })
         SinAutorizar = @($lineas | Where-Object { $_ -match '\tunauthorized$' } | ForEach-Object { ($_ -split '\t')[0] })
         Desconectados = @($lineas | Where-Object { $_ -match '\toffline$' } | ForEach-Object { ($_ -split '\t')[0] })
     }
+}
+
+# Cierra todos los adb.exe (el servicio colgado y los clientes que esperan) y arranca uno nuevo.
+function Reiniciar-Adb([string]$adb) {
+    Get-Process adb -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 1
+    return (Leer-Dispositivos $adb)
+}
+
+function Explicar-AdbColgado {
+    Escribir-Error 'adb no responde: su servicio (adb.exe, puerto 5037) se colgó.'
+    Escribir-Info 'Pasa a veces tras cerrar Expo o desconectar el cable. npm run dev lo reinicia solo;'
+    Escribir-Info 'a mano: adb kill-server (o cierra "adb.exe" en el Administrador de tareas) y vuelve a intentar.'
 }
 
 function Explicar-Dispositivo($dispositivos) {
@@ -160,11 +178,82 @@ function Api-Responde([int]$segundos = 3) {
     } catch { return $false }
 }
 
+# GET /status responde "packager-status:running" en cuanto Metro escucha (no espera al primer bundle).
+# Ojo: Metro no manda Content-Type de texto, así que en PowerShell 5.1 Invoke-WebRequest entrega
+# .Content como bytes; hay que decodificarlo antes de comparar.
 function Metro-Listo([int]$segundos = 3) {
     try {
         $r = Invoke-WebRequest "http://127.0.0.1:$($script:PUERTO_METRO)/status" -TimeoutSec $segundos -UseBasicParsing
-        return ($r.Content -match 'packager-status:running')
+        $texto = if ($r.Content -is [byte[]]) { [Text.Encoding]::UTF8.GetString($r.Content) } else { [string]$r.Content }
+        return ($texto -match 'packager-status:running')
     } catch { return $false }
+}
+
+# Pide a Metro que recargue la app en el celular (lo mismo que la tecla r de Expo).
+function Recargar-App {
+    try {
+        Invoke-WebRequest "http://127.0.0.1:$($script:PUERTO_METRO)/reload" -Method Post -TimeoutSec 3 -UseBasicParsing | Out-Null
+        return $true
+    } catch { return $false }
+}
+
+# --- Log de Expo ---------------------------------------------------------------------------------
+# dev-usb.ps1 guarda la salida de la ventana de Expo aquí (Git lo ignora). Como la salida va a un
+# archivo, Expo corre en modo no interactivo: en vez de quedarse esperando una respuesta, termina con
+# un "CommandError" que explica qué necesitaba. Buscar-ProblemaExpo lo traduce a qué hacer.
+
+$script:LogExpo = Join-Path $script:Mobile '.expo-dev.log'
+
+function Leer-LogExpo([int]$lineas = 25) {
+    if (-not (Test-Path $script:LogExpo)) { return @() }
+    # Se filtra el ruido (avisos de color de Node, envoltorio de errores de PowerShell) antes de recortar.
+    return @(Get-Content $script:LogExpo -Tail ($lineas * 4 + 40) -ErrorAction SilentlyContinue |
+        Where-Object { $_ -notmatch "NO_COLOR|trace-warnings|^\s*\+ |CategoryInfo|FullyQualifiedErrorId|npx\.ps1|^\s*~+\s*$" } |
+        Select-Object -Last $lineas)
+}
+
+function Mostrar-LogExpo([int]$lineas = 25) {
+    Write-Host "  --- Últimas líneas de $($script:LogExpo) ---" -ForegroundColor DarkGray
+    $texto = Leer-LogExpo $lineas
+    if ($texto.Count -eq 0) { Escribir-Info '(el log está vacío)' }
+    foreach ($l in $texto) { Write-Host "  | $l" -ForegroundColor DarkGray }
+    Write-Host '  ---' -ForegroundColor DarkGray
+}
+
+# Devuelve @{ Problema; QueHacer; Linea } si el log muestra que Expo necesitaba una respuesta o falló.
+function Buscar-ProblemaExpo {
+    $texto = Leer-LogExpo 200
+    $reglas = @(
+        @{ Patron = 'Port \d+ is (unavailable|being used|running)'
+           Problema = "Expo dice que el puerto $($script:PUERTO_METRO) está ocupado y pregunta si usa otro."
+           QueHacer = "Contesta NO: la app espera Metro en $($script:PUERTO_METRO). Cierra el otro Metro/Expo (npm run diagnostico, paso 6, dice cuál es) y vuelve a correr npm run dev." },
+        @{ Patron = '(?i)expo go.*(outdated|upgrade|update|newer|install|not compatible|incompatible)|(outdated|upgrade|newer|incompatible).*expo go'
+           Problema = 'Expo pregunta si actualiza (o instala) Expo Go en el celular.'
+           QueHacer = 'Contesta SÍ: actualiza Expo Go desde Play Store (debe ser la versión para el SDK 58) y vuelve a correr npm run dev.' },
+        @{ Patron = '(?i)(log ?in|sign ?in|logged in|account).*(expo|required|cuenta)|expo login'
+           Problema = 'Expo pide iniciar sesión con una cuenta de Expo.'
+           QueHacer = 'Contesta iniciando sesión: en otra terminal, cd mobile; npx expo login. Luego vuelve a correr npm run dev.' },
+        @{ Patron = '(?i)no android connected device|device unauthorized|device offline|no devices/emulators'
+           Problema = 'Expo no encuentra el celular por adb.'
+           QueHacer = 'Revisa el cable y que el celular esté desbloqueado con la depuración USB autorizada (npm run diagnostico, paso 1).' },
+        @{ Patron = "(?i)non-interactive mode|can't prompt|input is required"
+           Problema = 'Expo necesitaba una respuesta.'
+           QueHacer = 'Lee la línea de abajo: dice qué preguntaba. Resuélvelo y vuelve a correr npm run dev.' },
+        @{ Patron = 'CommandError|Error: '
+           Problema = 'Expo terminó con un error.'
+           QueHacer = 'Lee la línea de abajo y las últimas del log. Si no queda claro, corre npm run diagnostico.' }
+    )
+    foreach ($regla in $reglas) {
+        $linea = $texto | Where-Object { $_ -match $regla.Patron } | Select-Object -Last 1
+        if ($linea) { return [pscustomobject]@{ Problema = $regla.Problema; QueHacer = $regla.QueHacer; Linea = "$linea".Trim() } }
+    }
+    return $null
+}
+
+function Explicar-ProblemaExpo($p) {
+    Escribir-Error $p.Problema
+    Escribir-Info "Qué hacer: $($p.QueHacer)"
+    Escribir-Info "Expo dijo: $($p.Linea)"
 }
 
 # Abre el proyecto en Expo Go (exp://127.0.0.1:8081 llega a Metro por el túnel).

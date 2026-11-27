@@ -6,10 +6,14 @@
 #   2. Revisa mobile/.env (EXPO_PUBLIC_API_URL debe ser http://127.0.0.1:8000, nunca localhost).
 #   3. Libera los puertos 8000 y 8081 si quedó un uvicorn o un Metro viejo (dice cuál era).
 #   4. Abre la API en otra ventana con el Python de backend\.venv y espera a que /v1/health responda.
-#   5. Abre Expo en otra ventana (--android --localhost --port 8081) y espera a que Metro esté listo.
+#   5. Abre Expo en otra ventana (--android --localhost --port 8081), guarda su salida en
+#      mobile/.expo-dev.log y espera a que GET /status diga "packager-status:running".
+#      Si Expo necesita una respuesta (puerto, Expo Go, sesión), lo detecta y dice qué contestar.
 #   6. Crea adb reverse tcp:8081 y tcp:8000 y lo confirma.
 #   7. Vigila el cable: si lo desconectas y reconectas, recrea los túneles y vuelve a abrir la app.
+#      Teclas: r recargar la app · l ver el log de Expo · Ctrl+C terminar.
 #   8. Ctrl+C: cierra la API y Metro para que no queden puertos ocupados.
+#   Si algo falla después de arrancar la API, muestra el log y pregunta antes de cerrar nada.
 #
 # Si algo falla:  npm run diagnostico
 
@@ -18,8 +22,53 @@
 $ErrorActionPreference = 'Continue'
 . (Join-Path $PSScriptRoot 'comun-android.ps1')
 
+$ESPERA_METRO_SEG = 180
 $api = $null
 $expo = $null
+
+# La salida va a la ventana y a mobile/.expo-dev.log. Sin terminal interactiva, Expo no se queda
+# esperando una respuesta: termina con un mensaje que Buscar-ProblemaExpo reconoce.
+function Abrir-Expo {
+    Remove-Item $LogExpo -ErrorAction SilentlyContinue
+    $comando = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; " +
+        "Remove-Item Env:FORCE_COLOR, Env:NO_COLOR -ErrorAction SilentlyContinue; " +
+        "npx.cmd expo start --android --localhost --port $PUERTO_METRO 2>&1 | Tee-Object -FilePath '$LogExpo'"
+    return Abrir-Ventana 'Taxodino · Expo' $comando $Mobile
+}
+
+function Abrir-Api {
+    return Abrir-Ventana 'Taxodino · API' "& '$PythonVenv' -m uvicorn app.main:app --host 127.0.0.1 --port $PUERTO_API" $Backend
+}
+
+# Espera a Metro. Devuelve 'listo', 'problema' (Expo pidió algo o falló), 'cerrado' o 'tiempo'.
+function Esperar-Metro([int]$segundos) {
+    $reloj = [Diagnostics.Stopwatch]::StartNew()
+    $siguienteAviso = 20
+    while ($reloj.Elapsed.TotalSeconds -lt $segundos) {
+        if (Metro-Listo 2) { return 'listo' }
+        $problema = Buscar-ProblemaExpo
+        if ($problema) { Explicar-ProblemaExpo $problema; return 'problema' }
+        if ($expo.HasExited) { return 'cerrado' }
+        if ($reloj.Elapsed.TotalSeconds -ge $siguienteAviso) {
+            $ultima = Leer-LogExpo 1 | Select-Object -Last 1
+            Escribir-Info ("Esperando a Metro… {0} s. Expo: {1}" -f [int]$reloj.Elapsed.TotalSeconds, $ultima)
+            $siguienteAviso += 20
+        }
+        Start-Sleep -Seconds 1
+    }
+    return 'tiempo'
+}
+
+# Pregunta qué hacer en vez de cerrar todo sin avisar. Devuelve la letra elegida.
+function Preguntar([string]$pregunta, [string[]]$letras) {
+    Write-Host ''
+    Escribir-Info 'La API sigue corriendo en la ventana "Taxodino · API".'
+    while ($true) {
+        $r = (Read-Host "  $pregunta").Trim().ToLower()
+        if ($letras -contains $r) { return $r }
+        Escribir-Aviso "Escribe una de: $($letras -join ', ')"
+    }
+}
 
 try {
     # --- 1. adb y celular ------------------------------------------------------------------------
@@ -28,6 +77,16 @@ try {
     if (-not $adb) { Explicar-Adb-Faltante; exit 1 }
     Escribir-Ok $adb
     $dispositivos = Leer-Dispositivos $adb
+    if ($dispositivos.Colgado) {
+        Escribir-Aviso 'adb no responde (su servicio se colgó). Lo reinicio…'
+        $dispositivos = Reiniciar-Adb $adb
+        if ($dispositivos.Colgado) {
+            Explicar-AdbColgado
+            Escribir-Info 'Si sigue igual, desconecta el cable, espera 5 s y vuelve a conectarlo.'
+            exit 1
+        }
+        Escribir-Ok 'adb reiniciado.'
+    }
     if ($dispositivos.Autorizados.Count -eq 0) { Explicar-Dispositivo $dispositivos; exit 1 }
     $serie = $dispositivos.Autorizados[0]
     if ($dispositivos.Autorizados.Count -gt 1) {
@@ -53,7 +112,7 @@ try {
         Escribir-Info 'Crea el entorno del backend: cd backend; py -3.12 -m venv .venv; .\.venv\Scripts\Activate.ps1; pip install -e ".[dev]"'
         exit 1
     }
-    $api = Abrir-Ventana 'Taxodino · API' "& '$PythonVenv' -m uvicorn app.main:app --host 127.0.0.1 --port $PUERTO_API" $Backend
+    $api = Abrir-Api
     Escribir-Info "Python del entorno: $PythonVenv"
     $listo = $false
     for ($i = 0; $i -lt 60; $i++) {
@@ -69,33 +128,59 @@ try {
 
     # --- 5. Expo -------------------------------------------------------------------------------------
     Escribir-Paso 'Arrancando Expo en otra ventana'
-    $expo = Abrir-Ventana 'Taxodino · Expo' "npx expo start --android --localhost --port $PUERTO_METRO" $Mobile
-    $listo = $false
-    for ($i = 0; $i -lt 180; $i++) {
-        if ($expo.HasExited) { break }
-        if (Metro-Listo 2) { $listo = $true; break }
-        Start-Sleep -Seconds 1
+    Escribir-Info "Su salida se guarda en $LogExpo"
+    $expo = Abrir-Expo
+    $resultado = Esperar-Metro $ESPERA_METRO_SEG
+    while ($resultado -ne 'listo') {
+        switch ($resultado) {
+            'tiempo' { Escribir-Error "Metro no respondió en http://127.0.0.1:$PUERTO_METRO/status en $ESPERA_METRO_SEG s." }
+            'cerrado' { Escribir-Error 'La ventana de Expo se cerró antes de que Metro quedara listo.' }
+        }
+        Mostrar-LogExpo 25
+        $opcion = Preguntar '[e] esperar 2 min más · [r] reiniciar Expo · [c] continuar igual · [s] salir y cerrar la API' @('e', 'r', 'c', 's')
+        if ($opcion -eq 's') { exit 1 }
+        if ($opcion -eq 'c') { Escribir-Aviso 'Sigo sin confirmar Metro.'; break }
+        if ($opcion -eq 'r' -or $expo.HasExited) {
+            if (-not $expo.HasExited) { Detener-Arbol $expo.Id }
+            if (-not (Liberar-Puerto $PUERTO_METRO 'Metro (Expo)')) { continue }
+            Escribir-Info 'Reiniciando Expo…'
+            $expo = Abrir-Expo
+        }
+        $resultado = Esperar-Metro 120
     }
-    if (-not $listo) {
-        Escribir-Error 'Metro no quedó listo en 3 minutos. Revisa la ventana "Taxodino · Expo".'
-        exit 1
-    }
-    Escribir-Ok "Metro listo en http://127.0.0.1:$PUERTO_METRO"
+    if ($resultado -eq 'listo') { Escribir-Ok "Metro listo: http://127.0.0.1:$PUERTO_METRO/status dice packager-status:running" }
 
     # --- 6. Túneles ----------------------------------------------------------------------------------
     Escribir-Paso 'Creando los túneles adb reverse'
-    if (-not (Crear-Tuneles $adb $serie)) { Escribir-Error 'No se pudieron crear los túneles.'; exit 1 }
+    $tunelesOk = Crear-Tuneles $adb $serie
     & $adb -s $serie reverse --list
     $activos = Tuneles-Activos $adb $serie
-    if ($activos.Count -ne 2) { Escribir-Error 'Faltan túneles. Corre: npm run diagnostico'; exit 1 }
-    Escribir-Ok 'Túneles 8081 (Metro) y 8000 (API) activos.'
-    Abrir-App $adb $serie
+    if ($tunelesOk -and $activos.Count -eq 2) {
+        Escribir-Ok 'Túneles 8081 (Metro) y 8000 (API) activos.'
+        Abrir-App $adb $serie
+    } else {
+        Escribir-Error 'Faltan túneles (¿se desconectó el cable?). Se recrean solos al reconectar; o corre npm run diagnostico.'
+    }
 
     # --- 7. Vigilante ---------------------------------------------------------------------------------
-    Escribir-Paso 'Listo. Vigilando el cable (Ctrl+C para terminar y cerrar la API y Metro)'
+    Escribir-Paso 'Listo. Vigilando el cable'
+    Escribir-Info 'Teclas en esta ventana:  r recargar la app · l ver el log de Expo · Ctrl+C terminar (cierra la API y Metro)'
     while ($true) {
-        if ($api.HasExited) { Escribir-Error 'Se cerró la ventana de la API.'; break }
-        if ($expo.HasExited) { Escribir-Error 'Se cerró la ventana de Expo.'; break }
+        if ($api.HasExited) {
+            Escribir-Error 'Se cerró la ventana de la API.'
+            if ((Preguntar '[r] reabrir la API · [s] salir y cerrar Expo' @('r', 's')) -eq 's') { break }
+            $api = Abrir-Api
+            continue
+        }
+        if ($expo.HasExited) {
+            Escribir-Error 'Se cerró la ventana de Expo.'
+            $problema = Buscar-ProblemaExpo
+            if ($problema) { Explicar-ProblemaExpo $problema }
+            Mostrar-LogExpo 25
+            if ((Preguntar '[r] reabrir Expo · [s] salir y cerrar la API' @('r', 's')) -eq 's') { break }
+            if (Liberar-Puerto $PUERTO_METRO 'Metro (Expo)') { $expo = Abrir-Expo; [void](Esperar-Metro 120) }
+            continue
+        }
         $estado = (& $adb -s $serie get-state 2>$null)
         if ("$estado".Trim() -ne 'device') {
             Escribir-Aviso 'Celular desconectado. Esperando a que lo vuelvas a conectar…'
@@ -108,20 +193,32 @@ try {
                 Escribir-Error 'Reconectado, pero no se pudieron recrear los túneles. Corre: npm run diagnostico'
             }
         }
+        # Teclas (si la consola no permite leerlas, se ignoran).
+        try {
+            while ([Console]::KeyAvailable) {
+                $tecla = [Console]::ReadKey($true).KeyChar
+                if ($tecla -eq 'r') {
+                    if (Recargar-App) { Escribir-Ok 'Recargando la app.' } else { Escribir-Error 'Metro no respondió a la recarga.' }
+                } elseif ($tecla -eq 'l') { Mostrar-LogExpo 30 }
+            }
+        } catch { }
         Start-Sleep -Seconds 2
     }
 }
 finally {
     # --- 8. Limpieza (también con Ctrl+C) ------------------------------------------------------------
-    Write-Host "`n> Cerrando la API y Metro" -ForegroundColor Cyan
-    foreach ($proceso in @($api, $expo)) {
-        if ($proceso -and -not $proceso.HasExited) { Detener-Arbol $proceso.Id }
-    }
-    # Por si Metro o uvicorn quedaron como procesos sueltos fuera de su ventana.
-    foreach ($puerto in @($PUERTO_API, $PUERTO_METRO)) {
-        foreach ($p in @(Procesos-En-Puerto $puerto)) {
-            if ((Es-Uvicorn $p) -or (Es-Metro $p)) { Detener-Arbol $p.Pid }
+    if ($api -or $expo) {
+        Write-Host "`n> Cerrando la API y Metro" -ForegroundColor Cyan
+        foreach ($proceso in @($api, $expo)) {
+            if ($proceso -and -not $proceso.HasExited) { Detener-Arbol $proceso.Id }
         }
+        # Por si Metro o uvicorn quedaron como procesos sueltos fuera de su ventana.
+        foreach ($puerto in @($PUERTO_API, $PUERTO_METRO)) {
+            foreach ($p in @(Procesos-En-Puerto $puerto)) {
+                if ((Es-Uvicorn $p) -or (Es-Metro $p)) { Detener-Arbol $p.Pid }
+            }
+        }
+        Write-Host '  Puertos 8000 y 8081 liberados.' -ForegroundColor Green
+        if (Test-Path $LogExpo) { Write-Host "  El log de Expo queda en $LogExpo" }
     }
-    Write-Host '  Puertos 8000 y 8081 liberados.' -ForegroundColor Green
 }
