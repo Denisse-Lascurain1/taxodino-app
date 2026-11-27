@@ -45,6 +45,19 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 - App: pestañas Inicio, Buscar, Mapa, Favoritos y Perfil (Perfil inicial con «Editar mis gustos»).
 - Manual «Probar en el celular»: IP correcta con `ipconfig`, firewall solo en redes privadas, hotspot y
   cómo levantar la API desde `backend`.
+- Desarrollo por cable USB en un solo comando, `npm run dev` (`scripts/dev-usb.ps1`): comprueba adb y el
+  celular, cierra un uvicorn o Metro viejo en los puertos 8000 y 8081, arranca la API con el Python de
+  `backend\.venv` y Expo con `--localhost`, crea y confirma los `adb reverse`, los recrea al reconectar el
+  cable y cierra todo con Ctrl+C. Reemplaza a `npm run android:usb`.
+- `npm run diagnostico` (`scripts/diagnostico-usb.ps1`): revisa adb, túneles, la API desde la PC y desde el
+  celular, la URL de `mobile/.env` y los puertos, y dice qué falla y cómo arreglarlo.
+- App: en desarrollo, la pantalla «Despertando el servidor» muestra la URL de la API que usa.
+- Manual «Probar en el celular»: sección «Problemas conocidos».
+
+### Cambiado
+
+- `EXPO_PUBLIC_API_URL` para el cable USB es `http://127.0.0.1:8000`, nunca `localhost` (en algunos
+  celulares resuelve a IPv6 y el túnel de adb solo cubre IPv4).
 
 ### Corregido
 

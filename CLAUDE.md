@@ -37,11 +37,11 @@ mkdocs.yml (en la raíz, docs_dir: docs)   .github/workflows/ci.yml
 
 **Mobile** (`cd mobile`)
 - Instalar: `npm install` · agregar paquetes SIEMPRE con `npx expo install <paquete>`
-- Probar en el celular (método principal, cable USB): API en otra terminal con
-  `uvicorn app.main:app --host 127.0.0.1 --port 8000`, `mobile/.env` con
-  `EXPO_PUBLIC_API_URL=http://localhost:8000` y `npm run android:usb` (adb reverse 8000 y 8081 +
-  `expo start --android`). Emulador: `10.0.2.2:8000`. Wi-Fi: secundario. Ver
-  `docs/manuales/probar-en-el-celular.md`. Nunca desde Claude: se queda corriendo.
+- Desarrollar (celular por cable USB): solo `npm run dev` (`scripts/dev-usb.ps1`: API del venv,
+  Expo, `adb reverse` y vigilante del cable). Si algo falla: `npm run diagnostico`. `mobile/.env` con
+  `EXPO_PUBLIC_API_URL=http://127.0.0.1:8000`, nunca `localhost` (en el celular resuelve a IPv6).
+  Emulador: `10.0.2.2:8000`. Wi-Fi: secundario. Ver `docs/manuales/probar-en-el-celular.md`
+  (incluye «Problemas conocidos»). `npm run dev` nunca desde Claude: se queda corriendo.
 - Verificar: `npx tsc --noEmit` · `npm run lint` · `npm test` · `npx expo-doctor`
 - Compilar: `npx expo export --platform android`
 - Tipos de la API: desde `backend/`, `python -m scripts.exportar_openapi ../mobile/lib/api/openapi.json`;

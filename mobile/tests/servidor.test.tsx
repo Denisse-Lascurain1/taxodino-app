@@ -9,8 +9,9 @@ import {
 
 import { AccessibilityInfo } from 'react-native';
 
-import { DespertandoServidor } from '@/components/DespertandoServidor';
+import { DespertandoServidor, UrlApiDesarrollo } from '@/components/DespertandoServidor';
 import { useServidor, type Servidor } from '@/hooks/useServidor';
+import { API_URL } from '@/lib/api/cliente';
 import { ErrorApi } from '@/lib/api/errores';
 
 import { envolver } from './utilidades';
@@ -105,5 +106,17 @@ describe('DespertandoServidor', () => {
     await render(envolver(<DespertandoServidor servidor={{ ...base, estado: 'fallo' }} />));
     expect(screen.getByText('El servidor no responde')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Reintentar' })).toBeTruthy();
+  });
+
+  it('en desarrollo muestra la URL de la API que usa la app', async () => {
+    await render(envolver(<DespertandoServidor servidor={base} />));
+    expect(screen.getByText(`API (desarrollo): ${API_URL}`)).toBeTruthy();
+    await render(envolver(<DespertandoServidor servidor={{ ...base, estado: 'fallo' }} />));
+    expect(screen.getByText(`API (desarrollo): ${API_URL}`)).toBeTruthy();
+  });
+
+  it('fuera de desarrollo no muestra la URL', async () => {
+    await render(envolver(<UrlApiDesarrollo visible={false} />));
+    expect(screen.queryByText(/API \(desarrollo\)/)).toBeNull();
   });
 });

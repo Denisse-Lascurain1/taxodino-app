@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, StyleSheet, View } from 'react-native';
 
 import type { Servidor } from '@/hooks/useServidor';
+import { API_URL } from '@/lib/api/cliente';
 import { colores, espacio, radio } from '@/lib/tema';
 
 import { Boton } from './Boton';
@@ -49,6 +50,16 @@ function HuellasAnimadas() {
   );
 }
 
+// Solo en desarrollo: la URL de la API que usa la app, para detectar rápido un mobile/.env equivocado.
+export function UrlApiDesarrollo({ visible = __DEV__ }: { visible?: boolean }) {
+  if (!visible) return null;
+  return (
+    <Texto variante="nota" color="textoSecundario" selectable>
+      API (desarrollo): {API_URL}
+    </Texto>
+  );
+}
+
 export function DespertandoServidor({ servidor }: { servidor: Servidor }) {
   const { estado, intento, totalIntentos, proximoEnSeg, reintentar } = servidor;
 
@@ -66,6 +77,7 @@ export function DespertandoServidor({ servidor }: { servidor: Servidor }) {
               : 'Lo intentamos durante un minuto y medio sin respuesta. Vuelve a intentarlo en un momento.'}
           </Texto>
           <Boton titulo="Reintentar" onPress={reintentar} />
+          <UrlApiDesarrollo />
         </View>
       </Pantalla>
     );
@@ -98,6 +110,7 @@ export function DespertandoServidor({ servidor }: { servidor: Servidor }) {
             </Texto>
           </>
         ) : null}
+        <UrlApiDesarrollo />
       </View>
     </Pantalla>
   );
