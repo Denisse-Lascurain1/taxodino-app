@@ -32,6 +32,9 @@ export function resumen(id: number, nombre: string, extra: Partial<DinosaurioRes
     periodo_texto: 'Cretácico Superior',
     dieta_texto: 'Carnívoro (inferida por su grupo)',
     miniatura: null,
+    imagen_ancho: null,
+    imagen_alto: null,
+    imagen_tipo: null,
     silueta: 'teropodo',
     ficha_completa: false,
     ...extra,
@@ -39,7 +42,13 @@ export function resumen(id: number, nombre: string, extra: Partial<DinosaurioRes
 }
 
 export const TREX: DinosaurioDetalle = {
-  ...resumen(7, 'Tyrannosaurus', { ficha_completa: true, miniatura: 'https://upload.wikimedia.org/t-400.jpg' }),
+  ...resumen(7, 'Tyrannosaurus', {
+    ficha_completa: true,
+    miniatura: 'https://upload.wikimedia.org/t-960.jpg',
+    imagen_ancho: 1200,
+    imagen_alto: 1600,
+    imagen_tipo: 'fosil',
+  }),
   nombre_cientifico: 'Tyrannosaurus',
   especie_tipo: null,
   especies: ['Tyrannosaurus mcraeensis', 'Tyrannosaurus rex'],
@@ -50,7 +59,11 @@ export const TREX: DinosaurioDetalle = {
   anio_descubrimiento: 1905,
   imagen: {
     url: 'https://upload.wikimedia.org/t.jpg',
-    miniatura: 'https://upload.wikimedia.org/t-400.jpg',
+    miniatura: 'https://upload.wikimedia.org/t-960.jpg',
+    miniatura_grande: 'https://upload.wikimedia.org/t-1280.jpg',
+    ancho: 1200,
+    alto: 1600,
+    tipo: 'fosil',
     autor: 'ScottRobertAnselmo',
     licencia: 'CC BY-SA 3.0',
     url_fuente: 'https://commons.wikimedia.org/wiki/File:T.jpg',

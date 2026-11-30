@@ -268,6 +268,70 @@ def epocas_extremas(fea: float | None, fla: float | None, epocas: list[Epoca]) -
     return None
 
 
+# --- Tipo de imagen (ADR-0019) -------------------------------------------------------------------
+# Se deduce SOLO de las categorías de Commons y del nombre del archivo; si nada coincide, None (la app
+# no muestra tipo). El orden importa: «skeletal diagram» es diagrama aunque diga «skeletal», y
+# «fossil illustrations» de material conocido es diagrama aunque diga «fossil».
+TIPO_MAPA = "mapa"
+TIPO_MODELO = "modelo"
+TIPO_DIAGRAMA = "diagrama"
+TIPO_ILUSTRACION = "ilustracion"
+TIPO_FOSIL = "fosil"
+TIPOS_IMAGEN = (TIPO_FOSIL, TIPO_ILUSTRACION, TIPO_DIAGRAMA, TIPO_MODELO, TIPO_MAPA)
+REGLAS_TIPO_IMAGEN: list[tuple[str, re.Pattern[str]]] = [
+    (TIPO_MAPA, re.compile(r"\bmaps?\b|\blocality maps?\b|distribution|paleogeograph", re.I)),
+    # Esculturas y modelos (parques, museos): antes que «fósil», porque suelen estar en un museo.
+    (TIPO_MODELO, re.compile(r"\bmodels?\b|sculptures?|statues?|jurapark|dino-?park", re.I)),
+    (
+        TIPO_DIAGRAMA,
+        re.compile(
+            r"diagram|known material|skeletal (reconstruction|restoration)s?|size comparison"
+            r"|scale (chart|comparison)|cladogram|silhouette|fossil illustrations|scientific illustrations"
+            r"|(plates?|figures?) (from|of|in)\b",
+            re.I,
+        ),
+    ),
+    (
+        TIPO_ILUSTRACION,
+        re.compile(
+            r"life restorations?|paleo-?art|palaeo-?art|paleo-?illustration|palaeo-?illustration"
+            r"|\brestorations?\b|reconstructions? of|illustrations? by|paintings?|drawings?"
+            r"|digital art|artwork|nobu tamura",
+            re.I,
+        ),
+    ),
+    (
+        TIPO_FOSIL,
+        re.compile(
+            r"fossils?|skeletons?|skulls?|specimens?|holotypes?|bones?|vertebra|teeth|tooth|claws?"
+            r"|femur|mandible|jaw|eggs?|casts? of|mounted|mounts?\b|museum",
+            re.I,
+        ),
+    ),
+]
+
+
+def tipo_de_imagen(categorias: list[str], archivo: str = "") -> str | None:
+    """Tipo de imagen según sus categorías de Commons (y, si no basta, el nombre del archivo)."""
+    for textos in (categorias, [archivo]):
+        for tipo, patron in REGLAS_TIPO_IMAGEN:
+            if any(patron.search(t) for t in textos if t):
+                return tipo
+    return None
+
+
+def orientacion(ancho: int | None, alto: int | None) -> str | None:
+    """'horizontal' (≥ 1,2:1), 'vertical' (≤ 1:1,2) o 'cuadrada' (entre ambas)."""
+    if not ancho or not alto:
+        return None
+    proporcion = ancho / alto
+    if proporcion >= 1.2:
+        return "horizontal"
+    if proporcion <= 1 / 1.2:
+        return "vertical"
+    return "cuadrada"
+
+
 def dieta_general(jdt: str | None) -> str | None:
     """'carnivore' → 'Carnívoro'; 'herbivore' → 'Herbívoro'; mezcla de ambos u 'omnivore' → 'Omnívoro'."""
     if not jdt:

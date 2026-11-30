@@ -41,7 +41,12 @@ describe('Ficha del dinosaurio', () => {
     expect(await screen.findByText('Tyrannosaurus')).toBeTruthy();
     expect(screen.getByLabelText('Dieta: Carnívoro (inferida por su grupo)')).toBeTruthy();
     expect(screen.getByLabelText('Periodo: Cretácico Superior')).toBeTruthy();
-    expect(screen.getByText('Foto: ScottRobertAnselmo, CC BY-SA 3.0, vía Wikimedia Commons.')).toBeTruthy();
+    expect(
+      screen.getByText('Fósil · Imagen: ScottRobertAnselmo, CC BY-SA 3.0, vía Wikimedia Commons.'),
+    ).toBeTruthy();
+    // La ficha usa la miniatura grande, completa (contain) y con su tipo en la etiqueta accesible.
+    const imagen = screen.getByLabelText('Fósil de Tyrannosaurus');
+    expect(imagen.props.source).toEqual([expect.objectContaining({ uri: 'https://upload.wikimedia.org/t-1280.jpg' })]);
     expect(screen.getByText('Texto: Wikipedia en español, CC BY-SA 4.0.')).toBeTruthy();
     expect(screen.getByText('Fuente: Paleobiology Database (CC BY 4.0)')).toBeTruthy();
     expect(screen.getByText('Ficha completa')).toBeTruthy();

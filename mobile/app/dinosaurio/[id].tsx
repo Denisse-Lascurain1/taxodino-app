@@ -11,13 +11,14 @@ import { BotonSenal } from '@/components/BotonSenal';
 import { Encabezado } from '@/components/Encabezado';
 import { EstadoCarga, EstadoError } from '@/components/Estados';
 import { Etiqueta } from '@/components/Etiqueta';
-import { ImagenDinosaurio } from '@/components/ImagenDinosaurio';
+import { ImagenFicha } from '@/components/ImagenFicha';
 import { Pantalla } from '@/components/Pantalla';
 import { Texto } from '@/components/Texto';
 import { useSesion } from '@/contexto/Sesion';
 import { useSenal, type Senal } from '@/hooks/useSenales';
 import { api } from '@/lib/api/rutas';
 import type { DinosaurioDetalle } from '@/lib/api/tipos';
+import { creditoImagen } from '@/lib/imagenes';
 import { medidasVisibles } from '@/lib/presentacion';
 import { colores, espacio, radio } from '@/lib/tema';
 
@@ -89,11 +90,18 @@ function Ficha({ d, clave }: { d: DinosaurioDetalle; clave: readonly unknown[] }
     <Pantalla desplazable testID="pantalla-ficha">
       <Encabezado titulo="" />
       <View style={estilos.cabecera}>
-        <ImagenDinosaurio uri={d.imagen?.url ?? d.miniatura} grupo={d.silueta} nombre={d.nombre} alto={220} anchoSilueta={230} />
+        <ImagenFicha
+          uri={d.imagen ? (d.imagen.miniatura_grande ?? d.imagen.url) : null}
+          ancho={d.imagen?.ancho}
+          alto={d.imagen?.alto}
+          tipo={d.imagen?.tipo}
+          grupo={d.silueta}
+          nombre={d.nombre}
+        />
         {d.imagen ? (
           <View style={estilos.atribucion}>
             <Texto variante="nota" color="textoSecundario">
-              Foto: {d.imagen.autor}, {d.imagen.licencia}, vía Wikimedia Commons.
+              {creditoImagen(d.imagen)}
             </Texto>
             <Enlace texto="Ver la imagen original" url={d.imagen.url_fuente} />
           </View>

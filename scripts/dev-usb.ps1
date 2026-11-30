@@ -165,7 +165,19 @@ try {
     # --- 7. Vigilante ---------------------------------------------------------------------------------
     Escribir-Paso 'Listo. Vigilando el cable'
     Escribir-Info 'Teclas en esta ventana:  r recargar la app · l ver el log de Expo · Ctrl+C terminar (cierra la API y Metro)'
+    $vueltas = 0
+    $suspensionAvisada = $false
+    $reloj = [Diagnostics.Stopwatch]::StartNew()
     while ($true) {
+        # Si entre dos vueltas pasó mucho más que la pausa de 2 s, la computadora estuvo suspendida:
+        # la API, Metro y los túneles suelen quedar rotos (problema conocido 9).
+        if ($reloj.Elapsed.TotalSeconds -gt 60 -and -not $suspensionAvisada) {
+            Escribir-Aviso "La computadora estuvo suspendida ($([int]$reloj.Elapsed.TotalMinutes) min sin respuesta)."
+            Escribir-Info 'La API, Metro y los túneles suelen quedar rotos: cierra con Ctrl+C y vuelve a correr npm run dev.'
+            $suspensionAvisada = $true
+        }
+        $reloj.Restart()
+        $vueltas++
         if ($api.HasExited) {
             Escribir-Error 'Se cerró la ventana de la API.'
             if ((Preguntar '[r] reabrir la API · [s] salir y cerrar Expo' @('r', 's')) -eq 's') { break }
@@ -191,6 +203,15 @@ try {
                 Abrir-App $adb $serie
             } else {
                 Escribir-Error 'Reconectado, pero no se pudieron recrear los túneles. Corre: npm run diagnostico'
+            }
+        } elseif ($vueltas % 5 -eq 0) {
+            # Cada ~10 s: expo start --android borra el túnel del 8000 al abrir la app (problema
+            # conocido 4), a veces después de que lo creamos. Si falta alguno, se recrea.
+            $activos = Tuneles-Activos $adb $serie
+            if ($activos.Count -lt 2) {
+                $faltan = @($PUERTO_METRO, $PUERTO_API) | Where-Object { $activos -notcontains $_ }
+                if (Crear-Tuneles $adb $serie) { Escribir-Ok "Túnel recreado: tcp:$($faltan -join ', tcp:') (se había borrado)." }
+                else { Escribir-Error "Falta el túnel tcp:$($faltan -join ', tcp:') y no se pudo recrear. Corre: npm run diagnostico" }
             }
         }
         # Teclas (si la consola no permite leerlas, se ignoran).

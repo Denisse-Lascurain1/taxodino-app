@@ -1979,6 +1979,46 @@
             ],
             "title": "Miniatura"
           },
+          "imagen_ancho": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Ancho"
+          },
+          "imagen_alto": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Alto"
+          },
+          "imagen_tipo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "fosil",
+                  "ilustracion",
+                  "diagrama",
+                  "modelo",
+                  "mapa"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Tipo"
+          },
           "silueta": {
             "type": "string",
             "title": "Silueta"
@@ -2122,6 +2162,9 @@
           "periodo_texto",
           "dieta_texto",
           "miniatura",
+          "imagen_ancho",
+          "imagen_alto",
+          "imagen_tipo",
           "silueta",
           "ficha_completa",
           "nombre_cientifico",
@@ -2206,6 +2249,46 @@
             ],
             "title": "Miniatura"
           },
+          "imagen_ancho": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Ancho"
+          },
+          "imagen_alto": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Alto"
+          },
+          "imagen_tipo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "fosil",
+                  "ilustracion",
+                  "diagrama",
+                  "modelo",
+                  "mapa"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Tipo"
+          },
           "silueta": {
             "type": "string",
             "title": "Silueta"
@@ -2224,6 +2307,9 @@
           "periodo_texto",
           "dieta_texto",
           "miniatura",
+          "imagen_ancho",
+          "imagen_alto",
+          "imagen_tipo",
           "silueta",
           "ficha_completa"
         ],
@@ -2443,6 +2529,57 @@
             ],
             "title": "Miniatura"
           },
+          "miniatura_grande": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Miniatura Grande"
+          },
+          "ancho": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ancho"
+          },
+          "alto": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alto"
+          },
+          "tipo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "fosil",
+                  "ilustracion",
+                  "diagrama",
+                  "modelo",
+                  "mapa"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo"
+          },
           "autor": {
             "type": "string",
             "title": "Autor"
@@ -2460,6 +2597,10 @@
         "required": [
           "url",
           "miniatura",
+          "miniatura_grande",
+          "ancho",
+          "alto",
+          "tipo",
           "autor",
           "licencia",
           "url_fuente"
@@ -2880,6 +3021,46 @@
             ],
             "title": "Miniatura"
           },
+          "imagen_ancho": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Ancho"
+          },
+          "imagen_alto": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Alto"
+          },
+          "imagen_tipo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "fosil",
+                  "ilustracion",
+                  "diagrama",
+                  "modelo",
+                  "mapa"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Tipo"
+          },
           "silueta": {
             "type": "string",
             "title": "Silueta"
@@ -2906,6 +3087,9 @@
           "periodo_texto",
           "dieta_texto",
           "miniatura",
+          "imagen_ancho",
+          "imagen_alto",
+          "imagen_tipo",
           "silueta",
           "ficha_completa",
           "puntuacion",
@@ -3094,6 +3278,46 @@
             ],
             "title": "Miniatura"
           },
+          "imagen_ancho": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Ancho"
+          },
+          "imagen_alto": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Alto"
+          },
+          "imagen_tipo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "fosil",
+                  "ilustracion",
+                  "diagrama",
+                  "modelo",
+                  "mapa"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Tipo"
+          },
           "silueta": {
             "type": "string",
             "title": "Silueta"
@@ -3116,6 +3340,9 @@
           "periodo_texto",
           "dieta_texto",
           "miniatura",
+          "imagen_ancho",
+          "imagen_alto",
+          "imagen_tipo",
           "silueta",
           "ficha_completa",
           "puntuacion"

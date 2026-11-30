@@ -36,7 +36,8 @@ export function TarjetaDinosaurio({ dinosaurio: d, explicacion, compacta = false
         uri={d.miniatura}
         grupo={d.silueta}
         nombre={d.nombre}
-        alto={compacta ? 110 : 150}
+        tipo={d.imagen_tipo}
+        alto={compacta ? 116 : 170}
         anchoSilueta={compacta ? 120 : 160}
       />
       <View style={estilos.cuerpo} importantForAccessibility="no-hide-descendants">

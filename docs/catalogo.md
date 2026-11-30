@@ -77,7 +77,13 @@ de **Créditos y fuentes** con esa información.
 
 - La app muestra **los 1349 dinosaurios**. "Ficha completa" (descripción, imagen libre, grupo, periodo,
   dieta y al menos una medida) es solo un indicador visual, nunca un filtro.
-- La dieta heredada de un clado se muestra como "Herbívoro **(inferida por su grupo)**".
+- La dieta heredada de un clado se muestra como "Herbívoro **(inferida por su grupo)**". Si PBDB precisa
+  que un carnívoro es insectívoro o piscívoro, se muestra "Carnívoro (insectívoro)"; la categoría sigue
+  siendo "Carnívoro" para los filtros, los gustos y el modelo.
+- Las imágenes se muestran **completas** (nunca recortadas), centradas sobre fondo blanco; en la ficha, el
+  alto depende de la proporción del original, y el crédito dice "Fósil", "Ilustración", "Diagrama" o
+  "Modelo" cuando las categorías de Commons lo indican
+  ([ADR-0019](adr/0019-imagenes-completas-segun-su-forma-y-tipo.md), [reporte de imágenes](reporte-imagenes.md)).
 - Si la primera aparición cruza dos épocas, el periodo se muestra como "Entre Cretácico Inferior y
   Cretácico Superior" (dato en `fuentes.periodo.entre`). Sin dato, el campo se oculta.
 - Las medidas se muestran solo cuando existen. El cuestionario de gustos pregunta por **grupo**, no por
@@ -88,3 +94,25 @@ de **Créditos y fuentes** con esa información.
 Las reglas automáticas tienen excepciones documentadas en `data/scripts/excepciones.json`, cada una con su
 motivo y evidencia en fuentes abiertas (por ejemplo, *Changchunsaurus*, que PBDB marca por error como taxón
 de forma). Las que se aplicaron aparecen en el [reporte de limpieza](reporte-limpieza.md).
+
+### Imagen que no sirve para la app
+
+Si la imagen de un dinosaurio no sirve (un mapa, un texto, un fragmento ilegible, una foto que no es del
+dinosaurio), se marca con la clave `imagen` y la app muestra la **silueta** de su grupo:
+
+```json
+"Supersaurus": {
+  "imagen": {
+    "archivo": "James A. Jensen.jpg",
+    "motivo": "Es una foto del paleontólogo que lo describió, no del dinosaurio."
+  }
+}
+```
+
+- `archivo` es el nombre del archivo en Commons (como aparece en `imagenes.csv` o en la «Galería de
+  imágenes»). La excepción solo se aplica si Wikidata sigue apuntando a ese archivo: si la imagen cambia,
+  el reporte avisa que hay que revisarla, en vez de ocultar en silencio la imagen nueva.
+- Para encontrar candidatas: la «Galería de imágenes» de la app (solo en desarrollo, desde Perfil) y la
+  sección «Para revisar» del [reporte de imágenes](reporte-imagenes.md).
+- Después: `backend\.venv\Scripts\python data\scripts\construir_catalogo.py` y, desde `backend`,
+  `python -m scripts.seed`.

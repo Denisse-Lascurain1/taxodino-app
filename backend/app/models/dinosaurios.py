@@ -174,6 +174,14 @@ class Imagen(Base):
             unique=True,
             postgresql_where=text("es_principal"),
         ),
+        CheckConstraint(
+            "tipo IS NULL OR tipo IN ('fosil', 'ilustracion', 'diagrama', 'modelo', 'mapa')",
+            name="tipo_valido",
+        ),
+        CheckConstraint(
+            "(ancho IS NULL OR ancho > 0) AND (alto IS NULL OR alto > 0)",
+            name="medidas_positivas",
+        ),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -181,7 +189,15 @@ class Imagen(Base):
         ForeignKey("dinosaurios.id", ondelete="CASCADE"), index=True
     )
     url: Mapped[str] = mapped_column(Text)
+    # Miniaturas de Commons (ADR-0019): ~960 px para listas y tarjetas, ~1280 px para la ficha.
     miniatura: Mapped[str | None] = mapped_column(Text)
+    miniatura_grande: Mapped[str | None] = mapped_column(Text)
+    # Medidas del original en píxeles: la app elige el alto según la proporción.
+    ancho: Mapped[int | None] = mapped_column(Integer)
+    alto: Mapped[int | None] = mapped_column(Integer)
+    # "fosil", "ilustracion", "diagrama", "modelo" o "mapa", según las categorías de Commons;
+    # None si no lo dicen.
+    tipo: Mapped[str | None] = mapped_column(String(20))
     autor: Mapped[str] = mapped_column(Text)
     licencia: Mapped[str] = mapped_column(String(100))
     url_fuente: Mapped[str] = mapped_column(Text)

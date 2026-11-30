@@ -52,12 +52,27 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 - `npm run diagnostico` (`scripts/diagnostico-usb.ps1`): revisa adb, túneles, la API desde la PC y desde el
   celular, la URL de `mobile/.env` y los puertos, y dice qué falla y cómo arreglarlo.
 - App: en desarrollo, la pantalla «Despertando el servidor» muestra la URL de la API que usa.
-- Manual «Probar en el celular»: sección «Problemas conocidos».
+- Manual «Probar en el celular»: secciones «Problemas conocidos» (los nueve que pasaron) y «Problemas
+  posibles».
+- Imágenes (ADR-0019): ancho, alto, tipo (fósil, ilustración, diagrama, modelo o mapa, según las categorías
+  de Commons) y miniatura grande en `imagenes` (migración `0006`); la API los expone en el resumen y en la
+  ficha. `data/clean/reporte_imagenes.md` con forma, tamaño y tipo de las 1168 imágenes.
+- Excepción `imagen` en `data/scripts/excepciones.json` para usar la silueta cuando una imagen no sirve.
+- App: «Galería de imágenes» (solo en desarrollo, desde Perfil) para revisar todas las imágenes como
+  tarjeta o como en la ficha, con filtros por forma, tipo y tamaño.
+- `npm run dev` revisa los túneles cada 10 s y recrea el que falte (`expo start --android` borra el del
+  8000), y avisa si la computadora estuvo suspendida.
 
 ### Cambiado
 
 - `EXPO_PUBLIC_API_URL` para el cable USB es `http://127.0.0.1:8000`, nunca `localhost` (en algunos
   celulares resuelve a IPv6 y el túnel de adb solo cubre IPv4).
+- App: las imágenes se muestran completas (sin recortar), centradas sobre fondo blanco; en la ficha el alto
+  depende de la proporción. Miniaturas de 960 px (listas) y 1280 px (ficha) en lugar de 500 px.
+- App: el crédito dice «Imagen:» en lugar de «Foto:», precedido del tipo cuando se conoce.
+- App: el texto usa una copia de Atkinson Hyperlegible con el cero sin diagonal (ADR-0020).
+- API: «Carnívoro (insectívoro)» o «Carnívoro (piscívoro e insectívoro)» cuando PBDB lo precisa; la
+  categoría sigue siendo «Carnívoro».
 
 ### Corregido
 

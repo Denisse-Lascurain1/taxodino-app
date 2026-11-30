@@ -40,6 +40,18 @@ export default function Perfil() {
       {estado === 'usuario' ? (
         <Boton titulo="Cerrar sesión" variante="texto" onPress={() => void cerrarSesion()} />
       ) : null}
+
+      {__DEV__ ? (
+        <View style={estilos.bloque}>
+          <Texto variante="titulo3">Desarrollo</Texto>
+          <Boton
+            titulo="Galería de imágenes"
+            variante="secundario"
+            accessibilityHint="Revisa cómo se ven las imágenes de todos los dinosaurios"
+            onPress={() => router.push('/galeria')}
+          />
+        </View>
+      ) : null}
     </Pantalla>
   );
 }

@@ -34,6 +34,6 @@ Solo se aceptan imágenes con licencia libre (CC0, CC BY, CC BY-SA o dominio pú
 
 ## Formato de atribución en la app
 
-- Imagen: «Foto: *Autor*, *Licencia*, vía Wikimedia Commons» con enlace a la página del archivo.
+- Imagen: «*Tipo* · Imagen: *Autor*, *Licencia*, vía Wikimedia Commons» con enlace a la página del archivo. El tipo («Fósil», «Ilustración», «Diagrama» o «Modelo») solo aparece si las categorías de Commons lo indican.
 - Descripción: «Texto: Wikipedia en español, CC BY-SA 4.0» con enlace al artículo.
 - Datos científicos: «Datos: Paleobiology Database (CC BY 4.0) y Wikidata (CC0)».

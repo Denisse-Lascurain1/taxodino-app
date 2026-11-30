@@ -1,8 +1,3 @@
-import {
-  AtkinsonHyperlegible_400Regular,
-  AtkinsonHyperlegible_400Regular_Italic,
-  AtkinsonHyperlegible_700Bold,
-} from '@expo-google-fonts/atkinson-hyperlegible';
 import { Nunito_700Bold, Nunito_800ExtraBold } from '@expo-google-fonts/nunito';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
@@ -44,9 +39,10 @@ export default function DisenoRaiz() {
   const [fuentesListas, errorFuentes] = useFonts({
     Nunito_700Bold,
     Nunito_800ExtraBold,
-    AtkinsonHyperlegible_400Regular,
-    AtkinsonHyperlegible_400Regular_Italic,
-    AtkinsonHyperlegible_700Bold,
+    // Atkinson Hyperlegible con el cero sin diagonal (scripts/fuentes/quitar_cero_tachado.py).
+    AtkinsonTaxodino_400Regular: require('@/assets/fuentes/AtkinsonHyperlegibleTaxodino-Regular.ttf'),
+    AtkinsonTaxodino_400Regular_Italic: require('@/assets/fuentes/AtkinsonHyperlegibleTaxodino-Italic.ttf'),
+    AtkinsonTaxodino_700Bold: require('@/assets/fuentes/AtkinsonHyperlegibleTaxodino-Bold.ttf'),
   });
 
   useEffect(() => {

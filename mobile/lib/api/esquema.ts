@@ -583,6 +583,12 @@ export interface components {
             dieta_texto: string | null;
             /** Miniatura */
             miniatura: string | null;
+            /** Imagen Ancho */
+            imagen_ancho: number | null;
+            /** Imagen Alto */
+            imagen_alto: number | null;
+            /** Imagen Tipo */
+            imagen_tipo: ("fosil" | "ilustracion" | "diagrama" | "modelo" | "mapa") | null;
             /** Silueta */
             silueta: string;
             /** Ficha Completa */
@@ -629,6 +635,12 @@ export interface components {
             dieta_texto: string | null;
             /** Miniatura */
             miniatura: string | null;
+            /** Imagen Ancho */
+            imagen_ancho: number | null;
+            /** Imagen Alto */
+            imagen_alto: number | null;
+            /** Imagen Tipo */
+            imagen_tipo: ("fosil" | "ilustracion" | "diagrama" | "modelo" | "mapa") | null;
             /** Silueta */
             silueta: string;
             /** Ficha Completa */
@@ -713,6 +725,14 @@ export interface components {
             url: string;
             /** Miniatura */
             miniatura: string | null;
+            /** Miniatura Grande */
+            miniatura_grande: string | null;
+            /** Ancho */
+            ancho: number | null;
+            /** Alto */
+            alto: number | null;
+            /** Tipo */
+            tipo: ("fosil" | "ilustracion" | "diagrama" | "modelo" | "mapa") | null;
             /** Autor */
             autor: string;
             /** Licencia */
@@ -840,6 +860,12 @@ export interface components {
             dieta_texto: string | null;
             /** Miniatura */
             miniatura: string | null;
+            /** Imagen Ancho */
+            imagen_ancho: number | null;
+            /** Imagen Alto */
+            imagen_alto: number | null;
+            /** Imagen Tipo */
+            imagen_tipo: ("fosil" | "ilustracion" | "diagrama" | "modelo" | "mapa") | null;
             /** Silueta */
             silueta: string;
             /** Ficha Completa */
@@ -914,6 +940,12 @@ export interface components {
             dieta_texto: string | null;
             /** Miniatura */
             miniatura: string | null;
+            /** Imagen Ancho */
+            imagen_ancho: number | null;
+            /** Imagen Alto */
+            imagen_alto: number | null;
+            /** Imagen Tipo */
+            imagen_tipo: ("fosil" | "ilustracion" | "diagrama" | "modelo" | "mapa") | null;
             /** Silueta */
             silueta: string;
             /** Ficha Completa */

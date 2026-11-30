@@ -1,6 +1,6 @@
 # Reporte de limpieza del catálogo
 
-Generado el 2026-11-25 por `data/scripts/construir_catalogo.py` (ADR-0008).
+Generado el 2026-11-29 por `data/scripts/construir_catalogo.py` (ADR-0008).
 
 ## Resumen
 

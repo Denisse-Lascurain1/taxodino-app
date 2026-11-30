@@ -225,33 +225,49 @@ SELECT ?item ?taxon (MAX(?alt) AS ?altura) (MAX(?lon) AS ?longitud) (MAX(?mas) A
 
 
 # --- 4. Commons ----------------------------------------------------------------------------------
+# Anchos de miniatura que se piden a Commons (ADR-0019). Commons solo sirve anchos estándar y redondea
+# hacia arriba: 600 → 960 px (lista y tarjetas) y 1200 → 1280 px (ficha). Si el original es más
+# chico, devuelve el original (no lo agranda).
+ANCHO_LISTA = 600
+ANCHO_FICHA = 1200
+
+
+def info_commons(c: ClienteHTTP, lote: list[str], ancho: int) -> dict[str, dict]:
+    """archivo → imageinfo (url, tamaño, tipo MIME, metadatos y miniatura del ancho pedido)."""
+    r = c.obtener_json(
+        "commons",
+        COMMONS_API,
+        {
+            "action": "query",
+            "format": "json",
+            "formatversion": "2",
+            "prop": "imageinfo",
+            "iiprop": "url|size|mime|extmetadata",
+            "iiurlwidth": str(ancho),
+            "titles": "|".join(f"File:{a}" for a in lote),
+        },
+    )["query"]
+    mapa = {f"File:{a}": a for a in lote}
+    for d in r.get("normalized", []):
+        if d["from"] in mapa:
+            mapa[d["to"]] = mapa.pop(d["from"])
+    resultado = {}
+    for p in r.get("pages", []):
+        archivo = mapa.get(p["title"])
+        info = (p.get("imageinfo") or [None])[0]
+        if archivo and info:
+            resultado[archivo] = info
+    return resultado
+
+
 def consultar_commons(c: ClienteHTTP, archivos: list[str]) -> tuple[dict[str, dict], dict[str, str]]:
     """(archivo → datos de imagen libre, archivo → motivo de rechazo)."""
     imagenes: dict[str, dict] = {}
     rechazadas: dict[str, str] = {}
     for lote in en_lotes(sorted(set(archivos)), 50):
-        r = c.obtener_json(
-            "commons",
-            COMMONS_API,
-            {
-                "action": "query",
-                "format": "json",
-                "formatversion": "2",
-                "prop": "imageinfo",
-                "iiprop": "url|extmetadata",
-                "iiurlwidth": "400",
-                "titles": "|".join(f"File:{a}" for a in lote),
-            },
-        )["query"]
-        mapa = {f"File:{a}": a for a in lote}
-        for d in r.get("normalized", []):
-            if d["from"] in mapa:
-                mapa[d["to"]] = mapa.pop(d["from"])
-        for p in r.get("pages", []):
-            archivo = mapa.get(p["title"])
-            info = (p.get("imageinfo") or [None])[0]
-            if not archivo or not info:
-                continue
+        lista = info_commons(c, lote, ANCHO_LISTA)
+        ficha = info_commons(c, lote, ANCHO_FICHA)
+        for archivo, info in lista.items():
             meta = info.get("extmetadata", {})
             licencia = L.texto_plano(meta.get("LicenseShortName", {}).get("value"))
             autor = L.texto_plano(meta.get("Artist", {}).get("value"))
@@ -261,12 +277,19 @@ def consultar_commons(c: ClienteHTTP, archivos: list[str]) -> tuple[dict[str, di
             if not autor:
                 rechazadas[archivo] = "sin autor"
                 continue
+            categorias = [x for x in (meta.get("Categories", {}).get("value") or "").split("|") if x]
             imagenes[archivo] = {
                 "url": info["url"],
                 "miniatura": info.get("thumburl"),
+                "miniatura_grande": (ficha.get(archivo) or {}).get("thumburl"),
+                "ancho": info.get("width") or None,
+                "alto": info.get("height") or None,
+                "tipo": L.tipo_de_imagen(categorias, archivo),
                 "autor": autor,
                 "licencia": licencia,
                 "url_fuente": info["descriptionurl"],
+                "categorias": categorias,  # solo para el reporte; no se guarda en el CSV
+                "mime": info.get("mime"),
             }
     return imagenes, rechazadas
 
@@ -505,6 +528,23 @@ def main() -> None:
             if img:
                 archivos[t["nam"]] = unquote(img.rsplit("/", 1)[1])
         imagenes_ok, rechazadas = consultar_commons(c, list(archivos.values()))
+        # Imágenes marcadas en excepciones.json como no aptas para la app (mapa, texto, fragmento
+        # ilegible…): se usa la silueta. Solo aplica si el archivo sigue siendo el mismo.
+        for nombre, regla in excepciones.items():
+            if "imagen" not in regla:
+                continue
+            marcado = regla["imagen"].get("archivo", "").replace("_", " ")
+            actual = archivos.get(nombre, "").replace("_", " ")
+            if actual and marcado == actual:
+                archivos.pop(nombre)
+                excepciones_aplicadas.append(
+                    f"*{nombre}*: imagen «{actual}» reemplazada por la silueta ({regla['imagen']['motivo']})"
+                )
+            else:
+                excepciones_aplicadas.append(
+                    f"*{nombre}*: la excepción de imagen ya no aplica (marcada «{marcado}», "
+                    f"actual «{actual or 'sin imagen'}»); revísala"
+                )
 
         print("5/7 Wikipedia ES: resúmenes (esto tarda por el límite de velocidad)…", flush=True)
         resumenes = {}
@@ -620,7 +660,14 @@ def main() -> None:
 
         archivo = archivos.get(nombre)
         if archivo and archivo in imagenes_ok:
-            filas_img.append({"nombre_cientifico": nombre, **imagenes_ok[archivo], "es_principal": "true"})
+            filas_img.append(
+                {
+                    "nombre_cientifico": nombre,
+                    "archivo": archivo,
+                    **imagenes_ok[archivo],
+                    "es_principal": "true",
+                }
+            )
 
         nombres_paises, formaciones = [], Counter()
         for o in occs_por_dino.get(nombre, []):
@@ -662,7 +709,22 @@ def main() -> None:
     escribir_csv(
         "imagenes.csv",
         filas_img,
-        ["nombre_cientifico", "url", "miniatura", "autor", "licencia", "url_fuente", "es_principal"],
+        [
+            "nombre_cientifico",
+            "url",
+            "miniatura",
+            "miniatura_grande",
+            "ancho",
+            "alto",
+            "tipo",
+            "autor",
+            "licencia",
+            "url_fuente",
+            "es_principal",
+        ],
+    )
+    (SALIDA / "reporte_imagenes.md").write_text(
+        "\n".join(reporte_imagenes(filas_img)), encoding="utf-8", newline="\n"
     )
     escribir_csv(
         "registros_fosiles.csv",
@@ -945,12 +1007,123 @@ def escribir_atribucion(dinos: list[dict], imgs: list[dict], occs: list[dict]) -
         "",
         "## Formato de atribución en la app",
         "",
-        "- Imagen: «Foto: *Autor*, *Licencia*, vía Wikimedia Commons» con enlace a la página del archivo.",
+        "- Imagen: «*Tipo* · Imagen: *Autor*, *Licencia*, vía Wikimedia Commons» con enlace a la página "
+        "del archivo. El tipo («Fósil», «Ilustración», «Diagrama» o «Modelo») solo aparece si las "
+        "categorías de Commons lo indican.",
         "- Descripción: «Texto: Wikipedia en español, CC BY-SA 4.0» con enlace al artículo.",
         "- Datos científicos: «Datos: Paleobiology Database (CC BY 4.0) y Wikidata (CC0)».",
         "",
     ]
     (SALIDA / "ATRIBUCION.md").write_text("\n".join(lineas), encoding="utf-8", newline="\n")
+
+
+MUY_PEQUENA_PX = 600  # lado mayor: se ve pixelada a todo el ancho de la tarjeta
+SIN_MINIATURA_LISTA_PX = 960  # ancho: Commons no puede dar la miniatura de lista y sirve el original
+ETIQUETAS_TIPO = {
+    L.TIPO_FOSIL: "Fósil (fotos de fósiles, esqueletos montados, huesos)",
+    L.TIPO_ILUSTRACION: "Ilustración (reconstrucción en vida, paleoarte)",
+    L.TIPO_DIAGRAMA: "Diagrama (esqueleto reconstruido, material conocido, comparación de tamaño)",
+    L.TIPO_MODELO: "Modelo (escultura o réplica en un museo o parque)",
+    L.TIPO_MAPA: "Mapa (candidata a excepción)",
+    None: "Sin tipo (las categorías no lo dicen)",
+}
+
+
+def reporte_imagenes(imgs: list[dict]) -> list[str]:
+    """Reporte de forma, tamaño y tipo de las imágenes (data/clean/reporte_imagenes.md)."""
+    n = len(imgs)
+
+    def pct(k: int) -> str:
+        return f"{k} ({k * 100 / n:.0f} %)" if n else "0"
+
+    def ejemplos(filas: list[dict], k: int = 10) -> str:
+        nombres = ", ".join(f"*{f['nombre_cientifico']}*" for f in filas[:k])
+        return nombres + ("…" if len(filas) > k else "")
+
+    por_orientacion: dict[str | None, list[dict]] = defaultdict(list)
+    por_tipo: dict[str | None, list[dict]] = defaultdict(list)
+    for f in imgs:
+        por_orientacion[L.orientacion(f.get("ancho"), f.get("alto"))].append(f)
+        por_tipo[f.get("tipo")].append(f)
+    # Los SVG son vectoriales: Commons los dibuja al ancho pedido y nunca se ven pixelados.
+    rasterizadas = [f for f in imgs if f.get("mime") != "image/svg+xml"]
+    muy_pequenas = [f for f in rasterizadas if max(f.get("ancho") or 0, f.get("alto") or 0) < MUY_PEQUENA_PX]
+    sin_lista = [f for f in rasterizadas if (f.get("ancho") or 0) < SIN_MINIATURA_LISTA_PX]
+    formatos = Counter((f.get("mime") or "desconocido").replace("image/", "") for f in imgs)
+    categorias_sin_tipo = Counter(c for f in por_tipo[None] for c in f.get("categorias", []))
+
+    lineas = [
+        "# Reporte de imágenes",
+        "",
+        f"Generado el {date.today().isoformat()} por `data/scripts/construir_catalogo.py` (ADR-0019). "
+        f"Imágenes libres de Commons en el catálogo: **{n}**.",
+        "",
+        "## Forma",
+        "",
+        "| Orientación | Imágenes | Cómo se muestran |",
+        "|---|---|---|",
+        f"| Horizontal (ancho ≥ 1,2 × alto) | {pct(len(por_orientacion['horizontal']))} | "
+        "Ocupan todo el ancho |",
+        f"| Cuadrada | {pct(len(por_orientacion['cuadrada']))} | En la ficha, más altas, sin deformarse |",
+        f"| Vertical (alto ≥ 1,2 × ancho) | {pct(len(por_orientacion['vertical']))} | "
+        "En la ficha, más altas (con tope), sin deformarse |",
+        f"| Sin medidas | {pct(len(por_orientacion[None]))} | Recuadro fijo |",
+        "",
+        "Siempre se muestran completas (sin recortar), centradas sobre un fondo blanco.",
+        "",
+        "## Tamaño",
+        "",
+        f"- **Muy pequeñas** (lado mayor < {MUY_PEQUENA_PX} px, sin contar SVG): {pct(len(muy_pequenas))}"
+        + (f" — {ejemplos(muy_pequenas)}" if muy_pequenas else ""),
+        f"- Más angostas que la miniatura de lista ({SIN_MINIATURA_LISTA_PX} px; se usa el original): "
+        f"{pct(len(sin_lista))}",
+        "- Formatos: " + ", ".join(f"{fmt} {k}" for fmt, k in formatos.most_common()),
+        "",
+        "## Tipo según las categorías de Commons",
+        "",
+        "| Tipo | Imágenes | Ejemplos |",
+        "|---|---|---|",
+    ]
+    for tipo in (*L.TIPOS_IMAGEN, None):
+        lineas.append(
+            f"| {ETIQUETAS_TIPO[tipo]} | {pct(len(por_tipo[tipo]))} | {ejemplos(por_tipo[tipo], 6)} |"
+        )
+    lineas += [
+        "",
+        "En el crédito de la app: «Fósil», «Ilustración», «Diagrama» o «Modelo» antes de «Imagen: autor, "
+        "licencia». Sin tipo (o si es un mapa), solo el crédito.",
+        "",
+        "### Categorías más comunes entre las imágenes sin tipo",
+        "",
+    ]
+    lineas += [f"- {cat} ({k})" for cat, k in categorias_sin_tipo.most_common(25)] or ["- Ninguna."]
+    lineas += [
+        "",
+        "## Para revisar",
+        "",
+        "Candidatas a no usarse en la app (mapas y muy pequeñas). Revísalas en la «Galería de imágenes» "
+        "(solo en desarrollo) y, si alguna no sirve, márcala en `data/scripts/excepciones.json`:",
+        "",
+    ]
+    revisar = por_tipo[L.TIPO_MAPA] + [f for f in muy_pequenas if f.get("tipo") != L.TIPO_MAPA]
+    lineas += [
+        f"- *{f['nombre_cientifico']}*: [{f.get('archivo')}]({f['url_fuente']}) "
+        f"({f.get('ancho')}×{f.get('alto')} px, {f.get('tipo') or 'sin tipo'})"
+        for f in revisar
+    ] or ["- Ninguna."]
+    lineas += [
+        "",
+        "```json",
+        '"Nombredelgenero": {',
+        '  "imagen": {',
+        '    "archivo": "Nombre del archivo en Commons.jpg",',
+        '    "motivo": "Es un mapa de la localidad, no muestra al dinosaurio."',
+        "  }",
+        "}",
+        "```",
+        "",
+    ]
+    return lineas
 
 
 if __name__ == "__main__":

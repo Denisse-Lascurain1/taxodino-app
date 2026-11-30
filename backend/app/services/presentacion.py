@@ -8,6 +8,10 @@ from typing import Any
 
 SUFIJO_DIETA_INFERIDA = " (inferida por su grupo)"
 
+# Detalle de una dieta carnívora según el valor original de PBDB (`fuentes.dieta.valor_original`).
+# La categoría ("Carnívoro") no cambia: es la que usan los filtros, los gustos y el modelo.
+DETALLE_CARNIVORO = {"insectivore": "insectívoro", "piscivore": "piscívoro"}
+
 
 def texto_periodo(periodo: str | None, fuentes: dict[str, Any] | None) -> str | None:
     """'Jurásico Superior'; si no hay época única pero sí extremos en fuentes, 'Entre X y Y'."""
@@ -22,12 +26,20 @@ def texto_periodo(periodo: str | None, fuentes: dict[str, Any] | None) -> str | 
 def texto_dieta(dieta: str | None, fuentes: dict[str, Any] | None) -> str | None:
     """'Herbívoro' si PBDB la registró en el género.
 
-    'Herbívoro (inferida por su grupo)' si la hereda de un clado superior.
+    'Herbívoro (inferida por su grupo)' si la hereda de un clado superior. Si PBDB precisa que un
+    carnívoro es insectívoro o piscívoro: 'Carnívoro (insectívoro)', 'Carnívoro (piscívoro e
+    insectívoro)'.
     """
     if not dieta:
         return None
-    nivel = ((fuentes or {}).get("dieta") or {}).get("nivel")
-    return dieta + SUFIJO_DIETA_INFERIDA if nivel == "inferida por clado" else dieta
+    info = (fuentes or {}).get("dieta") or {}
+    inferida = info.get("nivel") == "inferida por clado"
+    terminos = [t.strip() for t in (info.get("valor_original") or "").split(",")]
+    detalles = [DETALLE_CARNIVORO[t] for t in terminos if t in DETALLE_CARNIVORO]
+    if dieta != "Carnívoro" or not detalles:
+        return dieta + SUFIJO_DIETA_INFERIDA if inferida else dieta
+    detalle = " e ".join(detalles)
+    return f"{dieta} ({detalle}; inferida por su grupo)" if inferida else f"{dieta} ({detalle})"
 
 
 def ficha_completa(

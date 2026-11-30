@@ -54,6 +54,10 @@ mkdocs.yml (en la raíz, docs_dir: docs)   .github/workflows/ci.yml
 **Datos** (raíz, con el venv del backend; consultan fuentes externas con caché en `data/cache/`)
 - Construir catálogo: `backend\.venv\Scripts\python data\scripts\construir_catalogo.py` → `data/clean/`
 - Siluetas SVG: `backend\.venv\Scripts\python data\scripts\generar_siluetas.py` → `mobile/assets/siluetas/`
+- Imagen que no sirve → clave `imagen` en `data/scripts/excepciones.json` (ver `docs/catalogo.md`);
+  revisar en la «Galería de imágenes» (Perfil, solo en desarrollo) y `data/clean/reporte_imagenes.md`.
+- Fuente del cuerpo (cero sin diagonal, ADR-0020): `py -3.12 -m pip install fonttools` y
+  `py -3.12 scripts/fuentes/quitar_cero_tachado.py` → `mobile/assets/fuentes/`.
 - Probar / lint: `python -m pytest data/tests` · `ruff check data` (usa `data/ruff.toml`)
 - Pruebas `db` del backend: solo con `TEST_DATABASE_URL` apuntando a una base desechable, nunca a `dev`/`main`.
 

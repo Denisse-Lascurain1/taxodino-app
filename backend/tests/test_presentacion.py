@@ -25,6 +25,24 @@ def test_dieta_confirmada_e_inferida() -> None:
     assert texto_dieta(None, inferida) is None
 
 
+def test_dieta_carnivora_con_detalle_de_pbdb() -> None:
+    def fuentes(valor: str, nivel: str = "confirmada") -> dict:
+        return {"dieta": {"nivel": nivel, "valor_original": valor}}
+
+    assert texto_dieta("Carnívoro", fuentes("carnivore, insectivore")) == "Carnívoro (insectívoro)"
+    assert (
+        texto_dieta("Carnívoro", fuentes("piscivore, insectivore"))
+        == "Carnívoro (piscívoro e insectívoro)"
+    )
+    assert texto_dieta("Carnívoro", fuentes("carnivore")) == "Carnívoro"
+    assert (
+        texto_dieta("Carnívoro", fuentes("insectivore", "inferida por clado"))
+        == "Carnívoro (insectívoro; inferida por su grupo)"
+    )
+    # Un omnívoro que también come insectos sigue siendo solo «Omnívoro».
+    assert texto_dieta("Omnívoro", fuentes("omnivore, insectivore")) == "Omnívoro"
+
+
 BASE = {
     "descripcion": "Texto",
     "tiene_imagen": True,

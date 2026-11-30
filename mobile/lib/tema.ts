@@ -5,6 +5,7 @@
 export const colores = {
   fondo: '#FBF7EF', // arena
   superficie: '#FFFFFF',
+  fondoImagen: '#FFFFFF', // detrás de las imágenes (contain): las de fondo blanco no parecen un hueco
   primario: '#1F5C45', // helecho
   primarioOscuro: '#163F31', // títulos
   primarioClaro: '#E3EFE8', // chips activos y fondo de siluetas
@@ -27,13 +28,15 @@ export const colores = {
 
 export type NombreColor = keyof typeof colores;
 
-// Fuentes (SIL Open Font License), cargadas en app/_layout.tsx.
+// Fuentes (SIL Open Font License), cargadas en app/_layout.tsx. El cuerpo usa una copia derivada de
+// Atkinson Hyperlegible con el cero sin diagonal (mobile/assets/fuentes, ADR-0020): la original
+// dibuja «Ø» y no tiene una variante para quitarla.
 export const fuentes = {
   titulo: 'Nunito_800ExtraBold',
   tituloSemi: 'Nunito_700Bold',
-  cuerpo: 'AtkinsonHyperlegible_400Regular',
-  cuerpoNegrita: 'AtkinsonHyperlegible_700Bold',
-  cuerpoCursiva: 'AtkinsonHyperlegible_400Regular_Italic',
+  cuerpo: 'AtkinsonTaxodino_400Regular',
+  cuerpoNegrita: 'AtkinsonTaxodino_700Bold',
+  cuerpoCursiva: 'AtkinsonTaxodino_400Regular_Italic',
 } as const;
 
 // Escala tipográfica en puntos al 100 %; crece con el tamaño de letra del sistema.

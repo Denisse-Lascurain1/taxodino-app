@@ -69,6 +69,9 @@ def resumen(d: Dinosaurio) -> dict:
         "periodo_texto": texto_periodo(periodo, d.fuentes),
         "dieta_texto": texto_dieta(dieta, d.fuentes),
         "miniatura": (imagen.miniatura or imagen.url) if imagen else None,
+        "imagen_ancho": imagen.ancho if imagen else None,
+        "imagen_alto": imagen.alto if imagen else None,
+        "imagen_tipo": imagen.tipo if imagen else None,
         "silueta": grupo or "generica",
         "ficha_completa": ficha_completa(
             descripcion=d.descripcion,
@@ -175,6 +178,10 @@ def detalle(sesion: Session, dinosaurio_id: int, usuario: Usuario | None) -> Din
         imagen=ImagenSalida(
             url=imagen.url,
             miniatura=imagen.miniatura,
+            miniatura_grande=imagen.miniatura_grande,
+            ancho=imagen.ancho,
+            alto=imagen.alto,
+            tipo=imagen.tipo,
             autor=imagen.autor,
             licencia=imagen.licencia,
             url_fuente=imagen.url_fuente,
