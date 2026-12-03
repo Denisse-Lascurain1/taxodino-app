@@ -40,6 +40,10 @@ interface ValorSesion {
   cerrarSesion: (todas?: boolean) => Promise<void>;
   resolverConflictoGustos: (reemplazar: boolean) => Promise<void>;
   recargarUsuario: () => Promise<void>;
+  /** Tras editar el perfil: la API devuelve el usuario actualizado. */
+  actualizarUsuario: (usuario: Usuario) => void;
+  /** Cambia la contraseña: la API cierra las demás sesiones y da tokens nuevos para este teléfono. */
+  cambiarContrasena: (actual: string, nueva: string) => Promise<void>;
   descartarAvisoSesion: () => void;
 }
 
@@ -132,6 +136,10 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
         await cliente.invalidateQueries({ queryKey: ['privado', 'gustos'] });
       },
       recargarUsuario: async () => setUsuario(await api.perfil()),
+      actualizarUsuario: (nuevo) => setUsuario(nuevo),
+      cambiarContrasena: async (actual, nueva) => {
+        await iniciarSesionConTokens(await api.cambiarContrasena(actual, nueva));
+      },
       descartarAvisoSesion: () => setSesionPerdida(false),
     }),
     [estado, usuario, conflictoGustos, sesionPerdida, entrar, pasarAInvitado, cliente],

@@ -8,7 +8,7 @@ import { Texto } from './Texto';
 
 interface Props {
   titulo: string;
-  volverA?: '/bienvenida' | '/(auth)/login';
+  volverA?: '/bienvenida' | '/(auth)/login' | '/perfil';
 }
 
 /** Título de la pantalla con botón «Volver» (48×48) cuando hay a dónde volver. */

@@ -62,6 +62,15 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
   tarjeta o como en la ficha, con filtros por forma, tipo y tamaño.
 - `npm run dev` revisa los túneles cada 10 s y recrea el que falte (`expo start --android` borra el del
   8000), y avisa si la computadora estuvo suspendida.
+- App (grupo 4): Favoritos con carga continua, «jalar para actualizar», estados de carga, error y vacío
+  («Explorar dinosaurios»); se actualiza al marcar o quitar un favorito en la ficha. Sin cuenta explica
+  que los favoritos necesitan una y ofrece crearla o iniciar sesión.
+- App (grupo 4): Perfil completo con los datos de la cuenta, aviso de correo sin verificar («Reenviar
+  correo», con aviso de spam, y «Ya lo verifiqué»), editar gustos, y cerrar sesión en este teléfono o en
+  todos los dispositivos, con confirmación. Los datos se recargan al volver a la pestaña.
+- App (grupo 4): «Tus datos» para editar nombre y nombre de usuario (solo envía lo que cambió; el usuario
+  en uso se indica bajo su campo) y «Cambiar contraseña» (pide la actual; cierra las demás sesiones y
+  guarda los tokens nuevos de este teléfono en `expo-secure-store`).
 - API: campo `dieta_nota` en la ficha del dinosaurio; explica por qué falta la dieta cuando PBDB no la
   registra (nota propia para los sauropodomorfos tempranos). Actualización del ADR-0010 y sección
   «“Dieta desconocida” es un valor válido» en `docs/ml/index.md` para la v0.5.0.
