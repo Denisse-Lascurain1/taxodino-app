@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import Cuestionario from '@/app/cuestionario';
 import { ErrorApi } from '@/lib/api/errores';
@@ -10,6 +10,7 @@ const mockReplace = jest.fn();
 const mockBack = jest.fn();
 let mockParametros: Record<string, string> = {};
 let mockEstado = 'invitado';
+let mockUsuario: { nombre: string } | null = null;
 const mockApi = {
   grupos: jest.fn(async () => GRUPOS),
   dietas: jest.fn(async () => DIETAS),
@@ -24,7 +25,7 @@ jest.mock('expo-router', () => ({
   router: { replace: (r: unknown) => mockReplace(r), back: () => mockBack(), canGoBack: () => true },
   useLocalSearchParams: () => mockParametros,
 }));
-jest.mock('@/contexto/Sesion', () => ({ useSesion: () => ({ estado: mockEstado }) }));
+jest.mock('@/contexto/Sesion', () => ({ useSesion: () => ({ estado: mockEstado, usuario: mockUsuario }) }));
 jest.mock('@/lib/api/rutas', () => ({
   get api() {
     return mockApi;
@@ -40,16 +41,19 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockParametros = {};
   mockEstado = 'invitado';
+  mockUsuario = null;
   mockLocales.leer.mockResolvedValue(null);
   mockLocales.guardar.mockResolvedValue(undefined);
 });
 
 const marcar = (etiqueta: string) => fireEvent.press(screen.getByRole('checkbox', { name: etiqueta }));
+// El título lleva emoji en pantalla; el lector de pantalla (y la prueba) usa la etiqueta sin emoji.
+const PRIMERA = '¿Cuál es tu tipo de dino?';
 
 describe('Cuestionario', () => {
   it('pregunta grupo, dieta, periodo y región con las opciones de la API', async () => {
     await render(envolver(<Cuestionario />));
-    expect(await screen.findByText('¿Qué tipo de dinosaurios te gustan?')).toBeTruthy();
+    expect(await screen.findByLabelText(PRIMERA)).toBeTruthy();
     expect(screen.getByRole('checkbox', { name: 'Terópodo' })).toBeTruthy();
     expect(screen.getByRole('checkbox', { name: 'Herbívoro' })).toBeTruthy();
     expect(screen.getByRole('checkbox', { name: 'Cretácico Superior' })).toBeTruthy();
@@ -60,12 +64,17 @@ describe('Cuestionario', () => {
 
   it('invitado: guarda en el teléfono y va a Inicio', async () => {
     await render(envolver(<Cuestionario />));
-    await screen.findByText('¿Qué tipo de dinosaurios te gustan?');
+    await screen.findByLabelText(PRIMERA);
     await marcar('Terópodo');
     await marcar('Carnívoro');
     await marcar('Asia');
-    await fireEvent.press(screen.getByRole('button', { name: 'Guardar y continuar' }));
-    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/(tabs)'));
+    await fireEvent.press(screen.getByRole('button', { name: '¡Ver mis dinos!' }));
+    // Pantalla de éxito: no avanza sola; «¡Vámonos!» lleva a Inicio.
+    expect(await screen.findByLabelText('¡Listo! Ya sabemos qué te gusta')).toBeTruthy();
+    expect(screen.getByText('¡Listo! Ya sabemos qué te gusta\u00A0🦕')).toBeTruthy();
+    expect(mockReplace).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: '¡Vámonos!' }));
+    expect(mockReplace).toHaveBeenCalledWith('/(tabs)');
     expect(mockLocales.guardar).toHaveBeenCalledWith({
       grupo: ['teropodo'],
       dieta: ['Carnívoro'],
@@ -77,7 +86,7 @@ describe('Cuestionario', () => {
 
   it('«Saltar» va a Inicio sin guardar nada', async () => {
     await render(envolver(<Cuestionario />));
-    await screen.findByText('¿Qué tipo de dinosaurios te gustan?');
+    await screen.findByLabelText(PRIMERA);
     await fireEvent.press(screen.getByRole('button', { name: 'Saltar' }));
     expect(mockReplace).toHaveBeenCalledWith('/(tabs)');
     expect(mockLocales.guardar).not.toHaveBeenCalled();
@@ -85,7 +94,7 @@ describe('Cuestionario', () => {
 
   it('como máximo 5 por pregunta: el sexto queda deshabilitado', async () => {
     await render(envolver(<Cuestionario />));
-    await screen.findByText('¿Qué tipo de dinosaurios te gustan?');
+    await screen.findByLabelText(PRIMERA);
     for (const g of GRUPOS.slice(0, 5)) await marcar(g.nombre);
     const sexto = screen.getByRole('checkbox', { name: GRUPOS[5]!.nombre });
     expect(sexto.props.accessibilityState).toMatchObject({ disabled: true, checked: false });
@@ -99,8 +108,10 @@ describe('Cuestionario', () => {
     expect(await screen.findByText('Tus gustos')).toBeTruthy();
     expect(screen.getByRole('checkbox', { name: 'Ave primitiva' }).props.accessibilityState.checked).toBe(true);
     await marcar('Terópodo');
-    await fireEvent.press(screen.getByRole('button', { name: 'Guardar cambios' }));
-    await waitFor(() => expect(mockBack).toHaveBeenCalled());
+    await fireEvent.press(screen.getByRole('button', { name: '¡Guardar mis gustos!' }));
+    expect(await screen.findByLabelText('¡Listo! Guardamos tus nuevos gustos')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Volver al perfil' }));
+    expect(mockBack).toHaveBeenCalled();
     expect(mockApi.guardarGustos).toHaveBeenCalledWith({
       dieta: [],
       periodo: [],
@@ -109,12 +120,46 @@ describe('Cuestionario', () => {
     });
   });
 
+  it('con cuenta saluda con el primer nombre, en una línea, y anima con su nombre en la barra', async () => {
+    mockEstado = 'usuario';
+    mockUsuario = { nombre: 'Aidee Lascurain Hernández' };
+    await render(envolver(<Cuestionario />));
+    const saludo = await screen.findByLabelText('¡Hola, dino Aidee!');
+    expect(screen.getByText('¡Hola, dino Aidee!\u00A0🦖')).toBe(saludo);
+    // Un nombre largo no rompe el diseño: hasta 2 líneas y, si aun así no cabe, se corta con «…».
+    expect(saludo.props).toMatchObject({ numberOfLines: 2, ellipsizeMode: 'tail' });
+    // Ya tenía «Ave primitiva» guardado: 1 de 4.
+    expect(screen.getByText('1 de 4: ¡buen comienzo!')).toBeTruthy();
+    await marcar('Carnívoro');
+    expect(screen.getByText('2 de 4: ¡vas rugiendo!')).toBeTruthy();
+    await marcar('Asia');
+    expect(screen.getByText('3 de 4: ¡Ya casi, dino Aidee!')).toBeTruthy();
+    expect(screen.getByTestId('progreso-cuestionario').props.accessibilityValue).toMatchObject({ now: 3, max: 4 });
+    expect(screen.getByText('Elige hasta 5 en cada pregunta. Se guarda en tu cuenta.')).toBeTruthy();
+  });
+
+  it('invitado: saludo de futuro paleontólogo y barra sin nombre', async () => {
+    await render(envolver(<Cuestionario />));
+    expect(await screen.findByLabelText('¡Hola, futuro paleontólogo!')).toBeTruthy();
+    const saludo = screen.getByText('¡Hola, futuro paleontólogo!\u00A0🦖');
+    expect(saludo.props).toMatchObject({ numberOfLines: 2, ellipsizeMode: 'tail' });
+    expect(screen.getByText('Responde esta dino encuesta y te recomendaremos los dinosaurios perfectos para ti.')).toBeTruthy();
+    expect(screen.getByText('0 de 4: ¡empecemos a excavar!')).toBeTruthy();
+    expect(screen.getByLabelText('¿Qué comían tus dinos favoritos?')).toBeTruthy();
+    await marcar('Terópodo');
+    await marcar('Carnívoro');
+    await marcar('Asia');
+    expect(screen.getByText('3 de 4: ¡Ya casi!')).toBeTruthy();
+    expect(screen.queryByText(/dino Aidee/)).toBeNull();
+    expect(screen.getByText('Elige hasta 5 en cada pregunta. Se guarda en este teléfono.')).toBeTruthy();
+  });
+
   it('si los catálogos no cargan ofrece «Reintentar»', async () => {
     mockApi.grupos.mockRejectedValueOnce(new ErrorApi('sin_conexion', 'No hay conexión a internet.'));
     await render(envolver(<Cuestionario />));
     expect(await screen.findByText('Sin conexión')).toBeTruthy();
     mockApi.grupos.mockResolvedValueOnce(GRUPOS);
     await fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
-    expect(await screen.findByText('¿Qué tipo de dinosaurios te gustan?')).toBeTruthy();
+    expect(await screen.findByLabelText(PRIMERA)).toBeTruthy();
   });
 });

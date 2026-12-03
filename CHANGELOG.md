@@ -87,6 +87,12 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
   categoría sigue siendo «Carnívoro».
 - App: la ficha ya no oculta la dieta cuando falta; muestra «Dieta: Sin datos confiables» y la nota de
   `dieta_nota`. La dieta sigue vacía en la base: no se infiere por el grupo.
+- App: cuestionario de gustos más amigable, solo en textos y diseño (las respuestas se guardan igual):
+  saludo con el primer nombre («¡Hola, dino Aidee!») o «¡Hola, futuro paleontólogo!» para invitados,
+  hasta en 2 líneas; silueta en el encabezado; barra de progreso con frases según las preguntas
+  respondidas; cada pregunta en una tarjeta numerada; botón «¡Ver mis dinos!» y pantalla de éxito con
+  «¡Vámonos!». Los emojis no los lee el lector de pantalla. La ayuda de Dieta dice «Según lo que
+  registra la Paleobiology Database.».
 
 ### Corregido
 
