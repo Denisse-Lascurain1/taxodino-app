@@ -106,6 +106,10 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
   (recargar la app) y `l` (ver el log).
 - `npm run dev` y el diagnóstico ya no se quedan colgados si el servicio de adb no responde: le dan 15 s,
   y `npm run dev` lo reinicia.
+- Pruebas de la app: un archivo corrido solo (`npx jest tests/x.test.tsx`) ya no se queda unos 5 min
+  esperando antes de salir; el `QueryClient` de las pruebas usa `gcTime: Infinity` para que TanStack
+  Query no deje el temporizador de limpieza del caché. También desaparece el aviso «A worker process
+  has failed to exit gracefully» al correr todas.
 
 - Texto con doble codificación UTF-8 en `mobile/package.json` y en la migración `0001`.
 - Los archivos Markdown generados por `construir_catalogo.py` se escriben con LF también en Windows.

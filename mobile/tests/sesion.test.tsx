@@ -42,7 +42,10 @@ jest.mock('@/lib/almacenLocal', () => {
 });
 
 function envoltorio({ children }: { children: ReactNode }) {
-  const cliente = new QueryClient();
+  // Sin temporizador de limpieza del caché, para que Jest pueda salir (ver utilidades.tsx).
+  const cliente = new QueryClient({
+    defaultOptions: { queries: { gcTime: Infinity }, mutations: { gcTime: Infinity } },
+  });
   return (
     <QueryClientProvider client={cliente}>
       <ProveedorSesion>{children}</ProveedorSesion>

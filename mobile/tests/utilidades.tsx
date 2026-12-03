@@ -9,10 +9,15 @@ export const METRICAS = {
   insets: { top: 47, left: 0, right: 0, bottom: 34 },
 };
 
+// gcTime: Infinity evita el temporizador de 5 min con el que TanStack limpia el caché al desmontar:
+// con un solo archivo de pruebas, Jest se quedaba esperándolo antes de salir.
+export const OPCIONES_PRUEBA = {
+  queries: { retry: false, gcTime: Infinity },
+  mutations: { retry: false, gcTime: Infinity },
+} as const;
+
 export function envolver(hijo: ReactNode) {
-  const cliente = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
+  const cliente = new QueryClient({ defaultOptions: OPCIONES_PRUEBA });
   return (
     <SafeAreaProvider initialMetrics={METRICAS}>
       <QueryClientProvider client={cliente}>{hijo}</QueryClientProvider>
