@@ -2071,6 +2071,17 @@
             ],
             "title": "Fuente Descripcion"
           },
+          "dieta_nota": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dieta Nota"
+          },
           "medidas": {
             "$ref": "#/components/schemas/Medidas"
           },
@@ -2172,6 +2183,7 @@
           "especies",
           "descripcion",
           "fuente_descripcion",
+          "dieta_nota",
           "medidas",
           "descubridor",
           "anio_descubrimiento",

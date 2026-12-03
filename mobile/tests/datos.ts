@@ -53,6 +53,7 @@ export const TREX: DinosaurioDetalle = {
   especie_tipo: null,
   especies: ['Tyrannosaurus mcraeensis', 'Tyrannosaurus rex'],
   descripcion: 'Tyrannosaurus es un género de dinosaurios terópodos.',
+  dieta_nota: null,
   fuente_descripcion: 'Wikipedia en español (CC BY-SA 4.0): https://es.wikipedia.org/wiki/Tyrannosaurus',
   medidas: { longitud_m: 12, peso_kg: 8000, altura_m: null },
   descubridor: 'Osborn',

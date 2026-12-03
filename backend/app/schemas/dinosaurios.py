@@ -66,6 +66,8 @@ class DinosaurioDetalle(DinosaurioResumen):
     especies: list[str]  # especies válidas del género según PBDB
     descripcion: str | None
     fuente_descripcion: str | None
+    # Solo si no hay dieta: por qué falta. La app muestra «Dieta: Sin datos confiables» y esta nota.
+    dieta_nota: str | None
     medidas: Medidas  # solo se muestran las que existen
     descubridor: str | None
     anio_descubrimiento: int | None

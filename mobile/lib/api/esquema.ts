@@ -603,6 +603,8 @@ export interface components {
             descripcion: string | null;
             /** Fuente Descripcion */
             fuente_descripcion: string | null;
+            /** Dieta Nota */
+            dieta_nota: string | null;
             medidas: components["schemas"]["Medidas"];
             /** Descubridor */
             descubridor: string | null;

@@ -17,5 +17,12 @@
       "https://www.wikidata.org/wiki/Q18511081",
       "https://es.wikipedia.org/wiki/Balaur_bondoc"
     ]
+  },
+  "Supersaurus": {
+    "imagen": {
+      "archivo": "James A. Jensen.jpg",
+      "motivo": "Es una foto del paleontólogo James A. Jensen, que lo describió, no del dinosaurio. Revisada por la usuaria el 2026-12-01."
+    },
+    "evidencia": ["https://commons.wikimedia.org/wiki/File:James_A._Jensen.jpg"]
   }
 }

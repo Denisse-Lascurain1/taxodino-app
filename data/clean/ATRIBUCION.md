@@ -9,7 +9,7 @@ La app móvil tendrá una pantalla de **Créditos y fuentes** que muestra esta a
 | [Paleobiology Database](https://paleobiodb.org) (PBDB) | Lista de géneros, clasificación, periodo, dieta, autoría del nombre y 6445 registros fósiles | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es) | Enlace a la ficha del taxón en `dinosaurios.fuentes` y en cada curiosidad |
 | [Wikidata](https://www.wikidata.org) | Identificadores, medidas, imagen principal y países | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.es) | No exige atribución; se guarda el ítem de origen en `dinosaurios.fuentes` |
 | [Wikipedia en español](https://es.wikipedia.org) | 1349 descripciones (resumen del artículo) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es) | Enlace al artículo en `fuente_descripcion`. Las descripciones son obra derivada y se comparten con la misma licencia |
-| [Wikimedia Commons](https://commons.wikimedia.org) | 1168 imágenes | La de cada archivo (abajo) | Autor, licencia y página del archivo en `imagenes.csv` |
+| [Wikimedia Commons](https://commons.wikimedia.org) | 1167 imágenes | La de cada archivo (abajo) | Autor, licencia y página del archivo en `imagenes.csv` |
 | [Natural Earth](https://www.naturalearthdata.com) | Contornos de los países del mapa de la app (Admin 0 Countries 1:110m, `mobile/assets/mapa/paises.json`) | Dominio público | Se cita en el mapa y en Créditos; las fronteras siguen los criterios de Natural Earth |
 
 ## Licencias de las imágenes
@@ -21,7 +21,7 @@ La app móvil tendrá una pantalla de **Créditos y fuentes** que muestra esta a
 | CC BY 4.0 | 201 |
 | CC BY 3.0 | 110 |
 | CC BY 2.5 | 74 |
-| Public domain | 67 |
+| Public domain | 66 |
 | CC BY 2.0 | 57 |
 | CC0 | 37 |
 | CC BY-SA 2.0 | 34 |

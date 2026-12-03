@@ -1,6 +1,6 @@
 # Reporte de limpieza del catálogo
 
-Generado el 2026-11-29 por `data/scripts/construir_catalogo.py` (ADR-0008).
+Generado el 2026-12-01 por `data/scripts/construir_catalogo.py` (ADR-0008).
 
 ## Resumen
 
@@ -25,7 +25,7 @@ Generado el 2026-11-29 por `data/scripts/construir_catalogo.py` (ADR-0008).
 |---|---|---|
 | Total de dinosaurios | 1349 | |
 | Descripción en español | 1349 (100 %) | Wikipedia ES (resumen) |
-| Imagen libre | 1168 (87 %) | Wikidata P18 + Commons |
+| Imagen libre | 1167 (87 %) | Wikidata P18 + Commons |
 | Clado (grupo) | 1338 (99 %) | PBDB |
 | Periodo | 1290 (96 %) | PBDB (primera aparición) |
 | — sin época única: se muestra «Entre … y …» | 43 (3 %) | PBDB (`fuentes.periodo.entre`) |
@@ -39,8 +39,8 @@ Generado el 2026-11-29 por `data/scripts/construir_catalogo.py` (ADR-0008).
 | Longitud | 314 (23 %) | Wikidata (P2043) |
 | Peso | 65 (5 %) | Wikidata (P2067) |
 | Altura | 23 (2 %) | Wikidata (P2048) |
-| **Ficha básica completa** | **1064 (79 %)** | |
-| **Ficha completa** | **280 (21 %)** | |
+| **Ficha básica completa** | **1063 (79 %)** | |
+| **Ficha completa** | **279 (21 %)** | |
 
 - **Ficha básica completa:** descripción en español, imagen libre, clado, periodo y dieta.
 - **Ficha completa:** lo anterior y al menos una medida (longitud, peso o altura).
@@ -68,6 +68,7 @@ Los campos sin dato quedan **vacíos**; nunca se rellenan. Sin imagen libre, la 
 
 - *Changchunsaurus*: se conserva pese a «Taxón de forma (p. ej. oogénero: huevos)»
 - *Balaur*: artículo «Balaur bondoc»
+- *Supersaurus*: imagen «James A. Jensen.jpg» reemplazada por la silueta (Es una foto del paleontólogo James A. Jensen, que lo describió, no del dinosaurio. Revisada por la usuaria el 2026-12-01.)
 
 Las excepciones, con su motivo y evidencia, están en `data/scripts/excepciones.json`.
 

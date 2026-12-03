@@ -42,6 +42,25 @@ def texto_dieta(dieta: str | None, fuentes: dict[str, Any] | None) -> str | None
     return f"{dieta} ({detalle}; inferida por su grupo)" if inferida else f"{dieta} ({detalle})"
 
 
+NOTA_SIN_DIETA = (
+    "La Paleobiology Database no registra su dieta, ni la de ningún grupo al que pertenece."
+)
+NOTA_SIN_DIETA_SAUROPODOMORFO = (
+    "Para los primeros sauropodomorfos se discute si eran herbívoros u omnívoros; la Paleobiology "
+    "Database no registra su dieta."
+)
+
+
+def nota_dieta(dieta: str | None, grupo: str | None) -> str | None:
+    """Nota de la ficha cuando no hay dieta.
+
+    La app muestra «Dieta: Sin datos confiables» y esta nota en lugar de ocultar el campo. La dieta
+    sigue vacía: no se infiere ni se toma de fuentes sin referencia."""
+    if dieta:
+        return None
+    return NOTA_SIN_DIETA_SAUROPODOMORFO if grupo == "sauropodomorfo" else NOTA_SIN_DIETA
+
+
 def ficha_completa(
     *,
     descripcion: str | None,

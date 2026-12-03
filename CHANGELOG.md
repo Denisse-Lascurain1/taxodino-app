@@ -62,6 +62,9 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
   tarjeta o como en la ficha, con filtros por forma, tipo y tamaño.
 - `npm run dev` revisa los túneles cada 10 s y recrea el que falte (`expo start --android` borra el del
   8000), y avisa si la computadora estuvo suspendida.
+- API: campo `dieta_nota` en la ficha del dinosaurio; explica por qué falta la dieta cuando PBDB no la
+  registra (nota propia para los sauropodomorfos tempranos). Actualización del ADR-0010 y sección
+  «“Dieta desconocida” es un valor válido» en `docs/ml/index.md` para la v0.5.0.
 
 ### Cambiado
 
@@ -73,9 +76,14 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 - App: el texto usa una copia de Atkinson Hyperlegible con el cero sin diagonal (ADR-0020).
 - API: «Carnívoro (insectívoro)» o «Carnívoro (piscívoro e insectívoro)» cuando PBDB lo precisa; la
   categoría sigue siendo «Carnívoro».
+- App: la ficha ya no oculta la dieta cuando falta; muestra «Dieta: Sin datos confiables» y la nota de
+  `dieta_nota`. La dieta sigue vacía en la base: no se infiere por el grupo.
 
 ### Corregido
 
+- *Supersaurus* ya no muestra la foto del paleontólogo James A. Jensen, que lo describió:
+  excepción `imagen` en `data/scripts/excepciones.json`; usa la silueta de su grupo. `data/clean`
+  regenerado.
 - `npm run dev` no reconocía que Metro estaba listo (en PowerShell 5.1 la respuesta de `/status` llega como
   bytes) y cerraba la API a los 3 minutos. Ahora la salida de Expo se guarda en `mobile/.expo-dev.log`, se
   detectan sus preguntas (puerto ocupado, actualizar Expo Go, iniciar sesión) con qué contestar, y si Metro

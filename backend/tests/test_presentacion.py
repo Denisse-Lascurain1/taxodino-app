@@ -1,6 +1,19 @@
 """Pruebas de cómo se muestran los datos incompletos o inferidos (ADR-0010)."""
 
-from app.services.presentacion import ficha_completa, texto_dieta, texto_periodo
+from app.services.presentacion import (
+    NOTA_SIN_DIETA,
+    NOTA_SIN_DIETA_SAUROPODOMORFO,
+    ficha_completa,
+    nota_dieta,
+    texto_dieta,
+    texto_periodo,
+)
+
+
+def test_nota_sin_dieta() -> None:
+    assert nota_dieta("Herbívoro", "sauropodomorfo") is None
+    assert nota_dieta(None, "sauropodomorfo") == NOTA_SIN_DIETA_SAUROPODOMORFO
+    assert nota_dieta(None, None) == NOTA_SIN_DIETA  # p. ej. Herrerasaurus, sin grupo
 
 
 def test_periodo_unico() -> None:

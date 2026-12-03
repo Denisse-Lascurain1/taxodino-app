@@ -42,7 +42,7 @@ from app.schemas.dinosaurios import (
     PaisHallazgo,
     ResultadoBusqueda,
 )
-from app.services.presentacion import ficha_completa, texto_dieta, texto_periodo
+from app.services.presentacion import ficha_completa, nota_dieta, texto_dieta, texto_periodo
 
 Orden = Literal["nombre", "antiguedad"]
 NO_ENCONTRADO = "Dinosaurio no encontrado."
@@ -172,6 +172,9 @@ def detalle(sesion: Session, dinosaurio_id: int, usuario: Usuario | None) -> Din
         especies=list(d.especies or []),
         descripcion=d.descripcion,
         fuente_descripcion=d.fuente_descripcion,
+        dieta_nota=nota_dieta(
+            d.dieta.nombre if d.dieta else None, str(d.grupo) if d.grupo else None
+        ),
         medidas=Medidas(longitud_m=d.longitud_m, peso_kg=d.peso_kg, altura_m=d.altura_m),
         descubridor=d.descubridor,
         anio_descubrimiento=d.anio_descubrimiento,

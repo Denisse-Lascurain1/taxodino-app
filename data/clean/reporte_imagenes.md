@@ -1,12 +1,12 @@
 # Reporte de imágenes
 
-Generado el 2026-11-29 por `data/scripts/construir_catalogo.py` (ADR-0019). Imágenes libres de Commons en el catálogo: **1168**.
+Generado el 2026-12-01 por `data/scripts/construir_catalogo.py` (ADR-0019). Imágenes libres de Commons en el catálogo: **1167**.
 
 ## Forma
 
 | Orientación | Imágenes | Cómo se muestran |
 |---|---|---|
-| Horizontal (ancho ≥ 1,2 × alto) | 913 (78 %) | Ocupan todo el ancho |
+| Horizontal (ancho ≥ 1,2 × alto) | 912 (78 %) | Ocupan todo el ancho |
 | Cuadrada | 144 (12 %) | En la ficha, más altas, sin deformarse |
 | Vertical (alto ≥ 1,2 × ancho) | 111 (10 %) | En la ficha, más altas (con tope), sin deformarse |
 | Sin medidas | 0 (0 %) | Recuadro fijo |
@@ -15,15 +15,15 @@ Siempre se muestran completas (sin recortar), centradas sobre un fondo blanco.
 
 ## Tamaño
 
-- **Muy pequeñas** (lado mayor < 600 px, sin contar SVG): 53 (5 %) — *Acrotholus*, *Agnosphitys*, *Ambopteryx*, *Archaeorhynchus*, *Banji*, *Baptornis*, *Bauxitornis*, *Bistahieversor*, *Blikanasaurus*, *Cathartesaura*…
-- Más angostas que la miniatura de lista (960 px; se usa el original): 254 (22 %)
-- Formatos: jpeg 721, png 402, svg+xml 32, tiff 8, webp 4, gif 1
+- **Muy pequeñas** (lado mayor < 600 px, sin contar SVG): 52 (4 %) — *Acrotholus*, *Agnosphitys*, *Ambopteryx*, *Archaeorhynchus*, *Banji*, *Baptornis*, *Bauxitornis*, *Bistahieversor*, *Blikanasaurus*, *Cathartesaura*…
+- Más angostas que la miniatura de lista (960 px; se usa el original): 253 (22 %)
+- Formatos: jpeg 720, png 402, svg+xml 32, tiff 8, webp 4, gif 1
 
 ## Tipo según las categorías de Commons
 
 | Tipo | Imágenes | Ejemplos |
 |---|---|---|
-| Fósil (fotos de fósiles, esqueletos montados, huesos) | 444 (38 %) | *Abelisaurus*, *Abrosaurus*, *Acristavus*, *Acrocanthosaurus*, *Aepyornithomimus*, *Afrovenator*… |
+| Fósil (fotos de fósiles, esqueletos montados, huesos) | 443 (38 %) | *Abelisaurus*, *Abrosaurus*, *Acristavus*, *Acrocanthosaurus*, *Aepyornithomimus*, *Afrovenator*… |
 | Ilustración (reconstrucción en vida, paleoarte) | 484 (41 %) | *Aardonyx*, *Abditosaurus*, *Abrictosaurus*, *Abydosaurus*, *Acantholipan*, *Achelousaurus*… |
 | Diagrama (esqueleto reconstruido, material conocido, comparación de tamaño) | 154 (13 %) | *Abdarainurus*, *Achillobator*, *Aerosteon*, *Agnosphitys*, *Ahvaytum*, *Ajkaceratops*… |
 | Modelo (escultura o réplica en un museo o parque) | 14 (1 %) | *Atlascopcosaurus*, *Daxiatitan*, *Eustreptospondylus*, *Fukuisaurus*, *Huanghetitan*, *Iberomesornis*… |
@@ -108,7 +108,6 @@ Candidatas a no usarse en la app (mapas y muy pequeñas). Revísalas en la «Gal
 - *Spinops*: [Spinops NT.jpg](https://commons.wikimedia.org/wiki/File:Spinops_NT.jpg) (500×343 px, ilustracion)
 - *Spinostropheus*: [Spinostropheus NT.png](https://commons.wikimedia.org/wiki/File:Spinostropheus_NT.png) (583×247 px, ilustracion)
 - *Staurikosaurus*: [Staurikosaurus DB.jpg](https://commons.wikimedia.org/wiki/File:Staurikosaurus_DB.jpg) (550×335 px, ilustracion)
-- *Supersaurus*: [James A. Jensen.jpg](https://commons.wikimedia.org/wiki/File:James_A._Jensen.jpg) (564×450 px, fosil)
 - *Tendaguria*: [Tendaguria anterior dorsal vertebra.png](https://commons.wikimedia.org/wiki/File:Tendaguria_anterior_dorsal_vertebra.png) (435×231 px, fosil)
 - *Xenoceratops*: [Xenoceratops NT small.jpg](https://commons.wikimedia.org/wiki/File:Xenoceratops_NT_small.jpg) (496×369 px, ilustracion)
 - *Xenotarsosaurus*: [Xenotarsosaurus lower leg.jpg](https://commons.wikimedia.org/wiki/File:Xenotarsosaurus_lower_leg.jpg) (213×433 px, sin tipo)

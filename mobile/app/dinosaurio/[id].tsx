@@ -78,7 +78,8 @@ function Ficha({ d, clave }: { d: DinosaurioDetalle; clave: readonly unknown[] }
   const datos = [
     d.grupo_nombre && { etiqueta: 'Grupo', valor: d.grupo_nombre },
     d.periodo_texto && { etiqueta: 'Periodo', valor: d.periodo_texto },
-    d.dieta_texto && { etiqueta: 'Dieta', valor: d.dieta_texto },
+    // Sin dieta no se oculta el campo: se dice que no hay datos confiables (ADR-0010, actualización).
+    { etiqueta: 'Dieta', valor: d.dieta_texto ?? 'Sin datos confiables' },
     ...medidasVisibles(d.medidas),
     d.descubridor && {
       etiqueta: 'Descrito por',
@@ -127,13 +128,16 @@ function Ficha({ d, clave }: { d: DinosaurioDetalle; clave: readonly unknown[] }
         </Texto>
       ) : null}
 
-      {datos.length ? (
-        <View style={estilos.datos}>
-          {datos.map((x) => (
-            <Dato key={x.etiqueta} etiqueta={x.etiqueta} valor={x.valor} />
-          ))}
-        </View>
-      ) : null}
+      <View style={estilos.datos}>
+        {datos.map((x) => (
+          <Dato key={x.etiqueta} etiqueta={x.etiqueta} valor={x.valor} />
+        ))}
+        {d.dieta_nota ? (
+          <Texto variante="pequeno" color="textoSecundario" style={estilos.notaDatos}>
+            Dieta: {d.dieta_nota}
+          </Texto>
+        ) : null}
+      </View>
 
       {d.descripcion ? (
         <Seccion titulo="Descripción">
@@ -249,6 +253,7 @@ const estilos = StyleSheet.create({
     borderColor: colores.bordeSuave,
   },
   dato: { minWidth: '40%', flexGrow: 1, gap: 2 },
+  notaDatos: { width: '100%' },
   seccion: { gap: espacio.s },
   curiosidad: { gap: 2, paddingLeft: espacio.m, borderLeftWidth: 3, borderLeftColor: colores.secundario },
   pais: {

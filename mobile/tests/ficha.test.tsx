@@ -59,6 +59,17 @@ describe('Ficha del dinosaurio', () => {
     expect(screen.queryByText('Altura')).toBeNull();
   });
 
+  it('sin dieta dice «Sin datos confiables» con la nota, en lugar de ocultar el campo', async () => {
+    mockApi.dinosaurio.mockResolvedValue({
+      ...TREX,
+      dieta_texto: null,
+      dieta_nota: 'Para los primeros sauropodomorfos se discute si eran herbívoros u omnívoros.',
+    });
+    await render(envolver(<PantallaFicha />));
+    expect(await screen.findByLabelText('Dieta: Sin datos confiables')).toBeTruthy();
+    expect(screen.getByText(/se discute si eran herbívoros u omnívoros/)).toBeTruthy();
+  });
+
   it('sin imagen libre usa la silueta y lo explica', async () => {
     mockApi.dinosaurio.mockResolvedValue({ ...TREX, imagen: null, miniatura: null });
     await render(envolver(<PantallaFicha />));
