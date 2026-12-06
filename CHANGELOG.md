@@ -77,6 +77,11 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 - API: `GET /v1/favoritos` acepta `orden` (`reciente`, por defecto, o `nombre`) y `grupo`; el total
   cuenta solo los del grupo. Nueva ruta `GET /v1/favoritos/grupos` con los grupos presentes en los
   favoritos del usuario y cuántos hay de cada uno, para los filtros de la pantalla Favoritos.
+- App: Favoritos en cuadrícula de dos columnas con contador, orden «Más recientes» o «A–Z» y filtro por
+  los grupos que hay en la colección (los resuelve la API). La estrella de cada tarjeta (48 pt) quita el
+  favorito con un aviso «Deshacer» de 8 s que se anuncia al lector de pantalla: el envío a la API espera a
+  que pase el tiempo, se quite otro o se salga de la pestaña, así que deshacer conserva la fecha. Nuevo
+  estado vacío «Tu colección de dinos está vacía» con «Explorar dinosaurios» y «Buscar».
 
 ### Cambiado
 
