@@ -79,6 +79,15 @@ class DinosaurioDetalle(DinosaurioResumen):
     mi_estado: MiEstado | None  # solo con sesión iniciada
 
 
+class GrupoFavorito(BaseModel):
+    """Grupo presente en los favoritos del usuario, para filtrar la lista."""
+
+    valor: str
+    nombre: str
+    silueta: str
+    favoritos: int
+
+
 class ResultadoBusqueda(DinosaurioResumen):
     puntuacion: float
 

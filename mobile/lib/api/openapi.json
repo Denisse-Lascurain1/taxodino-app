@@ -1406,6 +1406,7 @@
           "señales"
         ],
         "summary": "Mis favoritos",
+        "description": "Los más recientes primero (`reciente`) o de la A a la Z (`nombre`); `grupo` filtra.",
         "operationId": "favoritos_v1_favoritos_get",
         "security": [
           {
@@ -1434,6 +1435,36 @@
               "minimum": 1,
               "default": 20,
               "title": "Por Pagina"
+            }
+          },
+          {
+            "name": "orden",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "reciente",
+                "nombre"
+              ],
+              "type": "string",
+              "default": "reciente",
+              "title": "Orden"
+            }
+          },
+          {
+            "name": "grupo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Grupo"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Grupo"
             }
           }
         ],
@@ -1469,6 +1500,47 @@
             }
           }
         }
+      }
+    },
+    "/v1/favoritos/grupos": {
+      "get": {
+        "tags": [
+          "señales"
+        ],
+        "summary": "Grupos de mis favoritos",
+        "description": "Grupos que aparecen en mis favoritos, con cuántos hay de cada uno (para filtrar).",
+        "operationId": "grupos_de_favoritos_v1_favoritos_grupos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GrupoFavorito"
+                  },
+                  "type": "array",
+                  "title": "Response Grupos De Favoritos V1 Favoritos Grupos Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/v1/favoritos/{dinosaurio_id}": {
@@ -2402,6 +2474,35 @@
         ],
         "title": "Grupo",
         "description": "Grupo del dinosaurio, derivado de la clasificación de PBDB. Define su silueta."
+      },
+      "GrupoFavorito": {
+        "properties": {
+          "valor": {
+            "type": "string",
+            "title": "Valor"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "silueta": {
+            "type": "string",
+            "title": "Silueta"
+          },
+          "favoritos": {
+            "type": "integer",
+            "title": "Favoritos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "valor",
+          "nombre",
+          "silueta",
+          "favoritos"
+        ],
+        "title": "GrupoFavorito",
+        "description": "Grupo presente en los favoritos del usuario, para filtrar la lista."
       },
       "GrupoSalida": {
         "properties": {

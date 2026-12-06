@@ -33,7 +33,8 @@ el esquema OpenAPI a `docs/api/vX.Y.Z/openapi.json`.
 | GET | `/v1/dinosaurios/{id}` | Opcional | Ficha; con sesión incluye `mi_estado` |
 | PUT, DELETE | `/v1/dinosaurios/{id}/me-gusta` | Sí | Marcar o quitar «me gusta» |
 | PUT, DELETE | `/v1/dinosaurios/{id}/no-me-interesa` | Sí | Marcar o quitar «no me interesa» |
-| GET | `/v1/favoritos` | Sí | Mis favoritos, paginados |
+| GET | `/v1/favoritos?orden=&grupo=` | Sí | Mis favoritos, paginados: `reciente` (por defecto) o `nombre`, y un grupo opcional |
+| GET | `/v1/favoritos/grupos` | Sí | Grupos presentes en mis favoritos, con cuántos hay (para filtrar) |
 | PUT, DELETE | `/v1/favoritos/{id}` | Sí | Agregar o quitar un favorito |
 | POST | `/v1/interacciones` | Sí | Registrar una vista o una búsqueda |
 | GET | `/v1/catalogos/grupos` | No | Grupos con nombre, silueta y conteo |

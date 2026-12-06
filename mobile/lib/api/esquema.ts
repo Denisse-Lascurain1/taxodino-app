@@ -439,8 +439,31 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Mis favoritos */
+        /**
+         * Mis favoritos
+         * @description Los más recientes primero (`reciente`) o de la A a la Z (`nombre`); `grupo` filtra.
+         */
         get: operations["favoritos_v1_favoritos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/favoritos/grupos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Grupos de mis favoritos
+         * @description Grupos que aparecen en mis favoritos, con cuántos hay de cada uno (para filtrar).
+         */
+        get: operations["grupos_de_favoritos_v1_favoritos_grupos_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -680,6 +703,20 @@ export interface components {
          * @enum {string}
          */
         Grupo: "teropodo" | "ave" | "sauropodomorfo" | "ornitopodo" | "ceratopsio" | "paquicefalosaurio" | "estegosaurio" | "anquilosaurio" | "ornitisquio_basal";
+        /**
+         * GrupoFavorito
+         * @description Grupo presente en los favoritos del usuario, para filtrar la lista.
+         */
+        GrupoFavorito: {
+            /** Valor */
+            valor: string;
+            /** Nombre */
+            nombre: string;
+            /** Silueta */
+            silueta: string;
+            /** Favoritos */
+            favoritos: number;
+        };
         /** GrupoSalida */
         GrupoSalida: {
             /** Valor */
@@ -2037,6 +2074,8 @@ export interface operations {
             query?: {
                 pagina?: number;
                 por_pagina?: number;
+                orden?: "reciente" | "nombre";
+                grupo?: components["schemas"]["Grupo"] | null;
             };
             header?: never;
             path?: never;
@@ -2069,6 +2108,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    grupos_de_favoritos_v1_favoritos_grupos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GrupoFavorito"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
         };

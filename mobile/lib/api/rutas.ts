@@ -7,6 +7,7 @@ import type {
   DinosaurioResumen,
   EstadoServidor,
   GrupoCatalogo,
+  GrupoFavorito,
   Gustos,
   Pagina,
   PaisCatalogo,
@@ -24,6 +25,11 @@ export interface FiltrosCatalogo {
   pais?: string;
   continente?: string;
   orden?: 'nombre' | 'antiguedad';
+}
+
+export interface FiltrosFavoritos {
+  orden?: 'reciente' | 'nombre';
+  grupo?: string;
 }
 
 export const api = {
@@ -92,11 +98,13 @@ export const api = {
     peticion<Gustos>('/perfil/gustos', { metodo: 'PUT', cuerpo: gustos, autenticacion: 'requerida' }),
 
   // Señales
-  favoritos: (pagina: number, porPagina = 20) =>
+  favoritos: (pagina: number, porPagina = 20, filtros: FiltrosFavoritos = {}) =>
     peticion<Pagina<DinosaurioResumen>>('/favoritos', {
-      consulta: { pagina, por_pagina: porPagina },
+      consulta: { pagina, por_pagina: porPagina, ...filtros },
       autenticacion: 'requerida',
     }),
+  gruposFavoritos: () =>
+    peticion<GrupoFavorito[]>('/favoritos/grupos', { autenticacion: 'requerida' }),
   senal: (
     tipo: 'favorito' | 'me-gusta' | 'no-me-interesa',
     dinosaurioId: number,

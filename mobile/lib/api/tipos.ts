@@ -11,6 +11,7 @@ export type Recomendacion = E['Recomendacion'];
 export type MiEstado = E['MiEstado'];
 export type Pagina<T> = { elementos: T[]; total: number; pagina: number; por_pagina: number };
 export type GrupoCatalogo = E['GrupoSalida'];
+export type GrupoFavorito = E['GrupoFavorito'];
 export type PeriodoCatalogo = E['PeriodoSalida'];
 export type DietaCatalogo = E['DietaSalida'];
 export type PaisCatalogo = E['PaisSalida'];

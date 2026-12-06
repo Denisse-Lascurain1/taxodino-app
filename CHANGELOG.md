@@ -74,6 +74,9 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 - API: campo `dieta_nota` en la ficha del dinosaurio; explica por qué falta la dieta cuando PBDB no la
   registra (nota propia para los sauropodomorfos tempranos). Actualización del ADR-0010 y sección
   «“Dieta desconocida” es un valor válido» en `docs/ml/index.md` para la v0.5.0.
+- API: `GET /v1/favoritos` acepta `orden` (`reciente`, por defecto, o `nombre`) y `grupo`; el total
+  cuenta solo los del grupo. Nueva ruta `GET /v1/favoritos/grupos` con los grupos presentes en los
+  favoritos del usuario y cuántos hay de cada uno, para los filtros de la pantalla Favoritos.
 
 ### Cambiado
 
