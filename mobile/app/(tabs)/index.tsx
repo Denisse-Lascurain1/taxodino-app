@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Boton } from '@/components/Boton';
 import { Chip } from '@/components/Chip';
 import { EstadoCarga, EstadoError, EstadoVacio } from '@/components/Estados';
+import { TarjetaDinoEncuesta } from '@/components/TarjetaDinoEncuesta';
 import { TarjetaDinosaurio } from '@/components/TarjetaDinosaurio';
 import { Texto } from '@/components/Texto';
 import { useSesion } from '@/contexto/Sesion';
@@ -16,6 +17,9 @@ import { useRecomendaciones } from '@/hooks/useRecomendaciones';
 import type { FiltrosCatalogo } from '@/lib/api/rutas';
 import { colores, espacio, radio } from '@/lib/tema';
 
+// Desde Inicio: al terminar regresa aquí, con los textos de la encuesta («¡Ver mis dinos!»).
+const abrirEncuesta = () => router.push({ pathname: '/cuestionario', params: { desde: 'inicio' } });
+
 function SeccionGustos() {
   const recomendaciones = useRecomendaciones();
   const datos = recomendaciones.data;
@@ -23,21 +27,34 @@ function SeccionGustos() {
 
   return (
     <View style={estilos.seccion} accessibilityLabel="Según tus gustos">
-      <View style={estilos.filaTitulo}>
+      {/* Sin cuestionario, la dino encuesta es lo primero que hay que hacer: tarjeta destacada. */}
+      {sinCuestionario ? (
+        <TarjetaDinoEncuesta
+          destacada
+          testID="tarjeta-dino-encuesta"
+          antetitulo="Paso 1 · 4 preguntas rápidas"
+          titulo="¿Qué dinos te gustan?"
+          texto="Responde la dino encuesta y te mostramos los dinosaurios perfectos para ti."
+          boton="¡Responde la dino encuesta!"
+          alPresionar={abrirEncuesta}
+        />
+      ) : null}
+      <View style={[estilos.filaTitulo, sinCuestionario && estilos.separado]}>
         <Texto variante="titulo2" style={estilos.flex}>
           {sinCuestionario ? 'Para empezar' : 'Según tus gustos'}
         </Texto>
-        <Boton
-          titulo={sinCuestionario ? 'Responder' : 'Editar'}
-          variante="texto"
-          accessibilityHint="Abre el cuestionario de gustos"
-          onPress={() => router.push({ pathname: '/cuestionario', params: { desde: 'perfil' } })}
-        />
+        {sinCuestionario ? null : (
+          <Boton
+            titulo="Editar"
+            variante="texto"
+            accessibilityHint="Abre la dino encuesta para cambiar tus respuestas"
+            onPress={abrirEncuesta}
+          />
+        )}
       </View>
       {sinCuestionario ? (
         <Texto variante="pequeno" color="textoSecundario">
-          Dinosaurios con la ficha completa. Responde el cuestionario para ver los que más se parecen a lo
-          que te gusta.
+          Mientras tanto, estos tienen la ficha completa.
         </Texto>
       ) : null}
 
@@ -50,7 +67,7 @@ function SeccionGustos() {
         </View>
       ) : datos && datos.elementos.length === 0 ? (
         <Texto color="textoSecundario">
-          Ya marcaste todo lo que coincide con tus gustos. Prueba a ampliar el cuestionario.
+          Ya marcaste todo lo que coincide con tus gustos. Prueba a ampliar tu dino encuesta.
         </Texto>
       ) : (
         <FlatList
@@ -227,6 +244,7 @@ const estilos = StyleSheet.create({
   cabecera: { gap: espacio.xl, marginBottom: espacio.m },
   seccion: { gap: espacio.s },
   filaTitulo: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
+  separado: { marginTop: espacio.l },
   flex: { flex: 1 },
   carrusel: { gap: espacio.m, paddingVertical: espacio.xs },
   chips: { gap: espacio.s },

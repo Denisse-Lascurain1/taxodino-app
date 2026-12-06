@@ -1,5 +1,5 @@
 // Perfil (grupo 4): datos de la cuenta, aviso de correo sin verificar con «Reenviar», editar nombre y
-// usuario, editar gustos, cambiar contraseña y cerrar sesión en este teléfono o en todos.
+// usuario, la dino encuesta, cambiar contraseña y cerrar sesión en este teléfono o en todos.
 // Sin cuenta: invita a crearla y deja editar los gustos guardados en el teléfono.
 import { useMutation } from '@tanstack/react-query';
 import { router, useFocusEffect } from 'expo-router';
@@ -9,6 +9,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 import { AvisoEnvio } from '@/components/AvisoEnvio';
 import { Boton } from '@/components/Boton';
 import { Pantalla } from '@/components/Pantalla';
+import { TarjetaDinoEncuesta } from '@/components/TarjetaDinoEncuesta';
 import { Texto } from '@/components/Texto';
 import { useSesion } from '@/contexto/Sesion';
 import { api } from '@/lib/api/rutas';
@@ -23,6 +24,19 @@ function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) 
       </Texto>
       {children}
     </View>
+  );
+}
+
+// «Dino encuesta»: el cuestionario de gustos, con cuenta y sin ella.
+function SeccionDinoEncuesta() {
+  return (
+    <TarjetaDinoEncuesta
+      testID="seccion-dino-encuesta"
+      titulo="Dino encuesta"
+      texto="Cambia tus respuestas cuando quieras y ajustamos tus recomendaciones."
+      boton="Editar mi dino encuesta"
+      alPresionar={() => router.push({ pathname: '/cuestionario', params: { desde: 'perfil' } })}
+    />
   );
 }
 
@@ -110,14 +124,7 @@ function ConCuenta({ usuario }: { usuario: Usuario }) {
         />
       </Seccion>
 
-      <Seccion titulo="Tus gustos">
-        <Texto color="textoSecundario">Cambia tus respuestas del cuestionario cuando quieras.</Texto>
-        <Boton
-          titulo="Editar mis gustos"
-          variante="secundario"
-          onPress={() => router.push({ pathname: '/cuestionario', params: { desde: 'perfil' } })}
-        />
-      </Seccion>
+      <SeccionDinoEncuesta />
 
       <Seccion titulo="Seguridad">
         <Boton titulo="Cambiar contraseña" variante="secundario" onPress={() => router.push('/perfil/contrasena')} />
@@ -144,14 +151,7 @@ function SinCuenta() {
         <Boton titulo="Crear cuenta" onPress={() => router.push('/(auth)/registro')} />
         <Boton titulo="Iniciar sesión" variante="secundario" onPress={() => router.push('/(auth)/login')} />
       </View>
-      <Seccion titulo="Tus gustos">
-        <Texto color="textoSecundario">Cambia tus respuestas del cuestionario cuando quieras.</Texto>
-        <Boton
-          titulo="Editar mis gustos"
-          variante="secundario"
-          onPress={() => router.push({ pathname: '/cuestionario', params: { desde: 'perfil' } })}
-        />
-      </Seccion>
+      <SeccionDinoEncuesta />
     </>
   );
 }

@@ -81,10 +81,12 @@ describe('Perfil con cuenta', () => {
     expect(screen.queryByTestId('aviso-correo')).toBeNull();
   });
 
-  it('lleva a editar datos, gustos y contraseña', async () => {
+  it('lleva a editar datos, la dino encuesta y la contraseña', async () => {
     await render(envolver(<Perfil />));
     await fireEvent.press(screen.getByRole('button', { name: 'Editar nombre y usuario' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Editar mis gustos' }));
+    expect(screen.getByRole('header', { name: 'Dino encuesta' })).toBeTruthy();
+    expect(screen.queryByText('Tus gustos')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Editar mi dino encuesta' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Cambiar contraseña' }));
     expect(mockPush.mock.calls.map((c) => c[0])).toEqual([
       '/perfil/editar',
@@ -112,12 +114,32 @@ describe('Perfil con cuenta', () => {
 });
 
 describe('Perfil sin cuenta', () => {
-  it('invita a crear cuenta y deja editar los gustos del teléfono', async () => {
+  it('invita a crear cuenta y deja editar la dino encuesta del teléfono', async () => {
     mockEstado = 'invitado';
     mockUsuario = null;
     await render(envolver(<Perfil />));
     expect(screen.getByText(/Estás usando Taxodino sin cuenta/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Editar mis gustos' })).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Dino encuesta' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Editar mi dino encuesta' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull();
+  });
+});
+
+describe('Galería de imágenes en Perfil', () => {
+  const dev = (globalThis as { __DEV__?: boolean }).__DEV__;
+  afterEach(() => {
+    (globalThis as { __DEV__?: boolean }).__DEV__ = dev;
+  });
+
+  it('en desarrollo aparece el botón', async () => {
+    await render(envolver(<Perfil />));
+    expect(screen.getByRole('button', { name: 'Galería de imágenes' })).toBeTruthy();
+  });
+
+  it('en el APK (__DEV__ falso) no aparece', async () => {
+    (globalThis as { __DEV__?: boolean }).__DEV__ = false;
+    await render(envolver(<Perfil />));
+    expect(screen.queryByRole('button', { name: 'Galería de imágenes' })).toBeNull();
+    expect(screen.queryByText('Desarrollo')).toBeNull();
   });
 });

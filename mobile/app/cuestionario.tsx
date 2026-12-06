@@ -1,6 +1,8 @@
 // Cuestionario de gustos (ADR-0009): grupo, dieta, periodo y región, hasta 5 valores por pregunta.
 // Se puede saltar (Inicio muestra entonces dinosaurios con ficha completa) y editar después desde
-// Perfil (`/cuestionario?desde=perfil`). Invitados: se guarda en el teléfono; con cuenta, en la API.
+// Perfil (`/cuestionario?desde=perfil`) o desde Inicio (`?desde=inicio`): ambos regresan a donde se
+// abrió, pero solo desde Perfil cambian los textos («¡Guardar mis gustos!», «Volver al perfil»).
+// Invitados: se guarda en el teléfono; con cuenta, en la API.
 // Tono amigable: saludo con el primer nombre, barra de progreso y pantalla de éxito. Los emojis solo se
 // ven: cada texto que los lleva tiene un accessibilityLabel sin emoji.
 import { router, useLocalSearchParams } from 'expo-router';
@@ -30,8 +32,16 @@ interface Opcion {
   silueta?: string;
 }
 
-function terminar(desdePerfil: boolean) {
-  if (desdePerfil && router.canGoBack()) router.back();
+/** De dónde se abrió: tras la bienvenida (sin parámetro), desde Inicio o desde Perfil. */
+type Origen = 'bienvenida' | 'inicio' | 'perfil';
+
+function origenDe(desde: string | undefined): Origen {
+  return desde === 'perfil' || desde === 'inicio' ? desde : 'bienvenida';
+}
+
+/** Desde Inicio o Perfil se regresa a esa pantalla; tras la bienvenida se va a Inicio. */
+function terminar(origen: Origen) {
+  if (origen !== 'bienvenida' && router.canGoBack()) router.back();
   else router.replace('/(tabs)');
 }
 
@@ -70,7 +80,7 @@ export default function Cuestionario() {
     <Formulario
       opciones={opciones}
       inicial={gustos.data ?? { dieta: [], periodo: [], grupo: [], region: [] }}
-      desdePerfil={desde === 'perfil'}
+      origen={origenDe(desde)}
     />
   );
 }
@@ -170,7 +180,8 @@ function InvitacionCuenta() {
   );
 }
 
-function Exito({ desdePerfil, invitado }: { desdePerfil: boolean; invitado: boolean }) {
+function Exito({ origen, invitado }: { origen: Origen; invitado: boolean }) {
+  const desdePerfil = origen === 'perfil';
   const titulo = desdePerfil ? '¡Listo! Guardamos tus nuevos gustos' : '¡Listo! Ya sabemos qué te gusta';
   return (
     <Pantalla desplazable centrado testID="cuestionario-guardado">
@@ -182,7 +193,7 @@ function Exito({ desdePerfil, invitado }: { desdePerfil: boolean; invitado: bool
       </View>
       {desdePerfil ? null : <Texto>Ya te preparamos dinosaurios según tus gustos.</Texto>}
       {invitado && !desdePerfil ? <InvitacionCuenta /> : null}
-      <Boton titulo={desdePerfil ? 'Volver al perfil' : '¡Vámonos!'} onPress={() => terminar(desdePerfil)} />
+      <Boton titulo={desdePerfil ? 'Volver al perfil' : '¡Vámonos!'} onPress={() => terminar(origen)} />
     </Pantalla>
   );
 }
@@ -190,12 +201,13 @@ function Exito({ desdePerfil, invitado }: { desdePerfil: boolean; invitado: bool
 function Formulario({
   opciones,
   inicial,
-  desdePerfil,
+  origen,
 }: {
   opciones: Record<Pregunta, Opcion[]>;
   inicial: Gustos;
-  desdePerfil: boolean;
+  origen: Origen;
 }) {
+  const desdePerfil = origen === 'perfil';
   const { estado, usuario } = useSesion();
   const [seleccion, setSeleccion] = useState<Gustos>(inicial);
   const guardar = useGuardarGustos();
@@ -213,7 +225,7 @@ function Formulario({
 
   const enviar = () => guardar.mutate(seleccion);
 
-  if (guardar.isSuccess) return <Exito desdePerfil={desdePerfil} invitado={estado !== 'usuario'} />;
+  if (guardar.isSuccess) return <Exito origen={origen} invitado={estado !== 'usuario'} />;
 
   const nombre = estado === 'usuario' ? primerNombre(usuario?.nombre) : null;
   const saludo = nombre ? `¡Hola, dino ${nombre}!` : '¡Hola, futuro paleontólogo!';
@@ -287,7 +299,7 @@ function Formulario({
               ? 'Vuelve sin guardar cambios.'
               : 'Sin cuestionario te mostraremos dinosaurios con la ficha completa. Puedes responderlo después desde Perfil.'
           }
-          onPress={() => terminar(desdePerfil)}
+          onPress={() => terminar(origen)}
         />
       </View>
     </Pantalla>

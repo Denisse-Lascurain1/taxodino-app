@@ -189,6 +189,36 @@ describe('Cuestionario', () => {
     expect(screen.queryByTestId('invitacion-cuenta')).toBeNull();
   });
 
+  it('desde Inicio: «¡Ver mis dinos!», éxito de la encuesta y «¡Vámonos!» regresa a Inicio', async () => {
+    mockEstado = 'usuario';
+    mockUsuario = { nombre: 'Aidee' };
+    mockParametros = { desde: 'inicio' };
+    await render(envolver(<Cuestionario />));
+    await screen.findByLabelText(PRIMERA);
+    // Textos de la encuesta, no los de Perfil.
+    expect(screen.getByLabelText('¡Hola, dino Aidee!')).toBeTruthy();
+    expect(screen.queryByText('Tus gustos')).toBeNull();
+    expect(screen.queryByRole('button', { name: '¡Guardar mis gustos!' })).toBeNull();
+    await marcar('Terópodo');
+    await fireEvent.press(screen.getByRole('button', { name: '¡Ver mis dinos!' }));
+    expect(await screen.findByLabelText('¡Listo! Ya sabemos qué te gusta')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Volver al perfil' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: '¡Vámonos!' }));
+    // Regresa a Inicio (de donde se abrió), sin reemplazar la pantalla.
+    expect(mockBack).toHaveBeenCalled();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it('desde Inicio, «Saltar» también regresa a Inicio sin guardar', async () => {
+    mockParametros = { desde: 'inicio' };
+    await render(envolver(<Cuestionario />));
+    await screen.findByLabelText(PRIMERA);
+    await fireEvent.press(screen.getByRole('button', { name: 'Saltar' }));
+    expect(mockBack).toHaveBeenCalled();
+    expect(mockReplace).not.toHaveBeenCalled();
+    expect(mockLocales.guardar).not.toHaveBeenCalled();
+  });
+
   it('desde Perfil, la pantalla de éxito no invita a crear cuenta', async () => {
     mockParametros = { desde: 'perfil' };
     await render(envolver(<Cuestionario />));

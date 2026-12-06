@@ -18,8 +18,9 @@ const mockApi = {
 };
 
 let mockParametros: Record<string, string> = {};
+const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
-  router: { push: jest.fn() },
+  router: { push: (r: unknown) => mockPush(r) },
   useLocalSearchParams: () => mockParametros,
 }));
 jest.mock('@/contexto/Sesion', () => ({
@@ -53,14 +54,21 @@ beforeEach(() => {
 });
 
 describe('Inicio', () => {
-  it('invitado sin cuestionario: «Para empezar» con fichas completas y botón para responder', async () => {
+  it('sin cuestionario: tarjeta destacada de la dino encuesta y luego «Para empezar»', async () => {
     mockApi.segunGustosInvitado.mockResolvedValue({
       basado_en: 'fichas_completas',
       elementos: [{ ...resumen(7, 'Tyrannosaurus', { ficha_completa: true }), puntuacion: 0, explicacion: 'x' }],
     });
     await render(envolver(<Inicio />));
     expect(await screen.findByText('Para empezar')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Responder' })).toBeTruthy();
+    // Lo primero que hay que hacer: la tarjeta, con su botón grande (ya no el enlace «Responder»).
+    expect(screen.getByTestId('tarjeta-dino-encuesta')).toBeTruthy();
+    expect(screen.getByRole('header', { name: '¿Qué dinos te gustan?' })).toBeTruthy();
+    expect(screen.getByText('Paso 1 · 4 preguntas rápidas')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Responder' })).toBeNull();
+    expect(screen.getByText('Mientras tanto, estos tienen la ficha completa.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: '¡Responde la dino encuesta!' }));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/cuestionario', params: { desde: 'inicio' } });
     expect(await screen.findByLabelText(/Tyrannosaurus.*ficha completa/)).toBeTruthy();
     expect(mockApi.segunGustosInvitado).toHaveBeenCalledWith({ dieta: [], periodo: [], grupo: [], region: [] }, 10);
   });
@@ -76,6 +84,10 @@ describe('Inicio', () => {
     await render(envolver(<Inicio />));
     expect(await screen.findByText('Hola, Ana')).toBeTruthy();
     expect(await screen.findByText('Según tus gustos')).toBeTruthy();
+    // Con cuestionario no hay tarjeta: solo «Editar».
+    expect(screen.queryByTestId('tarjeta-dino-encuesta')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Editar' }));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/cuestionario', params: { desde: 'inicio' } });
     // La explicación forma parte de la etiqueta accesible de la tarjeta.
     expect(await screen.findByLabelText(/Velociraptor.*Porque te gustan los terópodos del Cretácico Superior\./)).toBeTruthy();
   });

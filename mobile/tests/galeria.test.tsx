@@ -7,9 +7,13 @@ import { resumen } from './datos';
 import { envolver } from './utilidades';
 
 const mockApi = { dinosaurios: jest.fn() };
+const mockRedirect = jest.fn();
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), canGoBack: () => true },
-  Redirect: () => null,
+  Redirect: ({ href }: { href: string }) => {
+    mockRedirect(href);
+    return null;
+  },
 }));
 jest.mock('@/lib/api/rutas', () => ({
   get api() {
@@ -37,6 +41,18 @@ beforeEach(() => {
 });
 
 describe('Galería de imágenes (desarrollo)', () => {
+  it('en el APK (__DEV__ falso) no se puede abrir: redirige a Inicio sin pedir nada a la API', async () => {
+    const dev = (globalThis as { __DEV__?: boolean }).__DEV__;
+    (globalThis as { __DEV__?: boolean }).__DEV__ = false;
+    try {
+      await render(envolver(<Galeria />));
+      expect(mockRedirect).toHaveBeenCalledWith('/');
+      expect(mockApi.dinosaurios).not.toHaveBeenCalled();
+    } finally {
+      (globalThis as { __DEV__?: boolean }).__DEV__ = dev;
+    }
+  });
+
   it('muestra muchas tarjetas con sus medidas y tipo, en páginas de 50', async () => {
     await render(envolver(<Galeria />));
     expect(await screen.findByText('Aardonyx · 2800×1000 px · horizontal · Ilustración')).toBeTruthy();

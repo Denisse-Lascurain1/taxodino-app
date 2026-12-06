@@ -98,6 +98,11 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
   «¡Vámonos!» sigue siendo el botón principal.
 - App: «¿Olvidaste tu contraseña?» en Perfil → Cambiar contraseña lleva a la recuperación con código por
   correo, con el correo de la cuenta ya escrito. La pantalla sigue pidiendo la contraseña actual.
+- App: «Dino encuesta». En Inicio, sin cuestionario, una tarjeta destacada («¿Qué dinos te gustan?»,
+  silueta y botón «¡Responde la dino encuesta!») reemplaza al enlace «Responder» y va antes de «Para
+  empezar». En Perfil, la sección «Tus gustos» se llama «Dino encuesta» («Editar mi dino encuesta»).
+  Desde Inicio, el cuestionario muestra «¡Ver mis dinos!» y «¡Vámonos!» y regresa a Inicio (antes se
+  abría como desde Perfil y decía «Volver al perfil»).
 
 ### Corregido
 
