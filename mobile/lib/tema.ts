@@ -28,6 +28,16 @@ export const colores = {
 
 export type NombreColor = keyof typeof colores;
 
+// Mapa por país (ADR-0016): mar, países sin dinosaurios y escala de verdes de menos a más dinosaurios.
+// La escala termina en el primario; el país elegido se marca con el ocre.
+export const coloresMapa = {
+  mar: '#E3EDF0',
+  sinDatos: '#DCD5C6',
+  borde: '#FFFFFF',
+  seleccion: colores.secundario,
+  escala: ['#C3DFCC', '#82B99A', '#3D8964', colores.primario],
+} as const;
+
 // Fuentes (SIL Open Font License), cargadas en app/_layout.tsx. El cuerpo usa una copia derivada de
 // Atkinson Hyperlegible con el cero sin diagonal (mobile/assets/fuentes, ADR-0020): la original
 // dibuja «Ø» y no tiene una variante para quitarla.

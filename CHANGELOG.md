@@ -82,8 +82,16 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
   favorito con un aviso «Deshacer» de 8 s que se anuncia al lector de pantalla: el envío a la API espera a
   que pase el tiempo, se quite otro o se salga de la pestaña, así que deshacer conserva la fecha. Nuevo
   estado vacío «Tu colección de dinos está vacía» con «Explorar dinosaurios» y «Buscar».
+- App (grupo 5): Mapa por país (ADR-0016) con los 177 países de Natural Earth coloreados en cuatro tramos
+  según sus dinosaurios (`GET /v1/catalogos/paises`), con leyenda y atribución. Zoom con dos dedos hacia
+  los dedos, arrastre y botones «Acercar», «Alejar» y «Ver el mapa completo». Al tocar un país se ven sus
+  dinosaurios y registros fósiles, y «Ver sus dinosaurios» abre Inicio filtrado; los países sin
+  dinosaurios lo dicen. Vista «Lista» (más dinosaurios o A–Z) para lectores de pantalla y países
+  pequeños. Mientras carga o si la API falla, el mapa se dibuja en gris, con «Reintentar».
 
 ### Cambiado
+
+- App: el filtro de país de Inicio muestra el nombre del país («País: México») en lugar de su código.
 
 - `EXPO_PUBLIC_API_URL` para el cable USB es `http://127.0.0.1:8000`, nunca `localhost` (en algunos
   celulares resuelve a IPv6 y el túnel de adb solo cubre IPv4).

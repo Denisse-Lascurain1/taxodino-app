@@ -12,7 +12,7 @@ import { TarjetaDinosaurio } from '@/components/TarjetaDinosaurio';
 import { Texto } from '@/components/Texto';
 import { useSesion } from '@/contexto/Sesion';
 import { useCatalogo } from '@/hooks/useCatalogo';
-import { useDietas, useGrupos, usePeriodos } from '@/hooks/useCatalogos';
+import { useDietas, useGrupos, usePaises, usePeriodos } from '@/hooks/useCatalogos';
 import { useRecomendaciones } from '@/hooks/useRecomendaciones';
 import type { FiltrosCatalogo } from '@/lib/api/rutas';
 import { colores, espacio, radio } from '@/lib/tema';
@@ -100,6 +100,9 @@ function Filtros({
   const grupos = useGrupos();
   const periodos = usePeriodos();
   const dietas = useDietas();
+  const paises = usePaises();
+  // El país llega como código ISO (desde la ficha o el mapa); el chip muestra su nombre.
+  const nombrePais = paises.data?.find((p) => p.iso === filtros.pais)?.nombre ?? filtros.pais;
   const activos = [filtros.grupo, filtros.periodo, filtros.dieta, filtros.pais].filter(Boolean).length;
 
   const alternar = (clave: 'grupo' | 'periodo' | 'dieta', valor: string) =>
@@ -131,7 +134,7 @@ function Filtros({
         />
         {filtros.pais ? (
           <Chip
-            etiqueta={`País: ${filtros.pais} ✕`}
+            etiqueta={`País: ${nombrePais} ✕`}
             activo
             pista="Quita el filtro de país"
             alPresionar={() => cambiar({ ...filtros, pais: undefined })}

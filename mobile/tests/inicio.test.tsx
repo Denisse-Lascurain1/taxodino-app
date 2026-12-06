@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import Inicio from '@/app/(tabs)/index';
 import { ErrorApi } from '@/lib/api/errores';
 
-import { DIETAS, GRUPOS, PERIODOS, resumen } from './datos';
+import { DIETAS, GRUPOS, PAISES, PERIODOS, resumen } from './datos';
 import { envolver } from './utilidades';
 
 let mockEstado = 'invitado';
@@ -11,6 +11,7 @@ const mockApi = {
   grupos: jest.fn(async () => GRUPOS),
   dietas: jest.fn(async () => DIETAS),
   periodos: jest.fn(async () => PERIODOS),
+  paises: jest.fn(async () => PAISES),
   gustos: jest.fn(),
   segunMisGustos: jest.fn(),
   segunGustosInvitado: jest.fn(),
@@ -133,13 +134,13 @@ describe('Inicio', () => {
     expect(screen.getByRole('button', { name: 'Quitar filtros' })).toBeTruthy();
   });
 
-  it('al llegar con un país (desde la ficha) filtra por ese país, también si Inicio ya estaba abierto', async () => {
+  it('al llegar con un país (desde la ficha o el mapa) filtra por ese país y muestra su nombre, también si Inicio ya estaba abierto', async () => {
     mockApi.segunGustosInvitado.mockResolvedValue({ basado_en: 'gustos', elementos: [] });
     const vista = await render(envolver(<Inicio />));
     await screen.findByText('1,349 dinosaurios');
     mockParametros = { pais: 'MX' };
     await vista.rerender(envolver(<Inicio />));
-    expect(await screen.findByRole('checkbox', { name: 'País: MX ✕' })).toBeTruthy();
+    expect(await screen.findByRole('checkbox', { name: 'País: México ✕' })).toBeTruthy();
     expect(mockApi.dinosaurios).toHaveBeenLastCalledWith(1, { pais: 'MX' }, 20);
   });
 });
