@@ -103,6 +103,10 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
   empezar». En Perfil, la sección «Tus gustos» se llama «Dino encuesta» («Editar mi dino encuesta»).
   Desde Inicio, el cuestionario muestra «¡Ver mis dinos!» y «¡Vámonos!» y regresa a Inicio (antes se
   abría como desde Perfil y decía «Volver al perfil»).
+- App: Buscar con «Búsquedas recientes» (los últimos 8 dinosaurios abiertos, guardados solo en el
+  teléfono, con «Borrar historial»), atajos «Prueba con…» (12 géneros del catálogo elegidos a mano, en
+  `mobile/lib/atajosBusqueda.json`; `data/tests` comprueba que existan) y, sin resultados, consejos,
+  atajos y «Explorar el catálogo». Título «Busca un dinosaurio» y campo con lupa.
 
 ### Corregido
 

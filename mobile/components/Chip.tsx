@@ -12,16 +12,30 @@ interface Props {
   icono?: ReactNode;
   deshabilitado?: boolean;
   pista?: string;
+  /** Acción (atajo, búsqueda reciente) en lugar de opción marcable: se anuncia como botón. */
+  comoBoton?: boolean;
+  /** Nombre científico: en cursiva. */
+  cientifico?: boolean;
 }
 
-/** Opción seleccionable (filtros y cuestionario). Su estado se anuncia como casilla marcada. */
-export function Chip({ etiqueta, activo, alPresionar, icono, deshabilitado = false, pista }: Props) {
+/** Opción seleccionable (filtros y cuestionario). Su estado se anuncia como casilla marcada.
+ * Con `comoBoton` es una acción (p. ej. un atajo de búsqueda) y se anuncia como botón. */
+export function Chip({
+  etiqueta,
+  activo,
+  alPresionar,
+  icono,
+  deshabilitado = false,
+  pista,
+  comoBoton = false,
+  cientifico = false,
+}: Props) {
   return (
     <Pressable
-      accessibilityRole="checkbox"
+      accessibilityRole={comoBoton ? 'button' : 'checkbox'}
       accessibilityLabel={etiqueta}
       accessibilityHint={pista}
-      accessibilityState={{ checked: activo, disabled: deshabilitado }}
+      accessibilityState={comoBoton ? { disabled: deshabilitado } : { checked: activo, disabled: deshabilitado }}
       disabled={deshabilitado}
       onPress={alPresionar}
       style={({ pressed }) => [
@@ -33,7 +47,7 @@ export function Chip({ etiqueta, activo, alPresionar, icono, deshabilitado = fal
     >
       {icono ? <View importantForAccessibility="no-hide-descendants">{icono}</View> : null}
       <Texto
-        variante={activo ? 'cuerpoNegrita' : 'cuerpo'}
+        variante={cientifico ? 'cientifico' : activo ? 'cuerpoNegrita' : 'cuerpo'}
         color={activo ? 'primarioOscuro' : 'texto'}
       >
         {etiqueta}
