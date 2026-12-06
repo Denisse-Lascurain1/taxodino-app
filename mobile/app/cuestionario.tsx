@@ -152,7 +152,25 @@ function BarraProgreso({ respondidas, nombre }: { respondidas: number; nombre: s
   );
 }
 
-function Exito({ desdePerfil }: { desdePerfil: boolean }) {
+/** Solo para invitados: sus gustos están en el teléfono; al crear cuenta o iniciar sesión, la sesión
+ * los sube a la cuenta sin pisar los que ya tuviera (ADR-0017). Aquí solo se abren esas pantallas. */
+function InvitacionCuenta() {
+  return (
+    <View style={estilos.invitacion} testID="invitacion-cuenta">
+      <TituloConEmoji texto="¿Quieres conservar tus gustos?" emoji="🦴" emojiAntes variante="titulo3" />
+      <Texto>
+        Tus respuestas están solo en este teléfono. Crea una cuenta gratis y se guardan en ella, junto con
+        tus favoritos.
+      </Texto>
+      <View style={estilos.fila}>
+        <Boton titulo="Crear cuenta" variante="secundario" onPress={() => router.push('/(auth)/registro')} />
+        <Boton titulo="Ya tengo cuenta" variante="texto" onPress={() => router.push('/(auth)/login')} />
+      </View>
+    </View>
+  );
+}
+
+function Exito({ desdePerfil, invitado }: { desdePerfil: boolean; invitado: boolean }) {
   const titulo = desdePerfil ? '¡Listo! Guardamos tus nuevos gustos' : '¡Listo! Ya sabemos qué te gusta';
   return (
     <Pantalla desplazable centrado testID="cuestionario-guardado">
@@ -163,6 +181,7 @@ function Exito({ desdePerfil }: { desdePerfil: boolean }) {
         <TituloConEmoji texto={titulo} emoji="🦕" variante="titulo2" />
       </View>
       {desdePerfil ? null : <Texto>Ya te preparamos dinosaurios según tus gustos.</Texto>}
+      {invitado && !desdePerfil ? <InvitacionCuenta /> : null}
       <Boton titulo={desdePerfil ? 'Volver al perfil' : '¡Vámonos!'} onPress={() => terminar(desdePerfil)} />
     </Pantalla>
   );
@@ -194,7 +213,7 @@ function Formulario({
 
   const enviar = () => guardar.mutate(seleccion);
 
-  if (guardar.isSuccess) return <Exito desdePerfil={desdePerfil} />;
+  if (guardar.isSuccess) return <Exito desdePerfil={desdePerfil} invitado={estado !== 'usuario'} />;
 
   const nombre = estado === 'usuario' ? primerNombre(usuario?.nombre) : null;
   const saludo = nombre ? `¡Hola, dino ${nombre}!` : '¡Hola, futuro paleontólogo!';
@@ -298,6 +317,16 @@ const estilos = StyleSheet.create({
     backgroundColor: colores.superficie,
   },
   numero: { fontFamily: fuentes.cuerpoNegrita },
+  // Misma tarjeta de aviso que en Perfil (correo sin verificar).
+  invitacion: {
+    gap: espacio.s,
+    padding: espacio.l,
+    borderRadius: radio.tarjeta,
+    borderWidth: 1,
+    borderColor: colores.aviso,
+    backgroundColor: colores.avisoFondo,
+  },
+  fila: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s, alignItems: 'center' },
   opciones: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s },
   acciones: { gap: espacio.s },
 });

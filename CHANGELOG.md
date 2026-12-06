@@ -93,6 +93,9 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
   respondidas; cada pregunta en una tarjeta numerada; botón «¡Ver mis dinos!» y pantalla de éxito con
   «¡Vámonos!». Los emojis no los lee el lector de pantalla. La ayuda de Dieta dice «Según lo que
   registra la Paleobiology Database.».
+- App: la pantalla de éxito del cuestionario, para invitados, invita a crear cuenta o iniciar sesión para
+  conservar sus gustos (se suben a la cuenta al entrar, sin pisar los que ya tuviera; ADR-0017).
+  «¡Vámonos!» sigue siendo el botón principal.
 
 ### Corregido
 

@@ -8,6 +8,7 @@ import { envolver } from './utilidades';
 
 const mockReplace = jest.fn();
 const mockBack = jest.fn();
+const mockPush = jest.fn();
 let mockParametros: Record<string, string> = {};
 let mockEstado = 'invitado';
 let mockUsuario: { nombre: string } | null = null;
@@ -22,7 +23,12 @@ const mockApi = {
 const mockLocales = { leer: jest.fn(), guardar: jest.fn() };
 
 jest.mock('expo-router', () => ({
-  router: { replace: (r: unknown) => mockReplace(r), back: () => mockBack(), canGoBack: () => true },
+  router: {
+    replace: (r: unknown) => mockReplace(r),
+    push: (r: unknown) => mockPush(r),
+    back: () => mockBack(),
+    canGoBack: () => true,
+  },
   useLocalSearchParams: () => mockParametros,
 }));
 jest.mock('@/contexto/Sesion', () => ({ useSesion: () => ({ estado: mockEstado, usuario: mockUsuario }) }));
@@ -152,6 +158,44 @@ describe('Cuestionario', () => {
     expect(screen.getByText('3 de 4: ¡Ya casi!')).toBeTruthy();
     expect(screen.queryByText(/dino Aidee/)).toBeNull();
     expect(screen.getByText('Elige hasta 5 en cada pregunta. Se guarda en este teléfono.')).toBeTruthy();
+  });
+
+  it('invitado: la pantalla de éxito invita a crear cuenta para conservar sus gustos', async () => {
+    await render(envolver(<Cuestionario />));
+    await screen.findByLabelText(PRIMERA);
+    await marcar('Terópodo');
+    await fireEvent.press(screen.getByRole('button', { name: '¡Ver mis dinos!' }));
+    expect(await screen.findByTestId('invitacion-cuenta')).toBeTruthy();
+    // El emoji solo se ve; el lector de pantalla lee el título sin él.
+    expect(screen.getByLabelText('¿Quieres conservar tus gustos?')).toBeTruthy();
+    expect(screen.getByText(/Tus respuestas están solo en este teléfono/)).toBeTruthy();
+    // «¡Vámonos!» sigue disponible: la invitación no es un obstáculo.
+    expect(screen.getByRole('button', { name: '¡Vámonos!' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Crear cuenta' }));
+    expect(mockPush).toHaveBeenCalledWith('/(auth)/registro');
+    await fireEvent.press(screen.getByRole('button', { name: 'Ya tengo cuenta' }));
+    expect(mockPush).toHaveBeenCalledWith('/(auth)/login');
+    // Solo abre las pantallas: no sube nada a la API (eso lo hace la sesión al entrar, ADR-0017).
+    expect(mockApi.guardarGustos).not.toHaveBeenCalled();
+  });
+
+  it('con cuenta, la pantalla de éxito no invita a crear cuenta', async () => {
+    mockEstado = 'usuario';
+    mockUsuario = { nombre: 'Aidee' };
+    await render(envolver(<Cuestionario />));
+    await screen.findByLabelText(PRIMERA);
+    await fireEvent.press(screen.getByRole('button', { name: '¡Ver mis dinos!' }));
+    expect(await screen.findByLabelText('¡Listo! Ya sabemos qué te gusta')).toBeTruthy();
+    expect(screen.queryByTestId('invitacion-cuenta')).toBeNull();
+  });
+
+  it('desde Perfil, la pantalla de éxito no invita a crear cuenta', async () => {
+    mockParametros = { desde: 'perfil' };
+    await render(envolver(<Cuestionario />));
+    await screen.findByLabelText(PRIMERA);
+    await fireEvent.press(screen.getByRole('button', { name: '¡Guardar mis gustos!' }));
+    expect(await screen.findByLabelText('¡Listo! Guardamos tus nuevos gustos')).toBeTruthy();
+    expect(screen.queryByTestId('invitacion-cuenta')).toBeNull();
   });
 
   it('si los catálogos no cargan ofrece «Reintentar»', async () => {
