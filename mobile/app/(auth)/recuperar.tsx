@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -13,9 +13,11 @@ import { api } from '@/lib/api/rutas';
 import { espacio } from '@/lib/tema';
 import { validarEmail } from '@/lib/validacion';
 
-/** Paso 1 de 2: pedir el código. La API responde igual exista o no la cuenta. */
+/** Paso 1 de 2: pedir el código. La API responde igual exista o no la cuenta.
+ * Desde «Cambiar contraseña» llega con el correo de la cuenta ya escrito (parámetro `email`). */
 export default function Recuperar() {
-  const [email, setEmail] = useState('');
+  const { email: emailInicial = '' } = useLocalSearchParams<{ email?: string }>();
+  const [email, setEmail] = useState(emailInicial);
   const [error, setError] = useState<string>();
 
   const envio = useMutation({

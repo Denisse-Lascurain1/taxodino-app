@@ -96,6 +96,8 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 - App: la pantalla de éxito del cuestionario, para invitados, invita a crear cuenta o iniciar sesión para
   conservar sus gustos (se suben a la cuenta al entrar, sin pisar los que ya tuviera; ADR-0017).
   «¡Vámonos!» sigue siendo el botón principal.
+- App: «¿Olvidaste tu contraseña?» en Perfil → Cambiar contraseña lleva a la recuperación con código por
+  correo, con el correo de la cuenta ya escrito. La pantalla sigue pidiendo la contraseña actual.
 
 ### Corregido
 
@@ -113,6 +115,9 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
   esperando antes de salir; el `QueryClient` de las pruebas usa `gcTime: Infinity` para que TanStack
   Query no deje el temporizador de limpieza del caché. También desaparece el aviso «A worker process
   has failed to exit gracefully» al correr todas.
+- App: al restablecer la contraseña con el código teniendo la sesión iniciada, la app olvida la sesión del
+  teléfono (la API ya las cerró todas) y lleva a «Iniciar sesión», en lugar de quedarse con tokens
+  revocados y mostrar el aviso de «sesión perdida».
 
 - Texto con doble codificación UTF-8 en `mobile/package.json` y en la migración `0001`.
 - Los archivos Markdown generados por `construir_catalogo.py` se escriben con LF también en Windows.

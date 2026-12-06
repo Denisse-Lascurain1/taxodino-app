@@ -44,6 +44,9 @@ interface ValorSesion {
   actualizarUsuario: (usuario: Usuario) => void;
   /** Cambia la contraseña: la API cierra las demás sesiones y da tokens nuevos para este teléfono. */
   cambiarContrasena: (actual: string, nueva: string) => Promise<void>;
+  /** La API ya revocó todas las sesiones (p. ej. al restablecer la contraseña con el código): olvida
+   * la de este teléfono sin llamar a la API ni mostrar el aviso de «sesión perdida». */
+  olvidarSesionLocal: () => Promise<void>;
   descartarAvisoSesion: () => void;
 }
 
@@ -140,6 +143,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
       cambiarContrasena: async (actual, nueva) => {
         await iniciarSesionConTokens(await api.cambiarContrasena(actual, nueva));
       },
+      olvidarSesionLocal: pasarAInvitado,
       descartarAvisoSesion: () => setSesionPerdida(false),
     }),
     [estado, usuario, conflictoGustos, sesionPerdida, entrar, pasarAInvitado, cliente],

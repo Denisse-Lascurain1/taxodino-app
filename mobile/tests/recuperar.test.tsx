@@ -10,6 +10,9 @@ const mockRecuperar = jest.fn();
 const mockRestablecer = jest.fn();
 const mockReplace = jest.fn();
 const mockPush = jest.fn();
+const mockOlvidar = jest.fn(async () => undefined);
+let mockParametros: Record<string, string> = { email: 'ana@ejemplo.com' };
+let mockEstado = 'invitado';
 
 jest.mock('expo-router', () => ({
   router: {
@@ -18,7 +21,7 @@ jest.mock('expo-router', () => ({
     canGoBack: () => true,
     back: jest.fn(),
   },
-  useLocalSearchParams: () => ({ email: 'ana@ejemplo.com' }),
+  useLocalSearchParams: () => mockParametros,
 }));
 jest.mock('@/lib/api/rutas', () => ({
   api: {
@@ -27,10 +30,19 @@ jest.mock('@/lib/api/rutas', () => ({
   },
 }));
 
-beforeEach(() => jest.clearAllMocks());
+jest.mock('@/contexto/Sesion', () => ({
+  useSesion: () => ({ estado: mockEstado, olvidarSesionLocal: mockOlvidar }),
+}));
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockParametros = { email: 'ana@ejemplo.com' };
+  mockEstado = 'invitado';
+});
 
 describe('Recuperar (paso 1)', () => {
   it('valida el correo y, al enviar, pasa al paso 2 con el correo', async () => {
+    mockParametros = {};
     mockRecuperar.mockResolvedValue({ detalle: 'ok' });
     await render(envolver(<Recuperar />));
     await fireEvent.press(screen.getByRole('button', { name: 'Enviar código' }));
@@ -45,7 +57,17 @@ describe('Recuperar (paso 1)', () => {
     );
   });
 
+  it('desde «Cambiar contraseña» llega con el correo de la cuenta ya escrito', async () => {
+    mockParametros = { email: 'aidee@ejemplo.com' };
+    mockRecuperar.mockResolvedValue({ detalle: 'ok' });
+    await render(envolver(<Recuperar />));
+    expect(screen.getByLabelText('Correo').props.value).toBe('aidee@ejemplo.com');
+    await fireEvent.press(screen.getByRole('button', { name: 'Enviar código' }));
+    await waitFor(() => expect(mockRecuperar).toHaveBeenCalledWith('aidee@ejemplo.com'));
+  });
+
   it('sin conexión ofrece «Reintentar»', async () => {
+    mockParametros = {};
     mockRecuperar.mockRejectedValue(new ErrorApi('sin_conexion', 'No hay conexión a internet.'));
     await render(envolver(<Recuperar />));
     await fireEvent.changeText(screen.getByLabelText('Correo'), 'ana@ejemplo.com');
@@ -93,6 +115,21 @@ describe('Restablecer (paso 2)', () => {
       }),
     );
     expect(mockRestablecer).toHaveBeenCalledWith('ana@ejemplo.com', '123456', 'nueva-clave-1');
+    // Como invitado no hay sesión que olvidar.
+    expect(mockOlvidar).not.toHaveBeenCalled();
+  });
+
+  it('con sesión (desde «Cambiar contraseña»): olvida la sesión del teléfono antes de ir al login', async () => {
+    mockEstado = 'usuario';
+    mockRestablecer.mockResolvedValue(undefined);
+    await render(envolver(<Restablecer />));
+    await llenar('123456', 'nueva-clave-1');
+    await enviar();
+    await waitFor(() =>
+      expect(mockReplace).toHaveBeenCalledWith({ pathname: '/(auth)/login', params: { aviso: 'contrasena' } }),
+    );
+    // La API ya revocó todas las sesiones: el teléfono no debe quedarse con tokens revocados.
+    expect(mockOlvidar).toHaveBeenCalledTimes(1);
   });
 
   it('las contraseñas deben coincidir', async () => {

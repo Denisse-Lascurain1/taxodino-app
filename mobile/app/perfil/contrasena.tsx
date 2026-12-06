@@ -24,7 +24,7 @@ type Campo = 'actual' | 'nueva' | 'confirmacion';
 type Errores = Partial<Record<Campo, string>>;
 
 export default function CambiarContrasena() {
-  const { estado, cambiarContrasena } = useSesion();
+  const { estado, usuario, cambiarContrasena } = useSesion();
   const [datos, setDatos] = useState<Record<Campo, string>>({ actual: '', nueva: '', confirmacion: '' });
   const [errores, setErrores] = useState<Errores>({});
   const refNueva = useRef<TextInputInstance>(null);
@@ -92,6 +92,16 @@ export default function CambiarContrasena() {
           returnKeyType="next"
           onSubmitEditing={() => refNueva.current?.focus()}
         />
+        {/* Si no recuerda la actual: recuperación con código por correo (con su correo ya escrito). */}
+        <Boton
+          titulo="¿Olvidaste tu contraseña?"
+          variante="texto"
+          accessibilityHint="Te enviamos un código a tu correo para crear una contraseña nueva"
+          style={estilos.enlace}
+          onPress={() =>
+            router.push({ pathname: '/(auth)/recuperar', params: usuario ? { email: usuario.email } : {} })
+          }
+        />
         <CampoTexto
           ref={refNueva}
           etiqueta="Contraseña nueva"
@@ -126,4 +136,4 @@ export default function CambiarContrasena() {
   );
 }
 
-const estilos = StyleSheet.create({ formulario: { gap: espacio.l } });
+const estilos = StyleSheet.create({ formulario: { gap: espacio.l }, enlace: { alignSelf: 'flex-start' } });

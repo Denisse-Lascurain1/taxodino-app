@@ -6,11 +6,16 @@ import { ErrorApi } from '@/lib/api/errores';
 import { envolver } from './utilidades';
 
 const mockCambiar = jest.fn();
+const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
-  router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
+  router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn(), push: (r: unknown) => mockPush(r) },
 }));
 jest.mock('@/contexto/Sesion', () => ({
-  useSesion: () => ({ estado: 'usuario', cambiarContrasena: mockCambiar }),
+  useSesion: () => ({
+    estado: 'usuario',
+    usuario: { email: 'aidee@ejemplo.com' },
+    cambiarContrasena: mockCambiar,
+  }),
 }));
 
 const escribir = (etiqueta: string, valor: string) => fireEvent.changeText(screen.getByLabelText(etiqueta), valor);
@@ -24,6 +29,18 @@ const llenar = async (actual: string, nueva: string, confirmacion = nueva) => {
 beforeEach(() => jest.clearAllMocks());
 
 describe('Cambiar contraseña', () => {
+  it('«¿Olvidaste tu contraseña?» lleva a la recuperación con el correo de la cuenta', async () => {
+    await render(envolver(<CambiarContrasena />));
+    // Sigue pidiendo la contraseña actual.
+    expect(screen.getByLabelText('Contraseña actual')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: '¿Olvidaste tu contraseña?' }));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/(auth)/recuperar',
+      params: { email: 'aidee@ejemplo.com' },
+    });
+    expect(mockCambiar).not.toHaveBeenCalled();
+  });
+
   it('la cambia y avisa que se cerraron las demás sesiones', async () => {
     mockCambiar.mockResolvedValue(undefined);
     await render(envolver(<CambiarContrasena />));

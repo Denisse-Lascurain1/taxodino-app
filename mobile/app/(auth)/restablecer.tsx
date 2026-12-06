@@ -9,6 +9,7 @@ import { CampoTexto } from '@/components/CampoTexto';
 import { Encabezado } from '@/components/Encabezado';
 import { Pantalla } from '@/components/Pantalla';
 import { Texto } from '@/components/Texto';
+import { useSesion } from '@/contexto/Sesion';
 import { ErrorApi } from '@/lib/api/errores';
 import { api } from '@/lib/api/rutas';
 import { espacio } from '@/lib/tema';
@@ -19,6 +20,7 @@ type Errores = { codigo?: string; nueva?: string; confirmacion?: string };
 /** Paso 2 de 2: código de 6 dígitos (vence en 15 min, máximo 5 intentos) y contraseña nueva. */
 export default function Restablecer() {
   const { email = '' } = useLocalSearchParams<{ email?: string }>();
+  const { estado, olvidarSesionLocal } = useSesion();
   const [codigo, setCodigo] = useState('');
   const [nueva, setNueva] = useState('');
   const [confirmacion, setConfirmacion] = useState('');
@@ -28,7 +30,12 @@ export default function Restablecer() {
 
   const envio = useMutation({
     mutationFn: () => api.restablecer(email, codigo.trim(), nueva),
-    onSuccess: () => router.replace({ pathname: '/(auth)/login', params: { aviso: 'contrasena' } }),
+    // La API cierra todas las sesiones al restablecer. Si se llegó con sesión (desde «Cambiar
+    // contraseña»), se olvida la de este teléfono para no quedar con tokens revocados.
+    onSuccess: async () => {
+      if (estado === 'usuario') await olvidarSesionLocal();
+      router.replace({ pathname: '/(auth)/login', params: { aviso: 'contrasena' } });
+    },
   });
   const reenvio = useMutation({ mutationFn: () => api.recuperar(email) });
 
