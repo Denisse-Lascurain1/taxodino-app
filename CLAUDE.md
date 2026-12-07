@@ -88,16 +88,13 @@ mkdocs.yml (en la raíz, docs_dir: docs)   .github/workflows/ci.yml
 
 ## Versión
 
-- **Actual:** v0.3.0 — API completa bajo `/v1` (auth, catálogo, búsqueda difusa por género y especie,
-  perfil, gustos, borrado de cuenta, señales), migraciones `0001`–`0005`, `render.yaml`, ADR 0011–0014.
-- **En curso:** v0.4.0 — app móvil: todas las pantallas conectadas a la API (skill `taxodino-pantalla`),
-  en grupos que la usuaria revisa en su celular al terminar cada uno:
-  1. ✅ Tema, servidor despertando y bienvenida.
-  2. ✅ Iniciar sesión, crear cuenta y recuperar contraseña.
-  3. ✅ Cuestionario de gustos (con «Saltar»; editable desde Perfil), Inicio con «Según tus gustos»,
-     Buscar y la ficha del dinosaurio.
-  4. Favoritos y Perfil completo (datos, contraseña, verificación de correo, cerrar sesión).
-  5. Mapa por país (SVG + lista), Créditos y Privacidad.
+- **Actual:** v0.4.0 — app móvil con todas las pantallas conectadas a la API: bienvenida, sesión y
+  recuperación, dino encuesta, Inicio con «Según tus gustos», Buscar, ficha, Favoritos, Perfil completo
+  con borrado de cuenta, Mapa por país (SVG + lista), Créditos y Aviso de privacidad. Migración `0006`,
+  ADR 0015–0020.
+- **Siguiente:** v0.5.0 — red neuronal (skill `taxodino-modelo`); empieza solo con aprobación de la usuaria.
+  Pendientes: actualizar `expo` (~58.1.1) y `expo-router` (~58.0.34); correo del equipo en
+  `CORREO_EQUIPO` (`mobile/lib/privacidad.ts`).
 - Pruebas de la API: `tests/conftest.py` carga `tests/datos_seed` una vez por archivo y cada prueba
   corre en un SAVEPOINT; necesitan `TEST_DATABASE_URL` (rama `test` de Neon o el contenedor de CI).
 - Decisiones vigentes de presentación: se muestran todos los dinosaurios; "ficha completa" es solo

@@ -115,6 +115,7 @@ válidas del género según PBDB.
 
 ## Versiones del esquema OpenAPI
 
+- [v0.4.0](v0.4.0/openapi.json)
 - [v0.3.0](v0.3.0/openapi.json)
 - [v0.2.0](v0.2.0/openapi.json)
 - [v0.1.0](v0.1.0/openapi.json)
