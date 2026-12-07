@@ -9,8 +9,8 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
 ### Cambiado
 
-- Pendiente para la v0.5.0: actualizar `expo` a ~58.1.1 y `expo-router` a ~58.0.34 (`npx expo install
-  --fix`), los dos paquetes que `npx expo-doctor` marcó como desactualizados al cerrar la v0.4.0.
+- App: `expo` 58.1.1 y `expo-router` 58.0.34 (`npx expo install --fix`), los dos paquetes que
+  `npx expo-doctor` marcó al cerrar la v0.4.0; ahora pasa sus 20 comprobaciones.
 
 ## [0.4.0] - 2026-12-06
 

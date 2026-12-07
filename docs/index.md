@@ -29,7 +29,7 @@ abiertas (PBDB, Wikidata, Wikimedia Commons y Wikipedia en español) y conservan
 |---|---|
 | ~~v0.3.0~~ | ~~Búsqueda difusa tolerante a la ortografía en español.~~ **Hecho en la v0.3.0** ([ADR-0013](adr/0013-busqueda-difusa-normalizada.md)): normalización, búsqueda por especie y casos reales probados. |
 | ~~v0.6.0~~ | ~~Aviso de privacidad y borrado de cuenta en la app.~~ **Adelantados a la v0.4.0**. Falta el correo del equipo para los derechos ARCO (`CORREO_EQUIPO` en `mobile/lib/privacidad.ts`; hoy dice «Correo por confirmar»). |
-| v0.5.0 | Actualizar `expo` a ~58.1.1 y `expo-router` a ~58.0.34 (`npx expo-doctor` los marcó al cerrar la v0.4.0). |
+| ~~v0.5.0~~ | ~~Actualizar `expo` a ~58.1.1 y `expo-router` a ~58.0.34.~~ **Hecho al empezar la v0.5.0.** |
 
 ## Secciones
 

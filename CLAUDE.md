@@ -93,8 +93,7 @@ mkdocs.yml (en la raíz, docs_dir: docs)   .github/workflows/ci.yml
   con borrado de cuenta, Mapa por país (SVG + lista), Créditos y Aviso de privacidad. Migración `0006`,
   ADR 0015–0020.
 - **Siguiente:** v0.5.0 — red neuronal (skill `taxodino-modelo`); empieza solo con aprobación de la usuaria.
-  Pendientes: actualizar `expo` (~58.1.1) y `expo-router` (~58.0.34); correo del equipo en
-  `CORREO_EQUIPO` (`mobile/lib/privacidad.ts`).
+  Pendiente: correo del equipo en `CORREO_EQUIPO` (`mobile/lib/privacidad.ts`).
 - Pruebas de la API: `tests/conftest.py` carga `tests/datos_seed` una vez por archivo y cada prueba
   corre en un SAVEPOINT; necesitan `TEST_DATABASE_URL` (rama `test` de Neon o el contenedor de CI).
 - Decisiones vigentes de presentación: se muestran todos los dinosaurios; "ficha completa" es solo
