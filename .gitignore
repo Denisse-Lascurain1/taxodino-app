@@ -29,7 +29,12 @@ data/raw/*
 data/cache/
 
 # --- ML ---
+# Usuarios sintéticos y datos derivados: se regeneran con la semilla (ADR-0021).
+ml/data/*
+!ml/data/.gitkeep
+# Pesos completos y embeddings en CSV: se regeneran; en git solo los JSON de metadatos y de servicio.
 ml/models/*.pt
+ml/models/*.csv
 
 # --- Documentación generada ---
 site/

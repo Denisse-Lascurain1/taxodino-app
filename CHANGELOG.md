@@ -7,6 +7,18 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Agregado
+
+- ML (etapa 1 de la v0.5.0): usuarios sintéticos para entrenar el recomendador (ADR-0021), **solo en
+  archivos** de `ml/data/` (fuera de git), nunca en la base. `ml/generar_datos.py` genera 2000 usuarios
+  con semilla 42 a partir de los 1349 dinosaurios reales de `data/clean/`: gusto real con combinaciones
+  que existen en el catálogo, afinidad por los dinosaurios conocidos y curiosidad (que el cuestionario no
+  recoge), cuestionario declarado imperfecto, e interacciones de todos los tipos. División por usuario
+  70/15/15 escondiendo el 20 % de los me gusta y favoritos en validación y prueba. Reglas y números en
+  `docs/ml/datos-sinteticos.md`; pruebas en `ml/tests/`.
+- ML: venv propio `ml/.venv` (Python 3.12, torch solo CPU) y `ml/requirements.txt` reducido a torch,
+  numpy, matplotlib, pytest y ruff.
+
 ### Cambiado
 
 - App: `expo` 58.1.1 y `expo-router` 58.0.34 (`npx expo install --fix`), los dos paquetes que

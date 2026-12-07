@@ -10,14 +10,16 @@ Pesos de las señales: vista=1, búsqueda=2, me gusta=4, favorito=5, no me inter
 
 ## Pasos
 
-1. **Usuarios sintéticos** (`ml/src/sinteticos.py`): crea o actualiza usuarios con `es_sintetico=true`
-   y perfiles de gusto coherentes (p. ej. "fan de carnívoros del Cretácico", "le gustan los saurópodos
-   gigantes", "solo dinosaurios de Sudamérica"). Genera sus interacciones de todos los tipos, incluidos
-   los "no me interesa" contra lo que no encaja con su perfil. Nunca uses correos reales.
-2. **Datos:** exporta interacciones y atributos de dinosaurios (grupo, periodo, dieta y su nivel, región;
-   sin medidas obligatorias, ADR-0009; dieta y grupo están correlacionados, ver `docs/ml/index.md`)
-   a `ml/data/`. Separa entrenamiento y prueba **por usuario** con semilla fija (`SEMILLA = 42`,
-   también en `torch`, `numpy` y `random`).
+1. **Usuarios sintéticos** (ADR-0021): **solo en archivos** de `ml/data/` (fuera de git), **nunca** en
+   la base. `cd ml` y `.\.venv\Scripts\python generar_datos.py` los genera con `SEMILLA = 42` a partir
+   del catálogo real de `data/clean/` (`ml/src/catalogo.py`, `sinteticos.py`). Reglas y números en
+   `docs/ml/datos-sinteticos.md`: gusto real con combinaciones que existen (dieta y grupo están
+   correlacionados; nunca «dieta desconocida»), rasgos que el cuestionario no recoge, cuestionario
+   declarado imperfecto e interacciones de todos los tipos. Ids `sint_NNNN`, `es_sintetico: true`, sin
+   nombre ni correo. Si cambias una regla, actualiza el documento.
+2. **División** (`ml/src/division.py`): **por usuario**, 70/15/15, con semilla fija (también en `torch`,
+   `numpy` y `random`). En validación y prueba se esconde el 20 % de los me gusta y favoritos con todas
+   sus interacciones. Los hiperparámetros se ajustan solo con validación; prueba se mira una vez.
 3. **Entrena** el modelo de dos torres (`ml/train.py`): torre de usuario (preferencias del cuestionario
    + historial) y torre de dinosaurio (atributos), con pérdida que use los pesos y los negativos.
    El arranque en frío usa solo las preferencias del cuestionario.
@@ -30,7 +32,8 @@ Pesos de las señales: vista=1, búsqueda=2, me gusta=4, favorito=5, no me inter
 5. **Guarda** el modelo versionado en `ml/models/modelo_vN.pt` (fuera de git) y sus metadatos
    `ml/models/modelo_vN.json` (fecha, semilla, hiperparámetros, métricas).
 6. **Registra** el modelo en la tabla `modelos` (version, fecha_entrenamiento, metricas JSONB,
-   activo=false).
+   activo=false). Escribir en `dev` o `main` (modelos y embeddings) solo con permiso de la usuaria y
+   mostrándole antes el endpoint `ep-…`.
 7. **Documenta** los resultados en `docs/ml/resultados-vN.md` con gráficas (PNG en `docs/ml/img/`):
    comparación contra la línea base, curvas de pérdida y diversidad. Agrégalo al `nav` de `mkdocs.yml`.
 8. **Activa** el modelo nuevo (`activo=true`, y el anterior a `false`) **solo si mejora** al anterior en
@@ -41,7 +44,7 @@ Pesos de las señales: vista=1, búsqueda=2, me gusta=4, favorito=5, no me inter
 
 ## Lista de verificación final
 
-- [ ] Usuarios sintéticos marcados con `es_sintetico=true` y perfiles coherentes, con negativos.
+- [ ] Usuarios sintéticos solo en `ml/data/` (nunca en la base), `es_sintetico: true`, perfiles coherentes y negativos.
 - [ ] División por usuario con semilla fija; resultados reproducibles.
 - [ ] Precision@K, Recall@K y diversidad contra la línea base de populares.
 - [ ] Métricas sintéticas y reales reportadas por separado.

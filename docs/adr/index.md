@@ -24,3 +24,4 @@ Cada decisión técnica importante se registra como un ADR con la skill `taxodin
 | 0018 | [Tipos de la app generados desde el OpenAPI](0018-tipos-generados-desde-el-openapi.md) | Aceptado | 2026-11-25 |
 | 0019 | [Imágenes completas según su forma y tipo](0019-imagenes-completas-segun-su-forma-y-tipo.md) | Aceptado | 2026-11-29 |
 | 0020 | [Atkinson Hyperlegible con cero sin diagonal](0020-atkinson-hyperlegible-con-cero-sin-diagonal.md) | Aceptado | 2026-11-29 |
+| 0021 | [Usuarios sintéticos solo en archivos](0021-usuarios-sinteticos-solo-en-archivos.md) | Aceptado | 2026-12-07 |

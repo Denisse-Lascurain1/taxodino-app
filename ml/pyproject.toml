@@ -1,0 +1,4 @@
+# Solo configuración de herramientas: ml/ no se instala como paquete (ver requirements.txt).
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

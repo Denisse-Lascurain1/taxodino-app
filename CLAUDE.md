@@ -48,8 +48,12 @@ mkdocs.yml (en la raíz, docs_dir: docs)   .github/workflows/ci.yml
   luego en `mobile/`, `npm run tipos-api` (usa `npx openapi-typescript@7.13.0`; no se instala como
   dependencia porque pide TypeScript 5). `lib/api/esquema.ts` es generado: no se edita a mano.
 
-**ML** (`cd ml`, desde v0.5.0)
-- Instalar: `pip install -r requirements.txt` · Entrenar: `python train.py` · Evaluar: `python evaluate.py`
+**ML** (`cd ml`, desde v0.5.0; venv propio `ml/.venv` con Python 3.12)
+- Instalar: `py -3.12 -m venv .venv`; `.\.venv\Scripts\python -m pip install torch --index-url
+  https://download.pytorch.org/whl/cpu`; luego `-m pip install -r requirements.txt`.
+- Usuarios sintéticos: `.\.venv\Scripts\python generar_datos.py` → `ml/data/` (fuera de git; nunca en la
+  base, ADR-0021). Entrenar: `python train.py` · Evaluar: `python evaluate.py`
+- Probar / lint: `.\.venv\Scripts\python -m pytest` · `.\.venv\Scripts\ruff check .`
 
 **Datos** (raíz, con el venv del backend; consultan fuentes externas con caché en `data/cache/`)
 - Construir catálogo: `backend\.venv\Scripts\python data\scripts\construir_catalogo.py` → `data/clean/`

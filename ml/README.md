@@ -26,9 +26,21 @@ usuario le guste cada dinosaurio. Se implementa en la **v0.5.0** con la skill `t
 - **Evaluación:** Precision@K y Recall@K (K=10) y diversidad, contra "más populares".
 - **Reentrenamiento:** semanal. Un modelo nuevo solo se activa si mejora al anterior.
 
+## Cómo se usa
+
+```powershell
+cd ml
+py -3.12 -m venv .venv
+.\.venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python generar_datos.py   # usuarios sintéticos en data/ (fuera de git, ADR-0021)
+.\.venv\Scripts\python -m pytest
+.\.venv\Scripts\ruff check .
+```
+
 ## Carpetas
 
-- `data/`: exportaciones para entrenar (fuera de git si contienen datos de usuarios).
+- `data/`: usuarios sintéticos y su división (fuera de git; se regeneran con `generar_datos.py`).
 - `src/`: código del modelo y de los usuarios sintéticos.
 - `models/`: modelos versionados (`modelo_vN.pt` fuera de git, `modelo_vN.json` con metadatos).
 - `train.py`, `evaluate.py`: puntos de entrada.

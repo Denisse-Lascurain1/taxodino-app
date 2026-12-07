@@ -1,10 +1,10 @@
-# Dependencias del recomendador (se usan desde la v0.5.0).
+# Dependencias del recomendador (v0.5.0). Instalar en ml/.venv con Python 3.12:
+#   py -3.12 -m venv .venv
+#   .\.venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   .\.venv\Scripts\python -m pip install -r requirements.txt
+# torch va aparte para usar la versión solo CPU (mucho más ligera); aquí se fija para pip check.
 torch>=2.4
 numpy>=2.0
-pandas>=2.2
-scikit-learn>=1.5
 matplotlib>=3.9
-sqlalchemy>=2.0
-psycopg[binary]>=3.2
-pgvector>=0.3
+pytest>=8.0
 ruff>=0.6
