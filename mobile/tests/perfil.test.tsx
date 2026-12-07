@@ -125,6 +125,19 @@ describe('Perfil sin cuenta', () => {
   });
 });
 
+describe('Acerca de Taxodino en Perfil', () => {
+  it.each([
+    ['con cuenta', 'usuario'],
+    ['sin cuenta', 'invitado'],
+  ])('%s lleva a Créditos y fuentes', async (_, estado) => {
+    mockEstado = estado;
+    mockUsuario = estado === 'usuario' ? USUARIO : null;
+    await render(envolver(<Perfil />));
+    await fireEvent.press(screen.getByRole('button', { name: 'Créditos y fuentes' }));
+    expect(mockPush).toHaveBeenCalledWith('/creditos');
+  });
+});
+
 describe('Galería de imágenes en Perfil', () => {
   const dev = (globalThis as { __DEV__?: boolean }).__DEV__;
   afterEach(() => {

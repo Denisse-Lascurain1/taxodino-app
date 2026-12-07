@@ -29,3 +29,7 @@ export function useContinentes() {
         .sort((a, b) => a.localeCompare(b, 'es')),
   });
 }
+
+/** Fuentes, licencias y totales para la pantalla Créditos. */
+export const useCreditos = () =>
+  useQuery({ queryKey: ['creditos'], queryFn: api.creditos, staleTime: UNA_HORA });

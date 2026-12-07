@@ -1,7 +1,6 @@
 // Ficha del dinosaurio: imagen libre (o silueta), datos con su origen, curiosidades con fuente,
 // países de los hallazgos y señales (me gusta, favorito, no me interesa).
 import { useQuery } from '@tanstack/react-query';
-import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -9,6 +8,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AvisoInvitado } from '@/components/AvisoInvitado';
 import { BotonSenal } from '@/components/BotonSenal';
 import { Encabezado } from '@/components/Encabezado';
+import { Enlace } from '@/components/Enlace';
 import { EstadoCarga, EstadoError } from '@/components/Estados';
 import { Etiqueta } from '@/components/Etiqueta';
 import { ImagenFicha } from '@/components/ImagenFicha';
@@ -23,23 +23,6 @@ import { medidasVisibles } from '@/lib/presentacion';
 import { colores, espacio, radio } from '@/lib/tema';
 
 const VISTA_MAXIMA_SEG = 3600;
-
-function Enlace({ texto, url }: { texto: string; url: string }) {
-  return (
-    <Pressable
-      accessibilityRole="link"
-      accessibilityLabel={texto}
-      accessibilityHint="Se abre en el navegador"
-      onPress={() => void Linking.openURL(url)}
-      hitSlop={8}
-      style={estilos.enlace}
-    >
-      <Texto variante="pequeno" color="primario" style={estilos.subrayado}>
-        {texto}
-      </Texto>
-    </Pressable>
-  );
-}
 
 function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
@@ -267,6 +250,4 @@ const estilos = StyleSheet.create({
     borderColor: colores.bordeSuave,
   },
   flex: { flex: 1 },
-  enlace: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
-  subrayado: { textDecorationLine: 'underline' },
 });

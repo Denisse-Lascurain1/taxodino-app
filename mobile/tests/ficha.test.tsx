@@ -19,7 +19,7 @@ jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
   useLocalSearchParams: () => ({ id: '7' }),
 }));
-jest.mock('expo-linking', () => ({ openURL: jest.fn() }));
+jest.mock('expo-linking', () => ({ openURL: jest.fn(async () => true) }));
 jest.mock('@/contexto/Sesion', () => ({ useSesion: () => ({ estado: mockEstado }) }));
 jest.mock('@/lib/api/rutas', () => ({
   get api() {

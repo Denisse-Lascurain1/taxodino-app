@@ -82,7 +82,14 @@ describe('Mapa', () => {
         'Mapa de países coloreados según su número de dinosaurios. Con lector de pantalla, usa la vista Lista.',
       ),
     ).toBeTruthy();
-    expect(screen.getByText('Mapa: Natural Earth, dominio público')).toBeTruthy();
+    expect(screen.getByText(/Mapa: Natural Earth, dominio público/)).toBeTruthy();
+  });
+
+  it('la atribución lleva a Créditos', async () => {
+    mockApi.paises.mockResolvedValue(PAISES);
+    await render(envolver(<Mapa />));
+    await fireEvent.press(screen.getByRole('link', { name: /Ver créditos y fuentes/ }));
+    expect(mockPush).toHaveBeenCalledWith('/creditos');
   });
 
   it('al tocar un país muestra sus dinosaurios y «Ver sus dinosaurios» abre Inicio filtrado', async () => {

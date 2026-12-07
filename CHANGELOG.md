@@ -88,6 +88,11 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
   dinosaurios y registros fósiles, y «Ver sus dinosaurios» abre Inicio filtrado; los países sin
   dinosaurios lo dicen. Vista «Lista» (más dinosaurios o A–Z) para lectores de pantalla y países
   pequeños. Mientras carga o si la API falla, el mapa se dibuja en gris, con «Reintentar».
+- App (grupo 5): Créditos y fuentes (`GET /v1/creditos`), sin cuenta: PBDB, Wikidata, Wikipedia en
+  español, Natural Earth y Wikimedia Commons con su uso, licencia y enlace; explicación de que cada imagen
+  muestra su autor y licencia, imágenes por licencia, número de descripciones de Wikipedia, criterio de
+  fronteras de Natural Earth y la nota sobre siluetas y licencias. Se abre desde Perfil («Acerca de
+  Taxodino») y desde la atribución del Mapa.
 
 ### Cambiado
 

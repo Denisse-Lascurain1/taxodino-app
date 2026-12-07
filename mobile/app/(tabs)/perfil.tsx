@@ -1,6 +1,7 @@
 // Perfil (grupo 4): datos de la cuenta, aviso de correo sin verificar con «Reenviar», editar nombre y
 // usuario, la dino encuesta, cambiar contraseña y cerrar sesión en este teléfono o en todos.
 // Sin cuenta: invita a crearla y deja editar los gustos guardados en el teléfono.
+// Con cuenta o sin ella: «Acerca de Taxodino» con Créditos y fuentes.
 import { useMutation } from '@tanstack/react-query';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, type ReactNode } from 'react';
@@ -163,6 +164,10 @@ export default function Perfil() {
     <Pantalla desplazable testID="pantalla-perfil">
       <Texto variante="titulo1">Perfil</Texto>
       {estado === 'usuario' && usuario ? <ConCuenta usuario={usuario} /> : <SinCuenta />}
+
+      <Seccion titulo="Acerca de Taxodino">
+        <Boton titulo="Créditos y fuentes" variante="secundario" onPress={() => router.push('/creditos')} />
+      </Seccion>
 
       {__DEV__ ? (
         <Seccion titulo="Desarrollo">

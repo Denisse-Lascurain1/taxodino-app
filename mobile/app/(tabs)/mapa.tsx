@@ -114,9 +114,20 @@ function VistaMapa({ paises }: { paises: ReturnType<typeof usePaises> }) {
       </View>
       {paises.data ? <Leyenda /> : null}
       <Detalle paises={paises} seleccionado={seleccionado} />
-      <Texto variante="nota" color="textoSecundario">
-        Mapa: Natural Earth, dominio público
-      </Texto>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel="Mapa: Natural Earth, dominio público. Ver créditos y fuentes"
+        onPress={() => router.push('/creditos')}
+        hitSlop={8}
+        style={estilos.atribucion}
+      >
+        <Texto variante="nota" color="textoSecundario">
+          Mapa: Natural Earth, dominio público ·{' '}
+          <Texto variante="nota" color="primario" style={estilos.subrayado}>
+            Créditos
+          </Texto>
+        </Texto>
+      </Pressable>
     </>
   );
 }
@@ -239,4 +250,6 @@ const estilos = StyleSheet.create({
   },
   separador: { height: 1, backgroundColor: colores.bordeSuave },
   presionado: { opacity: 0.7 },
+  atribucion: { alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' },
+  subrayado: { textDecorationLine: 'underline' },
 });
