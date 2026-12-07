@@ -34,6 +34,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 .\.venv\Scripts\python -m pip install -r requirements.txt
 .\.venv\Scripts\python generar_datos.py   # usuarios sintéticos en data/ (fuera de git, ADR-0021)
+.\.venv\Scripts\python train.py         # 5 semillas + ablaciones; --sin-ablacion, --busqueda
 .\.venv\Scripts\python -m pytest
 .\.venv\Scripts\ruff check .
 ```
@@ -42,5 +43,7 @@ py -3.12 -m venv .venv
 
 - `data/`: usuarios sintéticos y su división (fuera de git; se regeneran con `generar_datos.py`).
 - `src/`: código del modelo y de los usuarios sintéticos.
-- `models/`: modelos versionados (`modelo_vN.pt` fuera de git, `modelo_vN.json` con metadatos).
+- `models/`: modelos versionados: `modelo_vN.json` (metadatos) y `busqueda_vN.json` en git;
+  `modelo_vN.pt` y `embeddings_vN.csv` fuera de git. La torre de usuario para servir sin PyTorch va en
+  `backend/app/recomendador/modelo_vN.json`.
 - `train.py`, `evaluate.py`: puntos de entrada.

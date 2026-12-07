@@ -1,0 +1,182 @@
+[
+ {
+  "tasa_aprendizaje": 0.003,
+  "temperatura": 0.1,
+  "muestras_por_usuario": 4,
+  "semilla": 42,
+  "mejor_epoca": 8,
+  "epocas_entrenadas": 14,
+  "segundos": 14.6,
+  "validacion": {
+   "recall@10": 0.0792,
+   "ndcg@10": 0.056,
+   "precision@10": 0.0168,
+   "cobertura": 0.2609
+  }
+ },
+ {
+  "tasa_aprendizaje": 0.003,
+  "temperatura": 0.1,
+  "muestras_por_usuario": 8,
+  "semilla": 42,
+  "mejor_epoca": 6,
+  "epocas_entrenadas": 12,
+  "segundos": 20.0,
+  "validacion": {
+   "recall@10": 0.0765,
+   "ndcg@10": 0.0555,
+   "precision@10": 0.0157,
+   "cobertura": 0.295
+  }
+ },
+ {
+  "tasa_aprendizaje": 0.003,
+  "temperatura": 0.2,
+  "muestras_por_usuario": 4,
+  "semilla": 42,
+  "mejor_epoca": 8,
+  "epocas_entrenadas": 14,
+  "segundos": 13.8,
+  "validacion": {
+   "recall@10": 0.0825,
+   "ndcg@10": 0.059,
+   "precision@10": 0.0161,
+   "cobertura": 0.212
+  }
+ },
+ {
+  "tasa_aprendizaje": 0.003,
+  "temperatura": 0.2,
+  "muestras_por_usuario": 8,
+  "semilla": 42,
+  "mejor_epoca": 4,
+  "epocas_entrenadas": 10,
+  "segundos": 20.0,
+  "validacion": {
+   "recall@10": 0.0893,
+   "ndcg@10": 0.0626,
+   "precision@10": 0.0175,
+   "cobertura": 0.2224
+  }
+ },
+ {
+  "tasa_aprendizaje": 0.003,
+  "temperatura": 0.05,
+  "muestras_por_usuario": 4,
+  "semilla": 42,
+  "mejor_epoca": 10,
+  "epocas_entrenadas": 16,
+  "segundos": 16.5,
+  "validacion": {
+   "recall@10": 0.0771,
+   "ndcg@10": 0.057,
+   "precision@10": 0.0171,
+   "cobertura": 0.2506
+  }
+ },
+ {
+  "tasa_aprendizaje": 0.003,
+  "temperatura": 0.05,
+  "muestras_por_usuario": 8,
+  "semilla": 42,
+  "mejor_epoca": 7,
+  "epocas_entrenadas": 13,
+  "segundos": 16.5,
+  "validacion": {
+   "recall@10": 0.086,
+   "ndcg@10": 0.0602,
+   "precision@10": 0.0168,
+   "cobertura": 0.3113
+  }
+ },
+ {
+  "tasa_aprendizaje": 0.001,
+  "temperatura": 0.1,
+  "muestras_por_usuario": 4,
+  "semilla": 42,
+  "mejor_epoca": 8,
+  "epocas_entrenadas": 14,
+  "segundos": 10.2,
+  "validacion": {
+   "recall@10": 0.0809,
+   "ndcg@10": 0.0543,
+   "precision@10": 0.0161,
+   "cobertura": 0.3225
+  }
+ },
+ {
+  "tasa_aprendizaje": 0.001,
+  "temperatura": 0.1,
+  "muestras_por_usuario": 8,
+  "semilla": 42,
+  "mejor_epoca": 4,
+  "epocas_entrenadas": 10,
+  "segundos": 13.7,
+  "validacion": {
+   "recall@10": 0.0918,
+   "ndcg@10": 0.0592,
+   "precision@10": 0.0196,
+   "cobertura": 0.3002
+  }
+ },
+ {
+  "tasa_aprendizaje": 0.001,
+  "temperatura": 0.2,
+  "muestras_por_usuario": 4,
+  "semilla": 42,
+  "mejor_epoca": 8,
+  "epocas_entrenadas": 14,
+  "segundos": 16.0,
+  "validacion": {
+   "recall@10": 0.0845,
+   "ndcg@10": 0.0535,
+   "precision@10": 0.0161,
+   "cobertura": 0.2543
+  }
+ },
+ {
+  "tasa_aprendizaje": 0.001,
+  "temperatura": 0.2,
+  "muestras_por_usuario": 8,
+  "semilla": 42,
+  "mejor_epoca": 5,
+  "epocas_entrenadas": 11,
+  "segundos": 21.7,
+  "validacion": {
+   "recall@10": 0.0774,
+   "ndcg@10": 0.0591,
+   "precision@10": 0.0171,
+   "cobertura": 0.215
+  }
+ },
+ {
+  "tasa_aprendizaje": 0.001,
+  "temperatura": 0.05,
+  "muestras_por_usuario": 4,
+  "semilla": 42,
+  "mejor_epoca": 10,
+  "epocas_entrenadas": 16,
+  "segundos": 17.2,
+  "validacion": {
+   "recall@10": 0.0798,
+   "ndcg@10": 0.0582,
+   "precision@10": 0.0185,
+   "cobertura": 0.2965
+  }
+ },
+ {
+  "tasa_aprendizaje": 0.001,
+  "temperatura": 0.05,
+  "muestras_por_usuario": 8,
+  "semilla": 42,
+  "mejor_epoca": 6,
+  "epocas_entrenadas": 12,
+  "segundos": 23.3,
+  "validacion": {
+   "recall@10": 0.0832,
+   "ndcg@10": 0.0593,
+   "precision@10": 0.0185,
+   "cobertura": 0.2943
+  }
+ }
+]

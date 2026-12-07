@@ -69,6 +69,28 @@ Para la v0.5.0:
 - Las métricas por segmento deben reportar aparte a los dinosaurios sin dieta, para comprobar que no
   quedan relegados en las recomendaciones solo por faltarles el dato.
 
+## Modelo v1 (v0.5.0)
+
+Código en `ml/src/` (`caracteristicas.py`, `modelo.py`, `entrenamiento.py`); se entrena con
+`cd ml` y `.\.venv\Scripts\python train.py`, con los [usuarios sintéticos](datos-sinteticos.md).
+
+| Parte | Cómo es |
+|---|---|
+| Torre de dinosaurio | grupo (+ sin grupo), épocas, dieta en 4 categorías (con «desconocida»), si la dieta está confirmada, continentes (+ sin continente) y un embedding de id de 16 → MLP 128 → 64, normalizado |
+| Torre de usuario | cuestionario multi-hot (+ si respondió) + media ponderada de los embeddings de sus positivos (vista 1, búsqueda 2, me gusta 4, favorito 5) + media de sus «no me interesa» + si tiene cada uno → MLP 128 → 64, normalizado |
+| Puntuación | coseno entre los dos vectores |
+| Pérdida | softmax sobre todo el catálogo (coseno / 0.1), ponderada por la señal del dinosaurio objetivo, sin contar sus otros positivos como negativos; más un término logístico con peso 3 que baja a un «no me interesa» escondido |
+| Muestras | por usuario, un objetivo escondido con todas sus interacciones (como en la evaluación), parte de su historia escondida al azar y, el 10 % de las veces, sin historia (arranque en frío) |
+| Selección | se para cuando NDCG@10 de **validación** deja de mejorar; se entrena con 5 semillas y se queda la de mejor NDCG@10 de validación, porque el resultado varía más con la semilla que entre hiperparámetros razonables |
+| Servicio | la torre de usuario se exporta a `backend/app/recomendador/modelo_v1.json` y se calcula en Python puro (sin PyTorch); los embeddings de los dinosaurios irán a pgvector |
+
+**Cambio respecto al plan:** el plan decía «negativos del lote + 50 al azar». Como el catálogo tiene solo
+1349 dinosaurios, la softmax se calcula contra todos: incluye a esos negativos, no tiene el sesgo de
+popularidad de los negativos del lote y cuesta lo mismo.
+
+La ablación (sin dieta, sin grupo, sin ninguno de los dos) se promedia sobre las mismas 5 semillas y se
+guarda en `ml/models/modelo_v1.json`; los resultados se comentan en la etapa 3.
+
 ## Funcionamiento previsto
 
 1. **Arranque en frío:** el cuestionario de gustos (dieta, periodo, grupo, región) alimenta la torre de

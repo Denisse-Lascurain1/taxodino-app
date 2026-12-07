@@ -16,6 +16,13 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
   recoge), cuestionario declarado imperfecto, e interacciones de todos los tipos. División por usuario
   70/15/15 escondiendo el 20 % de los me gusta y favoritos en validación y prueba. Reglas y números en
   `docs/ml/datos-sinteticos.md`; pruebas en `ml/tests/`.
+- ML (etapa 2 de la v0.5.0): modelo de dos torres (`ml/src/modelo.py`, dimensión 64, unos 70 mil
+  parámetros) y `ml/train.py`: softmax sobre todo el catálogo ponderada por la señal, término logístico
+  para «no me interesa», arranque en frío, parada temprana y selección entre 5 semillas solo con
+  validación, y ablación sin dieta / sin grupo / sin ambos. Escribe los metadatos en
+  `ml/models/modelo_v1.json` y la torre de usuario en `backend/app/recomendador/modelo_v1.json`, que se
+  calcula en Python puro (`torre_usuario.py`, sin PyTorch); los pesos `.pt` y los embeddings `.csv`
+  quedan fuera de git. Diseño en `docs/ml/index.md`.
 - ML: venv propio `ml/.venv` (Python 3.12, torch solo CPU) y `ml/requirements.txt` reducido a torch,
   numpy, matplotlib, pytest y ruff.
 

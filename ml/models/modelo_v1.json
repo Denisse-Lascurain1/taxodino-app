@@ -1,0 +1,318 @@
+{
+ "version": "v1",
+ "fecha_entrenamiento": "2026-12-07T17:07:05+00:00",
+ "datos": {
+  "tipo": "usuarios sintéticos (ADR-0021); las métricas miden las reglas del generador",
+  "usuarios_entrenamiento": 1400,
+  "usuarios_validacion_evaluables": 286,
+  "dinosaurios": 1349
+ },
+ "dimension": 64,
+ "parametros": 64336,
+ "hiperparametros": {
+  "epocas_max": 60,
+  "paciencia": 6,
+  "tamano_lote": 256,
+  "muestras_por_usuario": 4,
+  "tasa_aprendizaje": 0.003,
+  "decaimiento_pesos": 0.0001,
+  "temperatura": 0.1,
+  "peso_no_me_interesa": 3.0,
+  "prob_sin_historia": 0.1,
+  "max_escondido_extra": 0.4,
+  "prob_negativo_objetivo": 0.5,
+  "sin": [],
+  "semilla": 1
+ },
+ "seleccion": "mejor NDCG@10 de validación entre las semillas 42, 1, 2, 3, 4",
+ "entorno": {
+  "torch": "2.15.0+cpu",
+  "python": "3.12.10",
+  "hilos": 8
+ },
+ "semilla": 1,
+ "mejor_epoca": 11,
+ "epocas_entrenadas": 17,
+ "segundos": 10.5,
+ "validacion": {
+  "recall@10": 0.0928,
+  "ndcg@10": 0.0739,
+  "precision@10": 0.0185,
+  "cobertura": 0.3106
+ },
+ "semillas": [
+  {
+   "semilla": 42,
+   "mejor_epoca": 8,
+   "epocas_entrenadas": 14,
+   "segundos": 12.7,
+   "validacion": {
+    "recall@10": 0.0792,
+    "ndcg@10": 0.056,
+    "precision@10": 0.0168,
+    "cobertura": 0.2609
+   }
+  },
+  {
+   "semilla": 1,
+   "mejor_epoca": 11,
+   "epocas_entrenadas": 17,
+   "segundos": 10.5,
+   "validacion": {
+    "recall@10": 0.0928,
+    "ndcg@10": 0.0739,
+    "precision@10": 0.0185,
+    "cobertura": 0.3106
+   }
+  },
+  {
+   "semilla": 2,
+   "mejor_epoca": 11,
+   "epocas_entrenadas": 17,
+   "segundos": 15.6,
+   "validacion": {
+    "recall@10": 0.1095,
+    "ndcg@10": 0.0712,
+    "precision@10": 0.021,
+    "cobertura": 0.2609
+   }
+  },
+  {
+   "semilla": 3,
+   "mejor_epoca": 16,
+   "epocas_entrenadas": 22,
+   "segundos": 15.5,
+   "validacion": {
+    "recall@10": 0.0902,
+    "ndcg@10": 0.0635,
+    "precision@10": 0.0182,
+    "cobertura": 0.3232
+   }
+  },
+  {
+   "semilla": 4,
+   "mejor_epoca": 9,
+   "epocas_entrenadas": 15,
+   "segundos": 15.9,
+   "validacion": {
+    "recall@10": 0.1048,
+    "ndcg@10": 0.071,
+    "precision@10": 0.0203,
+    "cobertura": 0.2691
+   }
+  }
+ ],
+ "historial": [
+  {
+   "epoca": 1,
+   "perdida": 4.7576,
+   "recall@10": 0.0427,
+   "ndcg@10": 0.0333,
+   "precision@10": 0.0091,
+   "cobertura": 0.1875
+  },
+  {
+   "epoca": 2,
+   "perdida": 4.4217,
+   "recall@10": 0.0624,
+   "ndcg@10": 0.0491,
+   "precision@10": 0.0143,
+   "cobertura": 0.235
+  },
+  {
+   "epoca": 3,
+   "perdida": 4.334,
+   "recall@10": 0.0824,
+   "ndcg@10": 0.0561,
+   "precision@10": 0.015,
+   "cobertura": 0.2417
+  },
+  {
+   "epoca": 4,
+   "perdida": 4.3905,
+   "recall@10": 0.0631,
+   "ndcg@10": 0.0438,
+   "precision@10": 0.0129,
+   "cobertura": 0.2246
+  },
+  {
+   "epoca": 5,
+   "perdida": 4.3345,
+   "recall@10": 0.0682,
+   "ndcg@10": 0.0446,
+   "precision@10": 0.0147,
+   "cobertura": 0.2669
+  },
+  {
+   "epoca": 6,
+   "perdida": 4.3184,
+   "recall@10": 0.0749,
+   "ndcg@10": 0.0494,
+   "precision@10": 0.0154,
+   "cobertura": 0.2468
+  },
+  {
+   "epoca": 7,
+   "perdida": 4.3314,
+   "recall@10": 0.0749,
+   "ndcg@10": 0.0553,
+   "precision@10": 0.0157,
+   "cobertura": 0.2609
+  },
+  {
+   "epoca": 8,
+   "perdida": 4.347,
+   "recall@10": 0.0736,
+   "ndcg@10": 0.055,
+   "precision@10": 0.0171,
+   "cobertura": 0.2602
+  },
+  {
+   "epoca": 9,
+   "perdida": 4.3174,
+   "recall@10": 0.0873,
+   "ndcg@10": 0.0582,
+   "precision@10": 0.0175,
+   "cobertura": 0.2632
+  },
+  {
+   "epoca": 10,
+   "perdida": 4.2802,
+   "recall@10": 0.0729,
+   "ndcg@10": 0.0526,
+   "precision@10": 0.0161,
+   "cobertura": 0.2913
+  },
+  {
+   "epoca": 11,
+   "perdida": 4.2361,
+   "recall@10": 0.0928,
+   "ndcg@10": 0.0739,
+   "precision@10": 0.0185,
+   "cobertura": 0.3106
+  },
+  {
+   "epoca": 12,
+   "perdida": 4.2403,
+   "recall@10": 0.0836,
+   "ndcg@10": 0.0621,
+   "precision@10": 0.0168,
+   "cobertura": 0.2987
+  },
+  {
+   "epoca": 13,
+   "perdida": 4.2266,
+   "recall@10": 0.0729,
+   "ndcg@10": 0.0569,
+   "precision@10": 0.0157,
+   "cobertura": 0.3017
+  },
+  {
+   "epoca": 14,
+   "perdida": 4.2495,
+   "recall@10": 0.0919,
+   "ndcg@10": 0.0645,
+   "precision@10": 0.0189,
+   "cobertura": 0.3099
+  },
+  {
+   "epoca": 15,
+   "perdida": 4.2015,
+   "recall@10": 0.0973,
+   "ndcg@10": 0.0727,
+   "precision@10": 0.0206,
+   "cobertura": 0.2973
+  },
+  {
+   "epoca": 16,
+   "perdida": 4.2349,
+   "recall@10": 0.0934,
+   "ndcg@10": 0.064,
+   "precision@10": 0.0206,
+   "cobertura": 0.3054
+  },
+  {
+   "epoca": 17,
+   "perdida": 4.2103,
+   "recall@10": 0.0788,
+   "ndcg@10": 0.06,
+   "precision@10": 0.0189,
+   "cobertura": 0.3262
+  }
+ ],
+ "ablacion_validacion": {
+  "completo": {
+   "recall@10": {
+    "media": 0.0953,
+    "desviacion": 0.0121
+   },
+   "ndcg@10": {
+    "media": 0.0671,
+    "desviacion": 0.0073
+   },
+   "precision@10": {
+    "media": 0.019,
+    "desviacion": 0.0017
+   },
+   "cobertura": {
+    "media": 0.285,
+    "desviacion": 0.0297
+   }
+  },
+  "sin_dieta": {
+   "recall@10": {
+    "media": 0.095,
+    "desviacion": 0.0174
+   },
+   "ndcg@10": {
+    "media": 0.0685,
+    "desviacion": 0.0085
+   },
+   "precision@10": {
+    "media": 0.0187,
+    "desviacion": 0.0026
+   },
+   "cobertura": {
+    "media": 0.2977,
+    "desviacion": 0.0229
+   }
+  },
+  "sin_grupo": {
+   "recall@10": {
+    "media": 0.0741,
+    "desviacion": 0.0049
+   },
+   "ndcg@10": {
+    "media": 0.0449,
+    "desviacion": 0.0052
+   },
+   "precision@10": {
+    "media": 0.0151,
+    "desviacion": 0.0013
+   },
+   "cobertura": {
+    "media": 0.2359,
+    "desviacion": 0.0343
+   }
+  },
+  "sin_dieta_ni_grupo": {
+   "recall@10": {
+    "media": 0.068,
+    "desviacion": 0.0089
+   },
+   "ndcg@10": {
+    "media": 0.0411,
+    "desviacion": 0.0052
+   },
+   "precision@10": {
+    "media": 0.0142,
+    "desviacion": 0.0011
+   },
+   "cobertura": {
+    "media": 0.2332,
+    "desviacion": 0.0686
+   }
+  }
+ },
+ "prueba": null
+}

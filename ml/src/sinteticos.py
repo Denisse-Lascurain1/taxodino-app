@@ -201,3 +201,10 @@ def generar(
 
 def como_dict(usuario: UsuarioSintetico) -> dict:
     return asdict(usuario)
+
+
+def desde_dict(datos: dict) -> UsuarioSintetico:
+    """Inverso de `como_dict` (para leer ml/data/usuarios_sinteticos.jsonl)."""
+    return UsuarioSintetico(
+        **{**datos, "interacciones": [(nombre, tipo) for nombre, tipo in datos["interacciones"]]}
+    )
