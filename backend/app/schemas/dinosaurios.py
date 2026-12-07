@@ -6,6 +6,8 @@ from pydantic import BaseModel, Field
 
 from app.schemas.comunes import Entrada
 
+TipoImagen = Literal["fosil", "ilustracion", "diagrama", "modelo", "mapa"]
+
 
 class DinosaurioResumen(BaseModel):
     id: int
@@ -14,14 +16,22 @@ class DinosaurioResumen(BaseModel):
     grupo_nombre: str | None
     periodo_texto: str | None  # "Jurásico Superior" o "Entre … y …" (ADR-0010)
     dieta_texto: str | None  # "Herbívoro (inferida por su grupo)" si es heredada
-    miniatura: str | None
+    miniatura: str | None  # ~960 px de ancho (ADR-0019)
+    imagen_ancho: int | None  # medidas del original: la app elige el alto según la proporción
+    imagen_alto: int | None
+    imagen_tipo: TipoImagen | None
     silueta: str  # grupo o "generica": se usa cuando no hay imagen libre
     ficha_completa: bool  # indicador visual, nunca un filtro
 
 
 class ImagenSalida(BaseModel):
     url: str
-    miniatura: str | None
+    miniatura: str | None  # ~960 px, para listas y tarjetas
+    miniatura_grande: str | None  # ~1280 px, para la ficha
+    ancho: int | None
+    alto: int | None
+    # Según las categorías de Commons; None si no lo dicen. La app lo muestra en el crédito.
+    tipo: TipoImagen | None
     autor: str
     licencia: str
     url_fuente: str
@@ -56,6 +66,8 @@ class DinosaurioDetalle(DinosaurioResumen):
     especies: list[str]  # especies válidas del género según PBDB
     descripcion: str | None
     fuente_descripcion: str | None
+    # Solo si no hay dieta: por qué falta. La app muestra «Dieta: Sin datos confiables» y esta nota.
+    dieta_nota: str | None
     medidas: Medidas  # solo se muestran las que existen
     descubridor: str | None
     anio_descubrimiento: int | None
@@ -67,8 +79,28 @@ class DinosaurioDetalle(DinosaurioResumen):
     mi_estado: MiEstado | None  # solo con sesión iniciada
 
 
+class GrupoFavorito(BaseModel):
+    """Grupo presente en los favoritos del usuario, para filtrar la lista."""
+
+    valor: str
+    nombre: str
+    silueta: str
+    favoritos: int
+
+
 class ResultadoBusqueda(DinosaurioResumen):
     puntuacion: float
+
+
+class Recomendacion(DinosaurioResumen):
+    puntuacion: float  # 0 a 1: fracción de las preguntas respondidas que coinciden
+    explicacion: str  # "Porque te gustan los terópodos del Cretácico Superior."
+
+
+class Recomendaciones(BaseModel):
+    # "gustos": según el cuestionario; "fichas_completas": no hay cuestionario (ADR-0015).
+    basado_en: Literal["gustos", "fichas_completas"]
+    elementos: list[Recomendacion]
 
 
 class InteraccionEntrada(Entrada):

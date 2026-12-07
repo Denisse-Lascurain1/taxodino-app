@@ -1,0 +1,3585 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Taxodino API",
+    "description": "API de la app educativa de dinosaurios Taxodino. Todas las rutas van bajo /v1.",
+    "version": "0.4.0"
+  },
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "tags": [
+          "salud"
+        ],
+        "summary": "Estado del servidor",
+        "description": "Responde `ok` si el servidor está funcionando. No toca la base de datos.",
+        "operationId": "health_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstadoServidor"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/registro": {
+      "post": {
+        "tags": [
+          "autenticación"
+        ],
+        "summary": "Crear una cuenta",
+        "description": "Crea la cuenta y envía el enlace de verificación. La app se puede usar sin verificar.",
+        "operationId": "registro_v1_auth_registro_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistroEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioSalida"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/login": {
+      "post": {
+        "tags": [
+          "autenticación"
+        ],
+        "summary": "Iniciar sesión",
+        "description": "Acepta nombre de usuario o correo. El mensaje de error no dice cuál de los dos falló.",
+        "operationId": "login_v1_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokensSalida"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/renovar": {
+      "post": {
+        "tags": [
+          "autenticación"
+        ],
+        "summary": "Renovar la sesión",
+        "description": "Entrega un par nuevo y revoca el token usado (rotación).",
+        "operationId": "renovar_v1_auth_renovar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenovarEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokensSalida"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/cerrar-sesion": {
+      "post": {
+        "tags": [
+          "autenticación"
+        ],
+        "summary": "Cerrar sesión",
+        "description": "Revoca este token de renovación o, con `todas`, todas las sesiones de la cuenta.",
+        "operationId": "cerrar_sesion_v1_auth_cerrar_sesion_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CerrarSesionEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/verificar-correo": {
+      "get": {
+        "tags": [
+          "autenticación"
+        ],
+        "summary": "Verificar el correo (enlace del correo)",
+        "operationId": "verificar_correo_v1_auth_verificar_correo_get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 200,
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/reenviar-verificacion": {
+      "post": {
+        "tags": [
+          "autenticación"
+        ],
+        "summary": "Reenviar el enlace de verificación",
+        "operationId": "reenviar_verificacion_v1_auth_reenviar_verificacion_post",
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/auth/recuperar": {
+      "post": {
+        "tags": [
+          "autenticación"
+        ],
+        "summary": "Pedir un código para restablecer la contraseña",
+        "description": "Responde lo mismo exista o no la cuenta, para no revelar qué correos están registrados.",
+        "operationId": "recuperar_v1_auth_recuperar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecuperarEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/restablecer": {
+      "post": {
+        "tags": [
+          "autenticación"
+        ],
+        "summary": "Restablecer la contraseña con el código",
+        "description": "Cambia la contraseña y cierra todas las sesiones. Máximo 5 intentos por código.",
+        "operationId": "restablecer_v1_auth_restablecer_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestablecerEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/dinosaurios": {
+      "get": {
+        "tags": [
+          "dinosaurios"
+        ],
+        "summary": "Listar dinosaurios",
+        "description": "Todos los dinosaurios, con filtros opcionales.\n\nLa ficha completa es solo un indicador: no filtra (ADR-0010).",
+        "operationId": "listar_v1_dinosaurios_get",
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Pagina"
+            }
+          },
+          {
+            "name": "por_pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 20,
+              "title": "Por Pagina"
+            }
+          },
+          {
+            "name": "grupo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Grupo"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Grupo"
+            }
+          },
+          {
+            "name": "periodo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Periodo"
+            }
+          },
+          {
+            "name": "dieta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dieta"
+            }
+          },
+          {
+            "name": "pais",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 2
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Pais"
+            }
+          },
+          {
+            "name": "continente",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Continente"
+            }
+          },
+          {
+            "name": "orden",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "nombre",
+                "antiguedad"
+              ],
+              "type": "string",
+              "default": "nombre",
+              "title": "Orden"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pagina_DinosaurioResumen_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/dinosaurios/buscar": {
+      "get": {
+        "tags": [
+          "dinosaurios"
+        ],
+        "summary": "Buscar por nombre (tolera errores de ortografía)",
+        "operationId": "buscar_v1_dinosaurios_buscar_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 50,
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ResultadoBusqueda"
+                  },
+                  "title": "Response Buscar V1 Dinosaurios Buscar Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/dinosaurios/{dinosaurio_id}": {
+      "get": {
+        "tags": [
+          "dinosaurios"
+        ],
+        "summary": "Ficha de un dinosaurio",
+        "description": "Con sesión iniciada incluye `mi_estado` (favorito, me gusta, no me interesa).",
+        "operationId": "detalle_v1_dinosaurios__dinosaurio_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dinosaurio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Dinosaurio Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DinosaurioDetalle"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/dinosaurios/{dinosaurio_id}/me-gusta": {
+      "put": {
+        "tags": [
+          "dinosaurios"
+        ],
+        "summary": "Marcar «me gusta»",
+        "description": "Quita «no me interesa» si estaba marcado.",
+        "operationId": "poner_me_gusta_v1_dinosaurios__dinosaurio_id__me_gusta_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dinosaurio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Dinosaurio Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "dinosaurios"
+        ],
+        "summary": "Quitar «me gusta»",
+        "operationId": "quitar_me_gusta_v1_dinosaurios__dinosaurio_id__me_gusta_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dinosaurio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Dinosaurio Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/dinosaurios/{dinosaurio_id}/no-me-interesa": {
+      "put": {
+        "tags": [
+          "dinosaurios"
+        ],
+        "summary": "Marcar «no me interesa»",
+        "description": "Quita «me gusta» y «favorito» si estaban marcados.",
+        "operationId": "poner_no_me_interesa_v1_dinosaurios__dinosaurio_id__no_me_interesa_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dinosaurio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Dinosaurio Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "dinosaurios"
+        ],
+        "summary": "Quitar «no me interesa»",
+        "operationId": "quitar_no_me_interesa_v1_dinosaurios__dinosaurio_id__no_me_interesa_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dinosaurio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Dinosaurio Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/catalogos/grupos": {
+      "get": {
+        "tags": [
+          "catálogos"
+        ],
+        "summary": "Grupos (con su silueta y conteo)",
+        "operationId": "grupos_v1_catalogos_grupos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GrupoSalida"
+                  },
+                  "type": "array",
+                  "title": "Response Grupos V1 Catalogos Grupos Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/catalogos/periodos": {
+      "get": {
+        "tags": [
+          "catálogos"
+        ],
+        "summary": "Periodos en orden cronológico",
+        "operationId": "periodos_v1_catalogos_periodos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PeriodoSalida"
+                  },
+                  "type": "array",
+                  "title": "Response Periodos V1 Catalogos Periodos Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/catalogos/dietas": {
+      "get": {
+        "tags": [
+          "catálogos"
+        ],
+        "summary": "Dietas",
+        "operationId": "dietas_v1_catalogos_dietas_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DietaSalida"
+                  },
+                  "type": "array",
+                  "title": "Response Dietas V1 Catalogos Dietas Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/catalogos/paises": {
+      "get": {
+        "tags": [
+          "catálogos"
+        ],
+        "summary": "Países con hallazgos (para el mapa)",
+        "operationId": "paises_v1_catalogos_paises_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PaisSalida"
+                  },
+                  "type": "array",
+                  "title": "Response Paises V1 Catalogos Paises Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/creditos": {
+      "get": {
+        "tags": [
+          "catálogos",
+          "créditos"
+        ],
+        "summary": "Fuentes y licencias de los datos",
+        "operationId": "creditos_v1_creditos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Creditos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/perfil": {
+      "get": {
+        "tags": [
+          "perfil"
+        ],
+        "summary": "Ver mi perfil",
+        "description": "Incluye `email_verificado` para que la app muestre un aviso si falta verificar.",
+        "operationId": "ver_v1_perfil_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioSalida"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "perfil"
+        ],
+        "summary": "Borrar mi cuenta",
+        "description": "Pide la contraseña actual. Borra la cuenta y todo lo que depende de ella: gustos,\nfavoritos, interacciones, recomendaciones y tokens. No se puede deshacer.",
+        "operationId": "borrar_v1_perfil_delete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BorrarCuenta"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "perfil"
+        ],
+        "summary": "Editar nombre o usuario",
+        "operationId": "editar_v1_perfil_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerfilActualizar"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioSalida"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/perfil/contrasena": {
+      "post": {
+        "tags": [
+          "perfil"
+        ],
+        "summary": "Cambiar la contraseña",
+        "description": "Cierra las demás sesiones y entrega tokens nuevos para este dispositivo.",
+        "operationId": "cambiar_contrasena_v1_perfil_contrasena_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambioContrasena"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokensSalida"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/perfil/gustos": {
+      "get": {
+        "tags": [
+          "perfil"
+        ],
+        "summary": "Ver mis gustos",
+        "operationId": "ver_gustos_v1_perfil_gustos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GustosSalida"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "perfil"
+        ],
+        "summary": "Guardar mis gustos (reemplaza los anteriores)",
+        "description": "Dieta, periodo, grupo y región (ADR-0009); hasta 5 valores por tipo, validados contra los\ncatálogos.",
+        "operationId": "guardar_gustos_v1_perfil_gustos_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Gustos"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GustosSalida"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/favoritos": {
+      "get": {
+        "tags": [
+          "señales"
+        ],
+        "summary": "Mis favoritos",
+        "description": "Los más recientes primero (`reciente`) o de la A a la Z (`nombre`); `grupo` filtra.",
+        "operationId": "favoritos_v1_favoritos_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Pagina"
+            }
+          },
+          {
+            "name": "por_pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 20,
+              "title": "Por Pagina"
+            }
+          },
+          {
+            "name": "orden",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "reciente",
+                "nombre"
+              ],
+              "type": "string",
+              "default": "reciente",
+              "title": "Orden"
+            }
+          },
+          {
+            "name": "grupo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Grupo"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Grupo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pagina_DinosaurioResumen_"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/favoritos/grupos": {
+      "get": {
+        "tags": [
+          "señales"
+        ],
+        "summary": "Grupos de mis favoritos",
+        "description": "Grupos que aparecen en mis favoritos, con cuántos hay de cada uno (para filtrar).",
+        "operationId": "grupos_de_favoritos_v1_favoritos_grupos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GrupoFavorito"
+                  },
+                  "type": "array",
+                  "title": "Response Grupos De Favoritos V1 Favoritos Grupos Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/favoritos/{dinosaurio_id}": {
+      "put": {
+        "tags": [
+          "señales"
+        ],
+        "summary": "Agregar a favoritos",
+        "description": "Idempotente. Quita «no me interesa» si estaba marcado.",
+        "operationId": "agregar_favorito_v1_favoritos__dinosaurio_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dinosaurio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Dinosaurio Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "señales"
+        ],
+        "summary": "Quitar de favoritos",
+        "operationId": "quitar_favorito_v1_favoritos__dinosaurio_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dinosaurio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Dinosaurio Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/interacciones": {
+      "post": {
+        "tags": [
+          "señales"
+        ],
+        "summary": "Registrar una vista o una búsqueda",
+        "description": "Eventos que alimentan al recomendador (vista = 1, búsqueda = 2). Máximo 120 por minuto.",
+        "operationId": "registrar_interaccion_v1_interacciones_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InteraccionEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/recomendaciones/segun-gustos": {
+      "get": {
+        "tags": [
+          "recomendaciones"
+        ],
+        "summary": "Según tus gustos (con sesión)",
+        "description": "Usa los gustos guardados y excluye favoritos, me gusta y no me interesa. Sin cuestionario\nresponde con dinosaurios de ficha completa (`basado_en: \"fichas_completas\"`).",
+        "operationId": "segun_mis_gustos_v1_recomendaciones_segun_gustos_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limite"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recomendaciones"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "recomendaciones"
+        ],
+        "summary": "Según tus gustos (invitados: gustos guardados en el teléfono)",
+        "description": "Para quien usa la app sin cuenta: recibe el cuestionario guardado en el teléfono. No guarda\nnada; los valores se validan contra los catálogos.",
+        "operationId": "segun_gustos_invitado_v1_recomendaciones_segun_gustos_post",
+        "parameters": [
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limite"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Gustos"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recomendaciones"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BorrarCuenta": {
+        "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "password"
+        ],
+        "title": "BorrarCuenta"
+      },
+      "CambioContrasena": {
+        "properties": {
+          "actual": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Actual"
+          },
+          "nueva": {
+            "type": "string",
+            "maxLength": 256,
+            "title": "Nueva"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "actual",
+          "nueva"
+        ],
+        "title": "CambioContrasena"
+      },
+      "CerrarSesionEntrada": {
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 10,
+            "title": "Refresh Token"
+          },
+          "todas": {
+            "type": "boolean",
+            "title": "Todas",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "refresh_token"
+        ],
+        "title": "CerrarSesionEntrada"
+      },
+      "Creditos": {
+        "properties": {
+          "fuentes": {
+            "items": {
+              "$ref": "#/components/schemas/FuenteCredito"
+            },
+            "type": "array",
+            "title": "Fuentes"
+          },
+          "licencias_imagenes": {
+            "items": {
+              "$ref": "#/components/schemas/LicenciaImagenes"
+            },
+            "type": "array",
+            "title": "Licencias Imagenes"
+          },
+          "descripciones": {
+            "type": "integer",
+            "title": "Descripciones"
+          },
+          "nota": {
+            "type": "string",
+            "title": "Nota"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fuentes",
+          "licencias_imagenes",
+          "descripciones",
+          "nota"
+        ],
+        "title": "Creditos"
+      },
+      "CuriosidadSalida": {
+        "properties": {
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "fuente": {
+            "type": "string",
+            "title": "Fuente"
+          }
+        },
+        "type": "object",
+        "required": [
+          "texto",
+          "fuente"
+        ],
+        "title": "CuriosidadSalida"
+      },
+      "DietaSalida": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "dinosaurios": {
+            "type": "integer",
+            "title": "Dinosaurios"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "dinosaurios"
+        ],
+        "title": "DietaSalida"
+      },
+      "DinosaurioDetalle": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "grupo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grupo"
+          },
+          "grupo_nombre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grupo Nombre"
+          },
+          "periodo_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periodo Texto"
+          },
+          "dieta_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dieta Texto"
+          },
+          "miniatura": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Miniatura"
+          },
+          "imagen_ancho": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Ancho"
+          },
+          "imagen_alto": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Alto"
+          },
+          "imagen_tipo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "fosil",
+                  "ilustracion",
+                  "diagrama",
+                  "modelo",
+                  "mapa"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Tipo"
+          },
+          "silueta": {
+            "type": "string",
+            "title": "Silueta"
+          },
+          "ficha_completa": {
+            "type": "boolean",
+            "title": "Ficha Completa"
+          },
+          "nombre_cientifico": {
+            "type": "string",
+            "title": "Nombre Cientifico"
+          },
+          "especie_tipo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Especie Tipo"
+          },
+          "especies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Especies"
+          },
+          "descripcion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descripcion"
+          },
+          "fuente_descripcion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuente Descripcion"
+          },
+          "dieta_nota": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dieta Nota"
+          },
+          "medidas": {
+            "$ref": "#/components/schemas/Medidas"
+          },
+          "descubridor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descubridor"
+          },
+          "anio_descubrimiento": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anio Descubrimiento"
+          },
+          "imagen": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImagenSalida"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "curiosidades": {
+            "items": {
+              "$ref": "#/components/schemas/CuriosidadSalida"
+            },
+            "type": "array",
+            "title": "Curiosidades"
+          },
+          "paises": {
+            "items": {
+              "$ref": "#/components/schemas/PaisHallazgo"
+            },
+            "type": "array",
+            "title": "Paises"
+          },
+          "url_pbdb": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url Pbdb"
+          },
+          "url_wikidata": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url Wikidata"
+          },
+          "mi_estado": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MiEstado"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "grupo",
+          "grupo_nombre",
+          "periodo_texto",
+          "dieta_texto",
+          "miniatura",
+          "imagen_ancho",
+          "imagen_alto",
+          "imagen_tipo",
+          "silueta",
+          "ficha_completa",
+          "nombre_cientifico",
+          "especie_tipo",
+          "especies",
+          "descripcion",
+          "fuente_descripcion",
+          "dieta_nota",
+          "medidas",
+          "descubridor",
+          "anio_descubrimiento",
+          "imagen",
+          "curiosidades",
+          "paises",
+          "url_pbdb",
+          "url_wikidata",
+          "mi_estado"
+        ],
+        "title": "DinosaurioDetalle"
+      },
+      "DinosaurioResumen": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "grupo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grupo"
+          },
+          "grupo_nombre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grupo Nombre"
+          },
+          "periodo_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periodo Texto"
+          },
+          "dieta_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dieta Texto"
+          },
+          "miniatura": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Miniatura"
+          },
+          "imagen_ancho": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Ancho"
+          },
+          "imagen_alto": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Alto"
+          },
+          "imagen_tipo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "fosil",
+                  "ilustracion",
+                  "diagrama",
+                  "modelo",
+                  "mapa"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Tipo"
+          },
+          "silueta": {
+            "type": "string",
+            "title": "Silueta"
+          },
+          "ficha_completa": {
+            "type": "boolean",
+            "title": "Ficha Completa"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "grupo",
+          "grupo_nombre",
+          "periodo_texto",
+          "dieta_texto",
+          "miniatura",
+          "imagen_ancho",
+          "imagen_alto",
+          "imagen_tipo",
+          "silueta",
+          "ficha_completa"
+        ],
+        "title": "DinosaurioResumen"
+      },
+      "Error": {
+        "properties": {
+          "detalle": {
+            "type": "string",
+            "title": "Detalle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detalle"
+        ],
+        "title": "Error"
+      },
+      "EstadoServidor": {
+        "properties": {
+          "estado": {
+            "type": "string",
+            "title": "Estado"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estado",
+          "version"
+        ],
+        "title": "EstadoServidor",
+        "description": "Respuesta de `/health`."
+      },
+      "FuenteCredito": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "licencia": {
+            "type": "string",
+            "title": "Licencia"
+          },
+          "uso": {
+            "type": "string",
+            "title": "Uso"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "url",
+          "licencia",
+          "uso"
+        ],
+        "title": "FuenteCredito"
+      },
+      "Grupo": {
+        "type": "string",
+        "enum": [
+          "teropodo",
+          "ave",
+          "sauropodomorfo",
+          "ornitopodo",
+          "ceratopsio",
+          "paquicefalosaurio",
+          "estegosaurio",
+          "anquilosaurio",
+          "ornitisquio_basal"
+        ],
+        "title": "Grupo",
+        "description": "Grupo del dinosaurio, derivado de la clasificación de PBDB. Define su silueta."
+      },
+      "GrupoFavorito": {
+        "properties": {
+          "valor": {
+            "type": "string",
+            "title": "Valor"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "silueta": {
+            "type": "string",
+            "title": "Silueta"
+          },
+          "favoritos": {
+            "type": "integer",
+            "title": "Favoritos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "valor",
+          "nombre",
+          "silueta",
+          "favoritos"
+        ],
+        "title": "GrupoFavorito",
+        "description": "Grupo presente en los favoritos del usuario, para filtrar la lista."
+      },
+      "GrupoSalida": {
+        "properties": {
+          "valor": {
+            "type": "string",
+            "title": "Valor"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "silueta": {
+            "type": "string",
+            "title": "Silueta"
+          },
+          "dinosaurios": {
+            "type": "integer",
+            "title": "Dinosaurios"
+          }
+        },
+        "type": "object",
+        "required": [
+          "valor",
+          "nombre",
+          "silueta",
+          "dinosaurios"
+        ],
+        "title": "GrupoSalida"
+      },
+      "Gustos": {
+        "properties": {
+          "dieta": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Dieta"
+          },
+          "periodo": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Periodo"
+          },
+          "grupo": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Grupo"
+          },
+          "region": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Region"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Gustos",
+        "description": "Respuestas del cuestionario (ADR-0009). Cada lista admite hasta 5 valores."
+      },
+      "GustosSalida": {
+        "properties": {
+          "dieta": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Dieta"
+          },
+          "periodo": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Periodo"
+          },
+          "grupo": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Grupo"
+          },
+          "region": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Region"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dieta",
+          "periodo",
+          "grupo",
+          "region"
+        ],
+        "title": "GustosSalida"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ImagenSalida": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "miniatura": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Miniatura"
+          },
+          "miniatura_grande": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Miniatura Grande"
+          },
+          "ancho": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ancho"
+          },
+          "alto": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alto"
+          },
+          "tipo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "fosil",
+                  "ilustracion",
+                  "diagrama",
+                  "modelo",
+                  "mapa"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo"
+          },
+          "autor": {
+            "type": "string",
+            "title": "Autor"
+          },
+          "licencia": {
+            "type": "string",
+            "title": "Licencia"
+          },
+          "url_fuente": {
+            "type": "string",
+            "title": "Url Fuente"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "miniatura",
+          "miniatura_grande",
+          "ancho",
+          "alto",
+          "tipo",
+          "autor",
+          "licencia",
+          "url_fuente"
+        ],
+        "title": "ImagenSalida"
+      },
+      "InteraccionEntrada": {
+        "properties": {
+          "dinosaurio_id": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Dinosaurio Id"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "vista",
+              "busqueda"
+            ],
+            "title": "Tipo"
+          },
+          "duracion_seg": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 3600.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duracion Seg"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dinosaurio_id",
+          "tipo"
+        ],
+        "title": "InteraccionEntrada"
+      },
+      "LicenciaImagenes": {
+        "properties": {
+          "licencia": {
+            "type": "string",
+            "title": "Licencia"
+          },
+          "imagenes": {
+            "type": "integer",
+            "title": "Imagenes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "licencia",
+          "imagenes"
+        ],
+        "title": "LicenciaImagenes"
+      },
+      "LoginEntrada": {
+        "properties": {
+          "identificador": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 1,
+            "title": "Identificador"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "identificador",
+          "password"
+        ],
+        "title": "LoginEntrada"
+      },
+      "Medidas": {
+        "properties": {
+          "longitud_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitud M"
+          },
+          "peso_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peso Kg"
+          },
+          "altura_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Altura M"
+          }
+        },
+        "type": "object",
+        "required": [
+          "longitud_m",
+          "peso_kg",
+          "altura_m"
+        ],
+        "title": "Medidas"
+      },
+      "Mensaje": {
+        "properties": {
+          "detalle": {
+            "type": "string",
+            "title": "Detalle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detalle"
+        ],
+        "title": "Mensaje"
+      },
+      "MiEstado": {
+        "properties": {
+          "favorito": {
+            "type": "boolean",
+            "title": "Favorito"
+          },
+          "me_gusta": {
+            "type": "boolean",
+            "title": "Me Gusta"
+          },
+          "no_me_interesa": {
+            "type": "boolean",
+            "title": "No Me Interesa"
+          }
+        },
+        "type": "object",
+        "required": [
+          "favorito",
+          "me_gusta",
+          "no_me_interesa"
+        ],
+        "title": "MiEstado"
+      },
+      "Pagina_DinosaurioResumen_": {
+        "properties": {
+          "elementos": {
+            "items": {
+              "$ref": "#/components/schemas/DinosaurioResumen"
+            },
+            "type": "array",
+            "title": "Elementos"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "pagina": {
+            "type": "integer",
+            "title": "Pagina"
+          },
+          "por_pagina": {
+            "type": "integer",
+            "title": "Por Pagina"
+          }
+        },
+        "type": "object",
+        "required": [
+          "elementos",
+          "total",
+          "pagina",
+          "por_pagina"
+        ],
+        "title": "Pagina[DinosaurioResumen]"
+      },
+      "PaisHallazgo": {
+        "properties": {
+          "iso": {
+            "type": "string",
+            "title": "Iso"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "registros": {
+            "type": "integer",
+            "title": "Registros"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iso",
+          "nombre",
+          "registros"
+        ],
+        "title": "PaisHallazgo"
+      },
+      "PaisSalida": {
+        "properties": {
+          "iso": {
+            "type": "string",
+            "title": "Iso"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "continente": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Continente"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lng": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lng"
+          },
+          "dinosaurios": {
+            "type": "integer",
+            "title": "Dinosaurios"
+          },
+          "registros": {
+            "type": "integer",
+            "title": "Registros"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iso",
+          "nombre",
+          "continente",
+          "lat",
+          "lng",
+          "dinosaurios",
+          "registros"
+        ],
+        "title": "PaisSalida"
+      },
+      "PerfilActualizar": {
+        "properties": {
+          "nombre": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre"
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Username"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PerfilActualizar"
+      },
+      "PeriodoSalida": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "inicio_ma": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inicio Ma"
+          },
+          "fin_ma": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fin Ma"
+          },
+          "dinosaurios": {
+            "type": "integer",
+            "title": "Dinosaurios"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "inicio_ma",
+          "fin_ma",
+          "dinosaurios"
+        ],
+        "title": "PeriodoSalida"
+      },
+      "Recomendacion": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "grupo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grupo"
+          },
+          "grupo_nombre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grupo Nombre"
+          },
+          "periodo_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periodo Texto"
+          },
+          "dieta_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dieta Texto"
+          },
+          "miniatura": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Miniatura"
+          },
+          "imagen_ancho": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Ancho"
+          },
+          "imagen_alto": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Alto"
+          },
+          "imagen_tipo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "fosil",
+                  "ilustracion",
+                  "diagrama",
+                  "modelo",
+                  "mapa"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Tipo"
+          },
+          "silueta": {
+            "type": "string",
+            "title": "Silueta"
+          },
+          "ficha_completa": {
+            "type": "boolean",
+            "title": "Ficha Completa"
+          },
+          "puntuacion": {
+            "type": "number",
+            "title": "Puntuacion"
+          },
+          "explicacion": {
+            "type": "string",
+            "title": "Explicacion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "grupo",
+          "grupo_nombre",
+          "periodo_texto",
+          "dieta_texto",
+          "miniatura",
+          "imagen_ancho",
+          "imagen_alto",
+          "imagen_tipo",
+          "silueta",
+          "ficha_completa",
+          "puntuacion",
+          "explicacion"
+        ],
+        "title": "Recomendacion"
+      },
+      "Recomendaciones": {
+        "properties": {
+          "basado_en": {
+            "type": "string",
+            "enum": [
+              "gustos",
+              "fichas_completas"
+            ],
+            "title": "Basado En"
+          },
+          "elementos": {
+            "items": {
+              "$ref": "#/components/schemas/Recomendacion"
+            },
+            "type": "array",
+            "title": "Elementos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "basado_en",
+          "elementos"
+        ],
+        "title": "Recomendaciones"
+      },
+      "RecuperarEntrada": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "title": "RecuperarEntrada"
+      },
+      "RegistroEntrada": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "title": "Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nombre",
+          "username",
+          "email",
+          "password"
+        ],
+        "title": "RegistroEntrada"
+      },
+      "RenovarEntrada": {
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 10,
+            "title": "Refresh Token"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "refresh_token"
+        ],
+        "title": "RenovarEntrada"
+      },
+      "RestablecerEntrada": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "codigo": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "title": "Codigo"
+          },
+          "password_nueva": {
+            "type": "string",
+            "maxLength": 256,
+            "title": "Password Nueva"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email",
+          "codigo",
+          "password_nueva"
+        ],
+        "title": "RestablecerEntrada"
+      },
+      "ResultadoBusqueda": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "grupo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grupo"
+          },
+          "grupo_nombre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grupo Nombre"
+          },
+          "periodo_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periodo Texto"
+          },
+          "dieta_texto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dieta Texto"
+          },
+          "miniatura": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Miniatura"
+          },
+          "imagen_ancho": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Ancho"
+          },
+          "imagen_alto": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Alto"
+          },
+          "imagen_tipo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "fosil",
+                  "ilustracion",
+                  "diagrama",
+                  "modelo",
+                  "mapa"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen Tipo"
+          },
+          "silueta": {
+            "type": "string",
+            "title": "Silueta"
+          },
+          "ficha_completa": {
+            "type": "boolean",
+            "title": "Ficha Completa"
+          },
+          "puntuacion": {
+            "type": "number",
+            "title": "Puntuacion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "grupo",
+          "grupo_nombre",
+          "periodo_texto",
+          "dieta_texto",
+          "miniatura",
+          "imagen_ancho",
+          "imagen_alto",
+          "imagen_tipo",
+          "silueta",
+          "ficha_completa",
+          "puntuacion"
+        ],
+        "title": "ResultadoBusqueda"
+      },
+      "TokensSalida": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "bearer"
+          },
+          "expira_en": {
+            "type": "integer",
+            "title": "Expira En"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "refresh_token",
+          "expira_en"
+        ],
+        "title": "TokensSalida"
+      },
+      "UsuarioSalida": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "email_verificado": {
+            "type": "boolean",
+            "title": "Email Verificado"
+          },
+          "rol": {
+            "type": "string",
+            "title": "Rol"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "username",
+          "email",
+          "email_verificado",
+          "rol",
+          "created_at"
+        ],
+        "title": "UsuarioSalida"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

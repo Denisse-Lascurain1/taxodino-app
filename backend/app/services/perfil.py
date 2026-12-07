@@ -75,7 +75,8 @@ def valores_validos(sesion: Session) -> dict[str, set[str]]:
     }
 
 
-def reemplazar_gustos(sesion: Session, usuario: Usuario, gustos: Gustos) -> GustosSalida:
+def validar_gustos(sesion: Session, gustos: Gustos) -> dict[str, set[str]]:
+    """422 si algún valor no está en los catálogos. Devuelve los valores válidos por tipo."""
     validos = valores_validos(sesion)
     errores = [
         {"campo": tipo, "mensaje": f"Valor no reconocido: {valor}"}
@@ -85,6 +86,11 @@ def reemplazar_gustos(sesion: Session, usuario: Usuario, gustos: Gustos) -> Gust
     ]
     if errores:
         raise HTTPException(422, {"detalle": "Datos inválidos.", "errores": errores})
+    return validos
+
+
+def reemplazar_gustos(sesion: Session, usuario: Usuario, gustos: Gustos) -> GustosSalida:
+    validos = validar_gustos(sesion, gustos)
     sesion.execute(delete(PreferenciaUsuario).where(PreferenciaUsuario.usuario_id == usuario.id))
     for tipo in validos:
         for valor in getattr(gustos, tipo):

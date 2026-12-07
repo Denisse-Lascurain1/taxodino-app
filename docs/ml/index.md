@@ -49,6 +49,26 @@ Solo dentro de los terópodos la dieta añade algo de información al grupo. Con
 - El re-ranking de diversidad debe mezclar **grupos** además de periodos y dietas; mezclar solo dietas no
   basta, porque casi equivale a mezclar grupos.
 
+### «Dieta desconocida» es un valor válido
+
+69 dinosaurios (5 %) no tienen dieta: 58 sauropodomorfos tempranos (*Aardonyx*, *Massospondylus*…) y 11
+saurisquios basales sin grupo (*Herrerasaurus*, *Eoraptor*…). PBDB no la registra en el género ni en
+ningún clado superior, y Wikidata (P1034) solo la tiene para 16 y casi siempre sin referencia. Por la
+regla de no inventar datos, **se quedan vacíos** (decisión de la usuaria, 2026-12-01); la app muestra
+«Dieta: Sin datos confiables» con una nota.
+
+Para la v0.5.0:
+
+- En la torre del dinosaurio, la dieta se codifica con una categoría propia **«desconocida»** (p. ej. un
+  vector de 4: carnívoro, herbívoro, omnívoro, desconocida), nunca imputándola por el grupo ni por la
+  dieta más común. Así el modelo aprende que falta, en vez de aprender un valor falso.
+- Un usuario que marcó «Herbívoro» en el cuestionario no coincide por dieta con un dinosaurio de dieta
+  desconocida (ni a favor ni en contra): esa pregunta no suma para ese dinosaurio.
+- Los usuarios sintéticos no generan preferencias por «dieta desconocida»: no es una opción del
+  cuestionario, solo un estado del dato.
+- Las métricas por segmento deben reportar aparte a los dinosaurios sin dieta, para comprobar que no
+  quedan relegados en las recomendaciones solo por faltarles el dato.
+
 ## Funcionamiento previsto
 
 1. **Arranque en frío:** el cuestionario de gustos (dieta, periodo, grupo, región) alimenta la torre de

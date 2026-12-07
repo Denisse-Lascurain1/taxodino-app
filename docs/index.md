@@ -17,10 +17,10 @@ abiertas (PBDB, Wikidata, Wikimedia Commons y Wikipedia en español) y conservan
 |---|---|---|
 | v0.1.0 | Estructura, CLAUDE.md, skills, README, docs base, ADR-0001 a ADR-0005, CI | Publicada |
 | v0.2.0 | Modelos, migración inicial, limpieza del catálogo y script `seed` con enriquecimiento | Publicada |
-| v0.3.0 | API completa (auth, catálogo, búsqueda, favoritos, interacciones, perfil, gustos) con pruebas | Actual |
-| v0.4.0 | App móvil: todas las pantallas conectadas a la API | Siguiente |
-| v0.5.0 | Red neuronal: usuarios sintéticos, entrenamiento, evaluación y `/recomendaciones` | Pendiente |
-| v0.6.0 | Modo sin conexión, accesibilidad, Sentry, aviso de privacidad, borrado de cuenta, panel de administración | Pendiente |
+| v0.3.0 | API completa (auth, catálogo, búsqueda, favoritos, interacciones, perfil, gustos) con pruebas | Publicada |
+| v0.4.0 | App móvil: todas las pantallas conectadas a la API, con mapa, créditos, aviso de privacidad y borrado de cuenta | Actual |
+| v0.5.0 | Red neuronal: usuarios sintéticos, entrenamiento, evaluación y `/recomendaciones` | Siguiente |
+| v0.6.0 | Modo sin conexión, accesibilidad, Sentry, panel de administración | Pendiente |
 | v1.0.0 | Manuales, pruebas con usuarios, APK con EAS Build | Pendiente |
 
 ## Pendientes
@@ -28,6 +28,8 @@ abiertas (PBDB, Wikidata, Wikimedia Commons y Wikipedia en español) y conservan
 | Para | Pendiente |
 |---|---|
 | ~~v0.3.0~~ | ~~Búsqueda difusa tolerante a la ortografía en español.~~ **Hecho en la v0.3.0** ([ADR-0013](adr/0013-busqueda-difusa-normalizada.md)): normalización, búsqueda por especie y casos reales probados. |
+| ~~v0.6.0~~ | ~~Aviso de privacidad y borrado de cuenta en la app.~~ **Adelantados a la v0.4.0**. Falta el correo del equipo para los derechos ARCO (`CORREO_EQUIPO` en `mobile/lib/privacidad.ts`; hoy dice «Correo por confirmar»). |
+| v0.5.0 | Actualizar `expo` a ~58.1.1 y `expo-router` a ~58.0.34 (`npx expo-doctor` los marcó al cerrar la v0.4.0). |
 
 ## Secciones
 

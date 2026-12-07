@@ -39,3 +39,6 @@ site/
 Thumbs.db
 .vscode/
 .idea/
+
+# Log de la ventana de Expo (npm run dev)
+mobile/.expo-dev.log

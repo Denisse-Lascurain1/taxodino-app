@@ -1,6 +1,19 @@
 """Pruebas de cómo se muestran los datos incompletos o inferidos (ADR-0010)."""
 
-from app.services.presentacion import ficha_completa, texto_dieta, texto_periodo
+from app.services.presentacion import (
+    NOTA_SIN_DIETA,
+    NOTA_SIN_DIETA_SAUROPODOMORFO,
+    ficha_completa,
+    nota_dieta,
+    texto_dieta,
+    texto_periodo,
+)
+
+
+def test_nota_sin_dieta() -> None:
+    assert nota_dieta("Herbívoro", "sauropodomorfo") is None
+    assert nota_dieta(None, "sauropodomorfo") == NOTA_SIN_DIETA_SAUROPODOMORFO
+    assert nota_dieta(None, None) == NOTA_SIN_DIETA  # p. ej. Herrerasaurus, sin grupo
 
 
 def test_periodo_unico() -> None:
@@ -23,6 +36,24 @@ def test_dieta_confirmada_e_inferida() -> None:
     inferida = {"dieta": {"nivel": "inferida por clado"}}
     assert texto_dieta("Herbívoro", inferida) == "Herbívoro (inferida por su grupo)"
     assert texto_dieta(None, inferida) is None
+
+
+def test_dieta_carnivora_con_detalle_de_pbdb() -> None:
+    def fuentes(valor: str, nivel: str = "confirmada") -> dict:
+        return {"dieta": {"nivel": nivel, "valor_original": valor}}
+
+    assert texto_dieta("Carnívoro", fuentes("carnivore, insectivore")) == "Carnívoro (insectívoro)"
+    assert (
+        texto_dieta("Carnívoro", fuentes("piscivore, insectivore"))
+        == "Carnívoro (piscívoro e insectívoro)"
+    )
+    assert texto_dieta("Carnívoro", fuentes("carnivore")) == "Carnívoro"
+    assert (
+        texto_dieta("Carnívoro", fuentes("insectivore", "inferida por clado"))
+        == "Carnívoro (insectívoro; inferida por su grupo)"
+    )
+    # Un omnívoro que también come insectos sigue siendo solo «Omnívoro».
+    assert texto_dieta("Omnívoro", fuentes("omnivore, insectivore")) == "Omnívoro"
 
 
 BASE = {
