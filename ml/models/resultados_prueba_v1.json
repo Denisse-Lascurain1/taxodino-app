@@ -1,0 +1,219 @@
+{
+ "usuarios": {
+  "todos": 286,
+  "poca_historia": 38,
+  "sin_cuestionario": 50
+ },
+ "metodos": {
+  "Modelo v1": {
+   "todos": {
+    "recall@10": 0.0655,
+    "ndcg@10": 0.0481,
+    "precision@10": 0.0143,
+    "cobertura": 0.3225,
+    "grupos_distintos": 3.6573,
+    "epocas_distintas": 2.1084,
+    "dietas_distintas": 2.049,
+    "fraccion_sin_dieta": 0.0297,
+    "fraccion_sin_medidas": 0.385,
+    "largo_medio": 10.0
+   },
+   "poca_historia": {
+    "recall@10": 0.0789,
+    "ndcg@10": 0.0508,
+    "precision@10": 0.0079,
+    "cobertura": 0.1483,
+    "grupos_distintos": 3.7632,
+    "epocas_distintas": 2.0789,
+    "dietas_distintas": 2.0526,
+    "fraccion_sin_dieta": 0.0447,
+    "fraccion_sin_medidas": 0.3684,
+    "largo_medio": 10.0
+   },
+   "sin_cuestionario": {
+    "recall@10": 0.0633,
+    "ndcg@10": 0.0504,
+    "precision@10": 0.01,
+    "cobertura": 0.1038,
+    "grupos_distintos": 3.82,
+    "epocas_distintas": 2.14,
+    "dietas_distintas": 2.02,
+    "fraccion_sin_dieta": 0.01,
+    "fraccion_sin_medidas": 0.356,
+    "largo_medio": 10.0
+   }
+  },
+  "Según tus gustos": {
+   "todos": {
+    "recall@10": 0.0982,
+    "ndcg@10": 0.0637,
+    "precision@10": 0.0238,
+    "cobertura": 0.3432,
+    "grupos_distintos": 2.3706,
+    "epocas_distintas": 2.2273,
+    "dietas_distintas": 1.7203,
+    "fraccion_sin_dieta": 0.008,
+    "fraccion_sin_medidas": 0.135,
+    "largo_medio": 10.0
+   },
+   "poca_historia": {
+    "recall@10": 0.1579,
+    "ndcg@10": 0.0664,
+    "precision@10": 0.0158,
+    "cobertura": 0.1216,
+    "grupos_distintos": 2.8421,
+    "epocas_distintas": 2.3947,
+    "dietas_distintas": 1.8947,
+    "fraccion_sin_dieta": 0.0342,
+    "fraccion_sin_medidas": 0.1658,
+    "largo_medio": 10.0
+   },
+   "sin_cuestionario": {
+    "recall@10": 0.0,
+    "ndcg@10": 0.0,
+    "precision@10": 0.0,
+    "cobertura": 0.0089,
+    "grupos_distintos": 4.98,
+    "epocas_distintas": 4.12,
+    "dietas_distintas": 2.96,
+    "fraccion_sin_dieta": 0.0,
+    "fraccion_sin_medidas": 0.0,
+    "largo_medio": 10.0
+   }
+  },
+  "Populares": {
+   "todos": {
+    "recall@10": 0.0207,
+    "ndcg@10": 0.0117,
+    "precision@10": 0.0045,
+    "cobertura": 0.0096,
+    "grupos_distintos": 3.986,
+    "epocas_distintas": 2.9371,
+    "dietas_distintas": 1.986,
+    "fraccion_sin_dieta": 0.0,
+    "fraccion_sin_medidas": 0.0,
+    "largo_medio": 10.0
+   },
+   "poca_historia": {
+    "recall@10": 0.0263,
+    "ndcg@10": 0.0132,
+    "precision@10": 0.0026,
+    "cobertura": 0.0082,
+    "grupos_distintos": 4.0,
+    "epocas_distintas": 2.9737,
+    "dietas_distintas": 2.0,
+    "fraccion_sin_dieta": 0.0,
+    "fraccion_sin_medidas": 0.0,
+    "largo_medio": 10.0
+   },
+   "sin_cuestionario": {
+    "recall@10": 0.01,
+    "ndcg@10": 0.0123,
+    "precision@10": 0.002,
+    "cobertura": 0.0082,
+    "grupos_distintos": 3.98,
+    "epocas_distintas": 2.96,
+    "dietas_distintas": 1.98,
+    "fraccion_sin_dieta": 0.0,
+    "fraccion_sin_medidas": 0.0,
+    "largo_medio": 10.0
+   }
+  },
+  "Oráculo (gusto real)": {
+   "todos": {
+    "recall@10": 0.1108,
+    "ndcg@10": 0.0798,
+    "precision@10": 0.0241,
+    "cobertura": 0.3291,
+    "grupos_distintos": 3.9196,
+    "epocas_distintas": 2.0315,
+    "dietas_distintas": 2.0629,
+    "fraccion_sin_dieta": 0.0273,
+    "fraccion_sin_medidas": 0.3185,
+    "largo_medio": 10.0
+   },
+   "poca_historia": {
+    "recall@10": 0.1579,
+    "ndcg@10": 0.075,
+    "precision@10": 0.0158,
+    "cobertura": 0.1149,
+    "grupos_distintos": 4.2895,
+    "epocas_distintas": 1.9211,
+    "dietas_distintas": 2.1316,
+    "fraccion_sin_dieta": 0.0632,
+    "fraccion_sin_medidas": 0.4421,
+    "largo_medio": 10.0
+   },
+   "sin_cuestionario": {
+    "recall@10": 0.0975,
+    "ndcg@10": 0.0574,
+    "precision@10": 0.022,
+    "cobertura": 0.1505,
+    "grupos_distintos": 4.06,
+    "epocas_distintas": 1.96,
+    "dietas_distintas": 2.14,
+    "fraccion_sin_dieta": 0.02,
+    "fraccion_sin_medidas": 0.344,
+    "largo_medio": 10.0
+   }
+  },
+  "Modelo v1 + respaldo": {
+   "todos": {
+    "recall@10": 0.076,
+    "ndcg@10": 0.0502,
+    "precision@10": 0.0154,
+    "cobertura": 0.3551,
+    "grupos_distintos": 3.535,
+    "epocas_distintas": 2.1503,
+    "dietas_distintas": 2.028,
+    "fraccion_sin_dieta": 0.0283,
+    "fraccion_sin_medidas": 0.358,
+    "largo_medio": 10.0
+   },
+   "poca_historia": {
+    "recall@10": 0.1579,
+    "ndcg@10": 0.0664,
+    "precision@10": 0.0158,
+    "cobertura": 0.1216,
+    "grupos_distintos": 2.8421,
+    "epocas_distintas": 2.3947,
+    "dietas_distintas": 1.8947,
+    "fraccion_sin_dieta": 0.0342,
+    "fraccion_sin_medidas": 0.1658,
+    "largo_medio": 10.0
+   },
+   "sin_cuestionario": {
+    "recall@10": 0.0433,
+    "ndcg@10": 0.0304,
+    "precision@10": 0.008,
+    "cobertura": 0.0941,
+    "grupos_distintos": 4.12,
+    "epocas_distintas": 2.58,
+    "dietas_distintas": 2.24,
+    "fraccion_sin_dieta": 0.008,
+    "fraccion_sin_medidas": 0.286,
+    "largo_medio": 10.0
+   }
+  }
+ },
+ "diferencia_modelo_menos_gustos": {
+  "recall@10": {
+   "diferencia": -0.0327,
+   "ic95_inferior": -0.0627,
+   "ic95_superior": -0.0048
+  },
+  "ndcg@10": {
+   "diferencia": -0.0156,
+   "ic95_inferior": -0.0353,
+   "ic95_superior": 0.0055
+  }
+ },
+ "activacion": {
+  "criterio": {
+   "recall@10": false,
+   "ndcg@10": false,
+   "cobertura": false
+  },
+  "activar": false
+ }
+}

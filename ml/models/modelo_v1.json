@@ -314,5 +314,33 @@
    }
   }
  },
- "prueba": null
+ "prueba": {
+  "usuarios": 286,
+  "modelo": {
+   "recall@10": 0.0655,
+   "ndcg@10": 0.0481,
+   "precision@10": 0.0143,
+   "cobertura": 0.3225,
+   "grupos_distintos": 3.6573,
+   "epocas_distintas": 2.1084,
+   "dietas_distintas": 2.049,
+   "fraccion_sin_dieta": 0.0297,
+   "fraccion_sin_medidas": 0.385,
+   "largo_medio": 10.0
+  },
+  "segun_tus_gustos": {
+   "recall@10": 0.0982,
+   "ndcg@10": 0.0637,
+   "precision@10": 0.0238,
+   "cobertura": 0.3432,
+   "grupos_distintos": 2.3706,
+   "epocas_distintas": 2.2273,
+   "dietas_distintas": 1.7203,
+   "fraccion_sin_dieta": 0.008,
+   "fraccion_sin_medidas": 0.135,
+   "largo_medio": 10.0
+  },
+  "activar": false,
+  "detalle": "models/resultados_prueba_v1.json"
+ }
 }

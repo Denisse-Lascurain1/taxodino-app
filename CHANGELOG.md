@@ -23,6 +23,10 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
   `ml/models/modelo_v1.json` y la torre de usuario en `backend/app/recomendador/modelo_v1.json`, que se
   calcula en Python puro (`torre_usuario.py`, sin PyTorch); los pesos `.pt` y los embeddings `.csv`
   quedan fuera de git. Diseño en `docs/ml/index.md`.
+- ML (etapa 3 de la v0.5.0): `ml/evaluate.py` evalúa una sola vez en prueba el modelo, populares,
+  «Según tus gustos» (`ml/src/lineas_base.py`, la misma regla que la app) y un oráculo con el gusto real.
+  El modelo v1 **no supera** a «Según tus gustos» (Recall@10 0.066 contra 0.098, NDCG@10 0.048 contra
+  0.064, cobertura 0.323 contra 0.343) y **queda inactivo**. Resultados en `docs/ml/resultados-v1.md`.
 - ML: venv propio `ml/.venv` (Python 3.12, torch solo CPU) y `ml/requirements.txt` reducido a torch,
   numpy, matplotlib, pytest y ruff.
 

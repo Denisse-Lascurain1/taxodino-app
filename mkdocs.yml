@@ -64,6 +64,7 @@ nav:
   - Recomendador:
       - ml/index.md
       - Datos sintéticos: ml/datos-sinteticos.md
+      - Resultados v1: ml/resultados-v1.md
   - Privacidad: privacidad.md
   - Manuales:
       - Índice: manuales/index.md

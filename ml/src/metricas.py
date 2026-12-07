@@ -8,6 +8,8 @@
 import math
 from collections.abc import Mapping, Sequence
 
+from src.catalogo import Catalogo
+
 K = 10
 
 
@@ -30,6 +32,23 @@ def ndcg(recomendados: Sequence[int], relevantes: Mapping[int, int], k: int = K)
 
 def cobertura(listas: Sequence[Sequence[int]], n_catalogo: int) -> float:
     return len({i for lista in listas for i in lista}) / n_catalogo
+
+
+def diversidad(listas: Sequence[Sequence[int]], catalogo: Catalogo, k: int = K) -> dict[str, float]:
+    """Promedio por lista de grupos, épocas y dietas distintas («desconocida» cuenta como una), y qué
+    fracción de lo recomendado no tiene dieta o no tiene medidas (catálogo: 5 % y 77 %)."""
+    d = catalogo.dinosaurios
+    recortadas = [lista[:k] for lista in listas if lista]
+    todos = [i for lista in recortadas for i in lista]
+    n = max(len(recortadas), 1)
+    return {
+        "grupos_distintos": sum(len({d[i].grupo for i in lista}) for lista in recortadas) / n,
+        "epocas_distintas": sum(len({e for i in lista for e in d[i].epocas}) for lista in recortadas) / n,
+        "dietas_distintas": sum(len({d[i].dieta for i in lista}) for lista in recortadas) / n,
+        "fraccion_sin_dieta": sum(d[i].dieta is None for i in todos) / max(len(todos), 1),
+        "fraccion_sin_medidas": sum(not d[i].tiene_medidas for i in todos) / max(len(todos), 1),
+        "largo_medio": len(todos) / max(len(listas), 1),
+    }
 
 
 def resumir(
