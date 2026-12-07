@@ -7,9 +7,10 @@ import { envolver } from './utilidades';
 
 const mockRegistrar = jest.fn();
 const mockReplace = jest.fn();
+const mockPush = jest.fn();
 
 jest.mock('expo-router', () => ({
-  router: { replace: (r: unknown) => mockReplace(r), canGoBack: () => false },
+  router: { replace: (r: unknown) => mockReplace(r), push: (r: unknown) => mockPush(r), canGoBack: () => false },
 }));
 jest.mock('@/contexto/Sesion', () => ({ useSesion: () => ({ registrar: mockRegistrar }) }));
 
@@ -36,6 +37,12 @@ describe('Registro', () => {
   it('avisa desde el principio que el correo puede llegar a spam', async () => {
     await pantalla();
     expect(screen.getByText(/revisa la carpeta de spam/)).toBeTruthy();
+  });
+
+  it('enlaza al aviso de privacidad antes de crear la cuenta', async () => {
+    await pantalla();
+    await fireEvent.press(screen.getByRole('button', { name: 'Lee el aviso de privacidad' }));
+    expect(mockPush).toHaveBeenCalledWith('/privacidad');
   });
 
   it('valida antes de enviar con las mismas reglas que la API', async () => {

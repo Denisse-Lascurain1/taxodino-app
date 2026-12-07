@@ -161,6 +161,12 @@ export default function Registro() {
           onSubmitEditing={enviar}
         />
         <AvisoEnvio error={envio.error} alReintentar={enviar} />
+        <Boton
+          titulo="Lee el aviso de privacidad"
+          variante="texto"
+          accessibilityHint="Qué datos guardamos y para qué"
+          onPress={() => router.push('/privacidad')}
+        />
         <Boton titulo="Crear cuenta" cargando={envio.isPending} onPress={enviar} />
       </View>
 

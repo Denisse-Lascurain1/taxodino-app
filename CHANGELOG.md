@@ -93,6 +93,11 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
   muestra su autor y licencia, imágenes por licencia, número de descripciones de Wikipedia, criterio de
   fronteras de Natural Earth y la nota sobre siluetas y licencias. Se abre desde Perfil («Acerca de
   Taxodino») y desde la atribución del Mapa.
+- App (grupo 5): Aviso de privacidad integral, que se lee sin cuenta y sin conexión (el texto va en
+  `lib/privacidad.ts`), con la fecha de última actualización. Incluye que la dino encuesta del invitado y
+  las búsquedas recientes se guardan solo en el teléfono. El correo del equipo es la constante
+  `CORREO_EQUIPO`: mientras esté pendiente se muestra «Correo por confirmar». Se abre desde Bienvenida,
+  Crear cuenta y Perfil.
 
 ### Cambiado
 

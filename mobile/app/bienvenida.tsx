@@ -77,6 +77,8 @@ export default function Bienvenida() {
           accessibilityHint="Puedes ver el catálogo, buscar y el mapa. Para guardar favoritos necesitarás una cuenta."
           onPress={() => void ir('/cuestionario')}
         />
+        {/* Se puede leer antes de elegir: no marca la bienvenida como vista. */}
+        <Boton titulo="Aviso de privacidad" variante="texto" onPress={() => router.push('/privacidad')} />
       </View>
     </Pantalla>
   );
