@@ -1,8 +1,10 @@
 """Pruebas de favoritos, me gusta, no me interesa e interacciones."""
 
+from datetime import UTC, datetime
+
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.models import Favorito, Interaccion
@@ -54,6 +56,92 @@ def test_favorito_errores(cliente: TestClient, ana: dict, ids: dict) -> None:
     assert cliente.put("/v1/favoritos/0", headers=ana["headers"]).status_code == 422
     assert cliente.put(f"/v1/favoritos/{ids['Triceratops']}").status_code == 401
     assert cliente.get("/v1/favoritos").status_code == 401
+
+
+def _favoritos_con_fecha(cliente: TestClient, sesion: Session, ana: dict, ids: dict) -> None:
+    """Tres favoritos con fechas distintas (en una transacción, now() es igual para todos)."""
+    fechas = {
+        "Triceratops": datetime(2026, 12, 1, tzinfo=UTC),
+        "Archaeopteryx": datetime(2026, 12, 2, tzinfo=UTC),
+        "Tyrannosaurus": datetime(2026, 12, 3, tzinfo=UTC),
+    }
+    usuario_id = ana["usuario"]["id"]
+    for nombre, fecha in fechas.items():
+        cliente.put(f"/v1/favoritos/{ids[nombre]}", headers=ana["headers"])
+        sesion.execute(
+            update(Favorito)
+            .where(Favorito.usuario_id == usuario_id, Favorito.dinosaurio_id == ids[nombre])
+            .values(created_at=fecha)
+        )
+    sesion.flush()
+
+
+def nombres(respuesta) -> list[str]:  # noqa: ANN001
+    return [d["nombre"] for d in respuesta.json()["elementos"]]
+
+
+def test_favoritos_orden(cliente: TestClient, sesion: Session, ana: dict, ids: dict) -> None:
+    _favoritos_con_fecha(cliente, sesion, ana, ids)
+    h = ana["headers"]
+    # Por defecto, los más recientes primero.
+    assert nombres(cliente.get("/v1/favoritos", headers=h)) == [
+        "Tyrannosaurus",
+        "Archaeopteryx",
+        "Triceratops",
+    ]
+    assert nombres(cliente.get("/v1/favoritos", headers=h, params={"orden": "reciente"}))[0] == (
+        "Tyrannosaurus"
+    )
+    assert nombres(cliente.get("/v1/favoritos", headers=h, params={"orden": "nombre"})) == [
+        "Archaeopteryx",
+        "Triceratops",
+        "Tyrannosaurus",
+    ]
+
+
+def test_favoritos_por_grupo(cliente: TestClient, ana: dict, ids: dict) -> None:
+    h = ana["headers"]
+    for nombre in ("Tyrannosaurus", "Velociraptor", "Triceratops"):
+        cliente.put(f"/v1/favoritos/{ids[nombre]}", headers=h)
+    r = cliente.get("/v1/favoritos", headers=h, params={"grupo": "teropodo", "orden": "nombre"})
+    assert r.status_code == 200
+    # El total cuenta solo los del grupo (para la carga continua).
+    assert r.json()["total"] == 2
+    assert nombres(r) == ["Tyrannosaurus", "Velociraptor"]
+    r = cliente.get("/v1/favoritos", headers=h, params={"grupo": "sauropodomorfo"})
+    assert r.json() == {"elementos": [], "total": 0, "pagina": 1, "por_pagina": 20}
+
+
+def test_grupos_de_favoritos(cliente: TestClient, ana: dict, ids: dict) -> None:
+    h = ana["headers"]
+    assert cliente.get("/v1/favoritos/grupos", headers=h).json() == []
+    for nombre in ("Triceratops", "Tyrannosaurus", "Velociraptor"):
+        cliente.put(f"/v1/favoritos/{ids[nombre]}", headers=h)
+    # Solo los grupos presentes, en el orden del catálogo de grupos, con cuántos hay.
+    assert cliente.get("/v1/favoritos/grupos", headers=h).json() == [
+        {"valor": "teropodo", "nombre": "Terópodo", "silueta": "teropodo", "favoritos": 2},
+        {"valor": "ceratopsio", "nombre": "Ceratopsio", "silueta": "ceratopsio", "favoritos": 1},
+    ]
+
+
+@pytest.mark.parametrize(
+    "params", [{"orden": "popularidad"}, {"grupo": "dragon"}, {"pagina": 0}, {"por_pagina": 51}]
+)
+def test_favoritos_parametros_invalidos(cliente: TestClient, ana: dict, params: dict) -> None:
+    assert cliente.get("/v1/favoritos", headers=ana["headers"], params=params).status_code == 422
+
+
+def test_grupos_de_favoritos_sin_sesion_y_de_otro_usuario(
+    cliente: TestClient, ana: dict, ids: dict
+) -> None:
+    assert cliente.get("/v1/favoritos/grupos").status_code == 401
+    cliente.put(f"/v1/favoritos/{ids['Triceratops']}", headers=ana["headers"])
+    registrar(cliente, "beto")
+    beto = cabecera(iniciar_sesion(cliente, "beto"))
+    # Beto no ve los grupos ni los favoritos de Ana, tampoco filtrando por grupo.
+    assert cliente.get("/v1/favoritos/grupos", headers=beto).json() == []
+    filtrado = cliente.get("/v1/favoritos", headers=beto, params={"grupo": "ceratopsio"})
+    assert filtrado.json()["total"] == 0
 
 
 # --- Me gusta y no me interesa ----------------------------------------------------------------

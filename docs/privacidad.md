@@ -1,8 +1,9 @@
 # Privacidad
 
-!!! warning "Borrador"
-    El aviso de privacidad definitivo se publica en la v0.6.0. Este documento resume los compromisos que
-    guían el diseño desde ahora.
+!!! note "Aviso en la app"
+    Desde la v0.4.0 el aviso de privacidad integral está en la app (Perfil → «Aviso de privacidad»; el
+    texto vive en `mobile/lib/privacidad.ts`). Falta el correo del equipo para los derechos ARCO. Este
+    documento resume los compromisos que guían el diseño.
 
 Taxodino se diseña para cumplir con la Ley Federal de Protección de Datos Personales en Posesión de los
 Particulares (LFPDPPP, México).

@@ -58,6 +58,7 @@ nav:
   - Catálogo:
       - Proceso: catalogo.md
       - Reporte de limpieza: reporte-limpieza.md
+      - Reporte de imágenes: reporte-imagenes.md
       - Atribución de los datos: atribucion.md
   - API: api/index.md
   - Recomendador: ml/index.md
@@ -65,6 +66,7 @@ nav:
   - Manuales:
       - Índice: manuales/index.md
       - Despliegue en Render: manuales/despliegue.md
+      - Probar en el celular: manuales/probar-en-el-celular.md
   - Decisiones (ADR):
       - Índice: adr/index.md
       - "ADR-0001: React Native con Expo": adr/0001-react-native-con-expo.md
@@ -81,3 +83,9 @@ nav:
       - "ADR-0012: Correo con Brevo": adr/0012-correo-con-brevo.md
       - "ADR-0013: Búsqueda difusa normalizada": adr/0013-busqueda-difusa-normalizada.md
       - "ADR-0014: Versionado de la API": adr/0014-versionado-de-la-api.md
+      - "ADR-0015: Recomendación «Según tus gustos»": adr/0015-recomendacion-segun-tus-gustos.md
+      - "ADR-0016: Mapa SVG con Natural Earth": adr/0016-mapa-svg-con-natural-earth.md
+      - "ADR-0017: Sesión en la app": adr/0017-sesion-en-la-app.md
+      - "ADR-0018: Tipos de la app generados desde el OpenAPI": adr/0018-tipos-generados-desde-el-openapi.md
+      - "ADR-0019: Imágenes completas según su forma y tipo": adr/0019-imagenes-completas-segun-su-forma-y-tipo.md
+      - "ADR-0020: Atkinson Hyperlegible con cero sin diagonal": adr/0020-atkinson-hyperlegible-con-cero-sin-diagonal.md

@@ -37,9 +37,16 @@ mkdocs.yml (en la raíz, docs_dir: docs)   .github/workflows/ci.yml
 
 **Mobile** (`cd mobile`)
 - Instalar: `npm install` · agregar paquetes SIEMPRE con `npx expo install <paquete>`
-- Correr: `npx expo start` (nunca desde Claude: se queda corriendo)
+- Desarrollar (celular por cable USB): solo `npm run dev` (`scripts/dev-usb.ps1`: API del venv,
+  Expo, `adb reverse` y vigilante del cable). Si algo falla: `npm run diagnostico`. `mobile/.env` con
+  `EXPO_PUBLIC_API_URL=http://127.0.0.1:8000`, nunca `localhost` (en el celular resuelve a IPv6).
+  Emulador: `10.0.2.2:8000`. Wi-Fi: secundario. Ver `docs/manuales/probar-en-el-celular.md`
+  (incluye «Problemas conocidos»). `npm run dev` nunca desde Claude: se queda corriendo.
 - Verificar: `npx tsc --noEmit` · `npm run lint` · `npm test` · `npx expo-doctor`
 - Compilar: `npx expo export --platform android`
+- Tipos de la API: desde `backend/`, `python -m scripts.exportar_openapi ../mobile/lib/api/openapi.json`;
+  luego en `mobile/`, `npm run tipos-api` (usa `npx openapi-typescript@7.13.0`; no se instala como
+  dependencia porque pide TypeScript 5). `lib/api/esquema.ts` es generado: no se edita a mano.
 
 **ML** (`cd ml`, desde v0.5.0)
 - Instalar: `pip install -r requirements.txt` · Entrenar: `python train.py` · Evaluar: `python evaluate.py`
@@ -47,6 +54,10 @@ mkdocs.yml (en la raíz, docs_dir: docs)   .github/workflows/ci.yml
 **Datos** (raíz, con el venv del backend; consultan fuentes externas con caché en `data/cache/`)
 - Construir catálogo: `backend\.venv\Scripts\python data\scripts\construir_catalogo.py` → `data/clean/`
 - Siluetas SVG: `backend\.venv\Scripts\python data\scripts\generar_siluetas.py` → `mobile/assets/siluetas/`
+- Imagen que no sirve → clave `imagen` en `data/scripts/excepciones.json` (ver `docs/catalogo.md`);
+  revisar en la «Galería de imágenes» (Perfil, solo en desarrollo) y `data/clean/reporte_imagenes.md`.
+- Fuente del cuerpo (cero sin diagonal, ADR-0020): `py -3.12 -m pip install fonttools` y
+  `py -3.12 scripts/fuentes/quitar_cero_tachado.py` → `mobile/assets/fuentes/`.
 - Probar / lint: `python -m pytest data/tests` · `ruff check data` (usa `data/ruff.toml`)
 - Pruebas `db` del backend: solo con `TEST_DATABASE_URL` apuntando a una base desechable, nunca a `dev`/`main`.
 
@@ -77,9 +88,13 @@ mkdocs.yml (en la raíz, docs_dir: docs)   .github/workflows/ci.yml
 
 ## Versión
 
-- **Actual:** v0.3.0 — API completa bajo `/v1` (auth, catálogo, búsqueda difusa por género y especie,
-  perfil, gustos, borrado de cuenta, señales), migraciones `0001`–`0005`, `render.yaml`, ADR 0011–0014.
-- **Sigue:** v0.4.0 — app móvil: todas las pantallas conectadas a la API (skill `taxodino-pantalla`).
+- **Actual:** v0.4.0 — app móvil con todas las pantallas conectadas a la API: bienvenida, sesión y
+  recuperación, dino encuesta, Inicio con «Según tus gustos», Buscar, ficha, Favoritos, Perfil completo
+  con borrado de cuenta, Mapa por país (SVG + lista), Créditos y Aviso de privacidad. Migración `0006`,
+  ADR 0015–0020.
+- **Siguiente:** v0.5.0 — red neuronal (skill `taxodino-modelo`); empieza solo con aprobación de la usuaria.
+  Pendientes: actualizar `expo` (~58.1.1) y `expo-router` (~58.0.34); correo del equipo en
+  `CORREO_EQUIPO` (`mobile/lib/privacidad.ts`).
 - Pruebas de la API: `tests/conftest.py` carga `tests/datos_seed` una vez por archivo y cada prueba
   corre en un SAVEPOINT; necesitan `TEST_DATABASE_URL` (rama `test` de Neon o el contenedor de CI).
 - Decisiones vigentes de presentación: se muestran todos los dinosaurios; "ficha completa" es solo

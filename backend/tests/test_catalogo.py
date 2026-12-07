@@ -82,7 +82,11 @@ def test_ficha_completa_con_atribucion(cliente: TestClient, ids: dict) -> None:
     assert d["grupo_nombre"] == "Terópodo" and d["periodo_texto"] == "Cretácico Superior"
     assert d["dieta_texto"] == "Carnívoro (inferida por su grupo)"
     assert d["imagen"]["autor"] == "Autora de prueba" and d["imagen"]["licencia"] == "CC BY-SA 4.0"
-    assert d["miniatura"].endswith("x-400.jpg")
+    assert d["miniatura"].endswith("x-960.jpg")
+    # Medidas y tipo (ADR-0019): la app elige el alto y pone el tipo en el crédito.
+    assert d["imagen_ancho"] == 2800 and d["imagen_alto"] == 1000 and d["imagen_tipo"] == "fosil"
+    assert d["imagen"]["miniatura_grande"].endswith("x-1280.jpg")
+    assert (d["imagen"]["ancho"], d["imagen"]["alto"], d["imagen"]["tipo"]) == (2800, 1000, "fosil")
     assert d["medidas"] == {"longitud_m": 12.0, "peso_kg": 8000.0, "altura_m": 3.6}
     assert d["curiosidades"][0]["fuente"] == "Paleobiology Database"
     assert d["paises"] == [{"iso": "US", "nombre": "Estados Unidos", "registros": 1}]
@@ -94,7 +98,10 @@ def test_ficha_con_datos_faltantes(cliente: TestClient, ids: dict) -> None:
     d = cliente.get(f"/v1/dinosaurios/{ids['Tienshanosaurus']}").json()
     assert d["periodo_texto"] == "Entre Jurásico Superior y Cretácico Inferior"
     assert d["dieta_texto"] is None
+    # Sin dieta: la ficha explica por qué en lugar de ocultar el campo (sauropodomorfo temprano).
+    assert "herbívoros u omnívoros" in d["dieta_nota"]
     assert d["imagen"] is None and d["miniatura"] is None
+    assert d["imagen_ancho"] is None and d["imagen_tipo"] is None
     assert d["silueta"] == "sauropodomorfo"
     assert d["medidas"] == {"longitud_m": None, "peso_kg": None, "altura_m": None}
 

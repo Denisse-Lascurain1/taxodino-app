@@ -27,7 +27,10 @@ description: Úsala cuando haya que agregar o cambiar una ruta de la API de Taxo
    - Datos inválidos (422).
 7. **Calidad:** `ruff check .`, `ruff format .`, `pytest`.
 8. **CHANGELOG:** entrada en "Sin publicar" (Agregado/Cambiado).
-9. **Documentación:** describe la ruta en `docs/api/index.md` (propósito, autenticación, ejemplo de
+9. **Tipos de la app (ADR-0018):** desde `backend/`,
+   `python -m scripts.exportar_openapi ../mobile/lib/api/openapi.json`; en `mobile/`, `npm run tipos-api`
+   y, si la ruta la usa la app, agrégala a `lib/api/rutas.ts`. `npx tsc --noEmit` debe pasar.
+10. **Documentación:** describe la ruta en `docs/api/index.md` (propósito, autenticación, ejemplo de
    petición y respuesta). El OpenAPI se exporta al cerrar la versión.
 
 ## Lista de verificación final
@@ -39,3 +42,4 @@ description: Úsala cuando haya que agregar o cambiar una ruta de la API de Taxo
 - [ ] Migración creada y revisada (si aplica).
 - [ ] Pruebas: feliz, sin autenticación, datos inválidos. Todo en verde.
 - [ ] CHANGELOG y `docs/api` actualizados.
+- [ ] Tipos de la app regenerados (`lib/api/openapi.json` y `esquema.ts`).

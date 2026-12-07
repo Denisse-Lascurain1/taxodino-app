@@ -7,6 +7,7 @@ ninguna ilustración de terceros.
 Uso (desde la raíz):  python data/scripts/generar_siluetas.py
 """
 
+import json
 from pathlib import Path
 
 DESTINO = Path(__file__).resolve().parents[2] / "mobile" / "assets" / "siluetas"
@@ -144,11 +145,56 @@ def svg(titulo: str, formas: str) -> str:
     )
 
 
+COMPONENTES = DESTINO.parents[1] / "components" / "siluetas.generadas.tsx"
+ETIQUETAS_RN = {
+    "rect": "Rect",
+    "ellipse": "Ellipse",
+    "circle": "Circle",
+    "polygon": "Polygon",
+    "path": "Path",
+}
+
+
+def a_jsx(formas: str) -> str:
+    """Convierte las formas SVG a elementos de react-native-svg (mismos atributos)."""
+    for svg_tag, rn_tag in ETIQUETAS_RN.items():
+        formas = formas.replace(f"<{svg_tag} ", f"<{rn_tag} ")
+    return formas.replace("/><", "/>\n      <")
+
+
+def componentes_tsx() -> str:
+    """Módulo TSX con una función por silueta, para la app (funciona en Expo Go)."""
+    partes = [
+        "// ARCHIVO GENERADO por data/scripts/generar_siluetas.py: no lo edites a mano.",
+        "// Siluetas originales de Taxodino (MIT), una por grupo y una genérica.",
+        "import type { ReactElement } from 'react';",
+        "import { Circle, Ellipse, Path, Polygon, Rect } from 'react-native-svg';",
+        "",
+        "export const VIEWBOX_SILUETA = '0 0 230 140';",
+        "",
+        "export const SILUETAS: Record<string, { titulo: string; formas: () => ReactElement }> = {",
+    ]
+    for grupo, (titulo, formas) in SILUETAS.items():
+        partes += [
+            f"  {grupo}: {{",
+            f"    titulo: {json.dumps(titulo, ensure_ascii=False)},",
+            "    formas: () => (",
+            "      <>",
+            f"      {a_jsx(formas)}",
+            "      </>",
+            "    ),",
+            "  },",
+        ]
+    partes += ["};", ""]
+    return "\n".join(partes)
+
+
 def main() -> None:
     DESTINO.mkdir(parents=True, exist_ok=True)
     for grupo, (titulo, formas) in SILUETAS.items():
-        (DESTINO / f"{grupo}.svg").write_text(svg(titulo, formas), encoding="utf-8")
-    print(f"{len(SILUETAS)} siluetas en {DESTINO}")
+        (DESTINO / f"{grupo}.svg").write_text(svg(titulo, formas), encoding="utf-8", newline="\n")
+    COMPONENTES.write_text(componentes_tsx(), encoding="utf-8", newline="\n")
+    print(f"{len(SILUETAS)} siluetas en {DESTINO} y {COMPONENTES.name}")
 
 
 if __name__ == "__main__":

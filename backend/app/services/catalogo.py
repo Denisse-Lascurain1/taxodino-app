@@ -42,7 +42,7 @@ from app.schemas.dinosaurios import (
     PaisHallazgo,
     ResultadoBusqueda,
 )
-from app.services.presentacion import ficha_completa, texto_dieta, texto_periodo
+from app.services.presentacion import ficha_completa, nota_dieta, texto_dieta, texto_periodo
 
 Orden = Literal["nombre", "antiguedad"]
 NO_ENCONTRADO = "Dinosaurio no encontrado."
@@ -69,6 +69,9 @@ def resumen(d: Dinosaurio) -> dict:
         "periodo_texto": texto_periodo(periodo, d.fuentes),
         "dieta_texto": texto_dieta(dieta, d.fuentes),
         "miniatura": (imagen.miniatura or imagen.url) if imagen else None,
+        "imagen_ancho": imagen.ancho if imagen else None,
+        "imagen_alto": imagen.alto if imagen else None,
+        "imagen_tipo": imagen.tipo if imagen else None,
         "silueta": grupo or "generica",
         "ficha_completa": ficha_completa(
             descripcion=d.descripcion,
@@ -169,12 +172,19 @@ def detalle(sesion: Session, dinosaurio_id: int, usuario: Usuario | None) -> Din
         especies=list(d.especies or []),
         descripcion=d.descripcion,
         fuente_descripcion=d.fuente_descripcion,
+        dieta_nota=nota_dieta(
+            d.dieta.nombre if d.dieta else None, str(d.grupo) if d.grupo else None
+        ),
         medidas=Medidas(longitud_m=d.longitud_m, peso_kg=d.peso_kg, altura_m=d.altura_m),
         descubridor=d.descubridor,
         anio_descubrimiento=d.anio_descubrimiento,
         imagen=ImagenSalida(
             url=imagen.url,
             miniatura=imagen.miniatura,
+            miniatura_grande=imagen.miniatura_grande,
+            ancho=imagen.ancho,
+            alto=imagen.alto,
+            tipo=imagen.tipo,
             autor=imagen.autor,
             licencia=imagen.licencia,
             url_fuente=imagen.url_fuente,
@@ -325,6 +335,12 @@ def creditos(sesion: Session) -> Creditos:
                 url="https://es.wikipedia.org",
                 licencia="CC BY-SA 4.0",
                 uso="Descripciones (resumen de cada artículo, con enlace)",
+            ),
+            FuenteCredito(
+                nombre="Natural Earth",
+                url="https://www.naturalearthdata.com",
+                licencia="Dominio público",
+                uso="Contornos de los países del mapa (1:110m)",
             ),
             FuenteCredito(
                 nombre="Wikimedia Commons",

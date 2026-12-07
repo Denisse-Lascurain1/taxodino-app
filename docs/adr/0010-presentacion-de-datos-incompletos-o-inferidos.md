@@ -46,3 +46,11 @@ Las reglas viven en `backend/app/services/presentacion.py` (`texto_periodo`, `te
 - Negativas o riesgos: la etiqueta "inferida" aparecerá en casi todas las fichas; hay que cuidar que no
   sature la pantalla de detalle (v0.4.0).
 - A partir de ahora: cualquier dato derivado o heredado que se muestre debe indicar su origen.
+
+## Actualización (2026-12-01)
+
+La **dieta** ya no se oculta cuando falta: la ficha muestra «Dieta: Sin datos confiables» y una nota breve
+(campo `dieta_nota` de la API). Para los sauropodomorfos tempranos la nota explica que se discute si eran
+herbívoros u omnívoros. La dieta sigue vacía en la base: no se infiere por el grupo ni se toma de fuentes
+sin referencia. Si PBDB precisa que un carnívoro es insectívoro o piscívoro, se muestra
+«Carnívoro (insectívoro)»; la categoría sigue siendo «Carnívoro». Las demás reglas no cambian.

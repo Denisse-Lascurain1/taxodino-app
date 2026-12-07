@@ -2,7 +2,7 @@
   "expo": {
     "name": "Taxodino",
     "slug": "taxodino",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "scheme": "taxodino",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -26,7 +26,11 @@
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-image",
+      "expo-font",
+      "expo-splash-screen",
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true
