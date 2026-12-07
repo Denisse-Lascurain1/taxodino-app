@@ -4,7 +4,8 @@ import { colores, espacio, radio, TAMANO_TACTIL, texto } from '@/lib/tema';
 
 import { Texto } from './Texto';
 
-type Variante = 'primario' | 'secundario' | 'texto';
+// «peligro»: acciones que no se pueden deshacer (borrar la cuenta).
+type Variante = 'primario' | 'secundario' | 'texto' | 'peligro';
 
 interface Props extends Omit<PressableProps, 'children'> {
   titulo: string;
@@ -16,7 +17,7 @@ interface Props extends Omit<PressableProps, 'children'> {
 export function Boton({ titulo, variante = 'primario', cargando = false, disabled, style, ...resto }: Props) {
   const inactivo = disabled || cargando;
   const colorTexto =
-    variante === 'primario' ? 'sobrePrimario' : ('primario' as const);
+    variante === 'primario' || variante === 'peligro' ? 'sobrePrimario' : ('primario' as const);
   return (
     <Pressable
       accessibilityRole="button"
@@ -61,6 +62,7 @@ const estilos = StyleSheet.create({
   primario: { backgroundColor: colores.primario },
   secundario: { backgroundColor: colores.superficie, borderColor: colores.primario },
   texto: { backgroundColor: 'transparent', paddingHorizontal: espacio.s },
+  peligro: { backgroundColor: colores.error },
   subrayado: { textDecorationLine: 'underline' },
   presionado: { opacity: 0.85 },
   inactivo: { opacity: 0.5 },

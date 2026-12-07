@@ -1,5 +1,6 @@
 // Perfil (grupo 4): datos de la cuenta, aviso de correo sin verificar con «Reenviar», editar nombre y
-// usuario, la dino encuesta, cambiar contraseña y cerrar sesión en este teléfono o en todos.
+// usuario, la dino encuesta, cambiar contraseña, cerrar sesión en este teléfono o en todos y borrar la
+// cuenta (grupo 5, en su propia pantalla).
 // Sin cuenta: invita a crearla y deja editar los gustos guardados en el teléfono.
 // Con cuenta o sin ella: «Acerca de Taxodino» con Créditos y fuentes y el Aviso de privacidad.
 import { useMutation } from '@tanstack/react-query';
@@ -138,6 +139,16 @@ function ConCuenta({ usuario }: { usuario: Usuario }) {
           variante="texto"
           accessibilityHint="Pide confirmación antes de cerrar la sesión en todos tus teléfonos"
           onPress={() => confirmarCierre(true)}
+        />
+      </Seccion>
+
+      <Seccion titulo="Borrar cuenta">
+        <Texto color="textoSecundario">Borra tu cuenta y todos tus datos. No se puede deshacer.</Texto>
+        <Boton
+          titulo="Borrar cuenta"
+          variante="secundario"
+          accessibilityHint="Abre una pantalla que explica qué se borra y pide tu contraseña"
+          onPress={() => router.push('/perfil/borrar')}
         />
       </Seccion>
     </>

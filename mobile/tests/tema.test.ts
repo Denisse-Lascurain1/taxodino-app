@@ -32,6 +32,10 @@ describe('Tema: contrastes', () => {
     expect(contraste(colores.sobrePrimario, colores.secundario)).toBeGreaterThanOrEqual(4.5);
   });
 
+  it('texto blanco sobre el botón de peligro (rojo de error)', () => {
+    expect(contraste(colores.sobrePrimario, colores.error)).toBeGreaterThanOrEqual(4.5);
+  });
+
   it('chips activos y bordes de controles', () => {
     expect(contraste(colores.primario, colores.primarioClaro)).toBeGreaterThanOrEqual(4.5);
     expect(contraste(colores.bordeControl, colores.fondo)).toBeGreaterThanOrEqual(3);

@@ -23,7 +23,12 @@ import {
 } from '@/lib/api/cliente';
 import { api } from '@/lib/api/rutas';
 import type { Gustos, Usuario } from '@/lib/api/tipos';
-import { borrarGustosLocales, hayGustos, leerGustosLocales } from '@/lib/almacenLocal';
+import {
+  borrarBusquedasRecientes,
+  borrarGustosLocales,
+  hayGustos,
+  leerGustosLocales,
+} from '@/lib/almacenLocal';
 import { leerRefresh } from '@/lib/sesion';
 
 type Estado = 'cargando' | 'invitado' | 'usuario';
@@ -44,6 +49,9 @@ interface ValorSesion {
   actualizarUsuario: (usuario: Usuario) => void;
   /** Cambia la contraseña: la API cierra las demás sesiones y da tokens nuevos para este teléfono. */
   cambiarContrasena: (actual: string, nueva: string) => Promise<void>;
+  /** Borra la cuenta en la API (pide la contraseña), borra del teléfono la dino encuesta y las
+   * búsquedas recientes, y sigue como invitado. */
+  borrarCuenta: (password: string) => Promise<void>;
   /** La API ya revocó todas las sesiones (p. ej. al restablecer la contraseña con el código): olvida
    * la de este teléfono sin llamar a la API ni mostrar el aviso de «sesión perdida». */
   olvidarSesionLocal: () => Promise<void>;
@@ -142,6 +150,12 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
       actualizarUsuario: (nuevo) => setUsuario(nuevo),
       cambiarContrasena: async (actual, nueva) => {
         await iniciarSesionConTokens(await api.cambiarContrasena(actual, nueva));
+      },
+      borrarCuenta: async (password) => {
+        await api.borrarCuenta(password);
+        await Promise.all([borrarGustosLocales(), borrarBusquedasRecientes()]);
+        await cliente.invalidateQueries({ queryKey: ['local'] });
+        await pasarAInvitado();
       },
       olvidarSesionLocal: pasarAInvitado,
       descartarAvisoSesion: () => setSesionPerdida(false),

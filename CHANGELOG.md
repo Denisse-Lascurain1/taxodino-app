@@ -98,6 +98,12 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
   las búsquedas recientes se guardan solo en el teléfono. El correo del equipo es la constante
   `CORREO_EQUIPO`: mientras esté pendiente se muestra «Correo por confirmar». Se abre desde Bienvenida,
   Crear cuenta y Perfil.
+- App (grupo 5): «Borrar cuenta» en Perfil, en su propia pantalla. Explica qué se borra
+  (`DELETE /v1/perfil`: cuenta, dino encuesta, favoritos, señales, recomendaciones y sesiones), pide la
+  contraseña (error bajo el campo si no es correcta, aviso de espera con demasiados intentos y
+  «¿Olvidaste tu contraseña?») y confirma con un diálogo. Al terminar también borra del teléfono la dino
+  encuesta y las búsquedas recientes, y sigue como invitado. Nueva variante «peligro» del botón (blanco
+  sobre el rojo de error, contraste verificado).
 
 ### Cambiado
 

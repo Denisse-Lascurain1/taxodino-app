@@ -95,6 +95,12 @@ describe('Perfil con cuenta', () => {
     ]);
   });
 
+  it('«Borrar cuenta» abre su pantalla (allí se explica y se pide la contraseña)', async () => {
+    await render(envolver(<Perfil />));
+    await fireEvent.press(screen.getByRole('button', { name: 'Borrar cuenta' }));
+    expect(mockPush).toHaveBeenCalledWith('/perfil/borrar');
+  });
+
   it('cerrar sesión pide confirmación; «en todos los dispositivos» cierra todas', async () => {
     const alerta = jest.spyOn(Alert, 'alert');
     // Botón «Cerrar sesión» (el segundo) del diálogo número n.
@@ -122,6 +128,7 @@ describe('Perfil sin cuenta', () => {
     expect(screen.getByRole('header', { name: 'Dino encuesta' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Editar mi dino encuesta' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Borrar cuenta' })).toBeNull();
   });
 });
 

@@ -16,8 +16,9 @@ const mockApi = {
   gustos: jest.fn(),
   guardarGustos: jest.fn(async (g: unknown) => g),
   cerrarSesion: jest.fn(async () => undefined),
+  borrarCuenta: jest.fn(async () => undefined),
 };
-const mockLocales = { valor: null as null | typeof LOCALES, borrar: jest.fn() };
+const mockLocales = { valor: null as null | typeof LOCALES, borrar: jest.fn(), borrarRecientes: jest.fn() };
 
 // Getter: jest.mock se eleva antes de declarar mockApi, así que se lee al usarse.
 jest.mock('@/lib/api/rutas', () => ({
@@ -38,6 +39,7 @@ jest.mock('@/lib/almacenLocal', () => {
     hayGustos: real.hayGustos,
     leerGustosLocales: jest.fn(async () => mockLocales.valor),
     borrarGustosLocales: jest.fn(async () => mockLocales.borrar()),
+    borrarBusquedasRecientes: jest.fn(async () => mockLocales.borrarRecientes()),
   };
 });
 
@@ -123,5 +125,29 @@ describe('Sesión: invitado y sincronización de gustos', () => {
     await act(() => result.current.iniciarSesion('ana', 'dinosaurio123'));
     await act(() => result.current.cerrarSesion());
     expect(result.current.estado).toBe('invitado');
+  });
+
+  it('borrar la cuenta la borra en la API, limpia el teléfono y vuelve a invitado', async () => {
+    mockApi.gustos.mockResolvedValue(VACIOS);
+    const { result } = await sesionLista();
+    await act(() => result.current.iniciarSesion('ana', 'dinosaurio123'));
+    await act(() => result.current.borrarCuenta('dinosaurio123'));
+    expect(mockApi.borrarCuenta).toHaveBeenCalledWith('dinosaurio123');
+    expect(mockLocales.borrar).toHaveBeenCalled();
+    expect(mockLocales.borrarRecientes).toHaveBeenCalled();
+    expect(result.current.estado).toBe('invitado');
+    expect(result.current.usuario).toBeNull();
+  });
+
+  it('si la API no borra la cuenta, la sesión y el teléfono quedan igual', async () => {
+    mockApi.gustos.mockResolvedValue(VACIOS);
+    mockApi.borrarCuenta.mockRejectedValueOnce(new Error('403'));
+    const { result } = await sesionLista();
+    await act(() => result.current.iniciarSesion('ana', 'dinosaurio123'));
+    mockLocales.borrar.mockClear();
+    await act(() => expect(result.current.borrarCuenta('otra')).rejects.toThrow());
+    expect(mockLocales.borrar).not.toHaveBeenCalled();
+    expect(mockLocales.borrarRecientes).not.toHaveBeenCalled();
+    expect(result.current.estado).toBe('usuario');
   });
 });

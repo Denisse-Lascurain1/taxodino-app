@@ -93,6 +93,9 @@ export const api = {
       cuerpo: { actual, nueva },
       autenticacion: 'requerida',
     }),
+  /** Borra la cuenta y todo lo que depende de ella (204). 403 si la contraseña no es correcta. */
+  borrarCuenta: (password: string) =>
+    peticion<void>('/perfil', { metodo: 'DELETE', cuerpo: { password }, autenticacion: 'requerida' }),
   gustos: () => peticion<Gustos>('/perfil/gustos', { autenticacion: 'requerida' }),
   guardarGustos: (gustos: Gustos) =>
     peticion<Gustos>('/perfil/gustos', { metodo: 'PUT', cuerpo: gustos, autenticacion: 'requerida' }),
